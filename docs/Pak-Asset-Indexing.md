@@ -27,25 +27,29 @@ UnrealPak's -List mode lists entries without extracting the archive. See [Epic's
 
 Clone or pull this repository on the same Windows machine that has the extracted OT 6.5 build. Open PowerShell in the repository folder.
 
-Run:
+Your extracted build root is `C:\Fortnite OT6.5 Faithful`; the three required folders (`.lysEB`, `Engine`, and `FortniteGame`) are directly inside it.
+
+Run this from the cloned repository folder:
 
 ~~~powershell
 Set-ExecutionPolicy -Scope Process Bypass
 
-.\tools\Index-FortnitePaks.ps1 `
-  -BuildRoot "D:\Games\FortniteOT6.5" `
-  -UnrealPakPath "C:\Path\To\UE_4.xx\Engine\Binaries\Win64\UnrealPak.exe"
+.\tools\Index-FortnitePaks.ps1
 ~~~
 
-Replace both example paths with the actual locations on your computer. The script writes its output to this repository's pak-index/ directory by default.
+The script now defaults to your exact build root. It also looks for `UnrealPak.exe` on PATH. If it is not on PATH, run the script with its actual path:
+
+~~~powershell
+.\tools\Index-FortnitePaks.ps1 `
+  -UnrealPakPath "C:\Path\To\UnrealPak.exe"
+~~~
+
+The script writes its output to this repository's `pak-index/` directory by default.
 
 To retain raw listing output even when indexing succeeds, add -KeepRawLogs:
 
 ~~~powershell
-.\tools\Index-FortnitePaks.ps1 `
-  -BuildRoot "D:\Games\FortniteOT6.5" `
-  -UnrealPakPath "C:\Path\To\UnrealPak.exe" `
-  -KeepRawLogs
+.\tools\Index-FortnitePaks.ps1 -KeepRawLogs
 ~~~
 
 ## Generated files
