@@ -15,7 +15,9 @@ Observed facts:
 - Standard Unreal PAK magic `E1-12-6F-5A` is present in the final 64-byte inspection.
 - UE 4.12 UnrealPak listed **42,280 files**, ending with its own summary: `42280 files (13426138260 bytes), (13426138260 filtered bytes)`.
 - The process returned exit code 1 after listing the entries, but the parser's 42,280 captured paths matched UnrealPak's own 42,280-file summary.
-- The local generated CSV exists and contains **42,280** rows with `SourcePak=root`.
+- The generated CSV has been uploaded to the repository root as [`fortnite-pak-assets.csv`](../fortnite-pak-assets.csv) (GitHub-reported size: 9,408,249 bytes).
+- The CSV header contains `SourcePak`, `PakRelativePath`, `MountPoint`, `InternalPath`, `Filename`, `Extension`, `Offset`, `SizeBytes`, `CompressedSizeBytes`, and `Sha1`.
+- The first and final rows inspected are tagged `SourcePak=root`; the final entries match the end of UnrealPak's listing.
 
 Interpretation: the root package produced a count-verified internal asset-path listing. Keep this CSV even though UnrealPak returned a non-zero exit code. The updated indexer classifies matching tool/parser summary counts as `OK_WITH_WARNING`, rather than treating the listing as incomplete.
 
@@ -55,7 +57,7 @@ Keep all of these paths in the repository index for provenance and possible late
 ## Recommended handling
 
 1. Treat the root PAK as the primary source for asset-path work.
-2. Preserve the existing 42,280-entry root CSV.
+2. Preserve the committed [`fortnite-pak-assets.csv`](../fortnite-pak-assets.csv), currently containing the root PAK listing.
 3. Keep the `.lysEB` branch in the outer build inventory, but label its PAK as an unreadable staging candidate.
 4. Do not modify its footer bytes, rename it as a valid PAK, or replace it with the root PAK.
 5. If the staged file's origin needs to be established, compare it with a fresh Epic Launcher staging folder or the original source from which this build was copied. Record hashes and file sizes; do not infer equality from matching filenames.
