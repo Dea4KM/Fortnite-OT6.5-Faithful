@@ -53,6 +53,13 @@ function Find-UnrealPak {
     }
 
     # Also check common default install directories in case the Launcher manifest is absent.
+    # Confirmed local Epic Engine locations supplied for this machine.
+    $userEpicLocation = Join-Path "C:\Users\Dea4KM\Epic Games" ("UE_" + $EngineVersion)
+    if (-not $installLocations.Contains($userEpicLocation)) {
+        $installLocations.Add($userEpicLocation)
+    }
+
+    # Also check the standard all-users install location.
     $defaultLocation = Join-Path "C:\Program Files\Epic Games" ("UE_" + $EngineVersion)
     if (-not $installLocations.Contains($defaultLocation)) {
         $installLocations.Add($defaultLocation)
