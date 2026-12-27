@@ -35,6 +35,8 @@ This is an exact version/changelist match for the active root client.
 
 **Decision:** use Fortify-Alpha as an exact-build API/protocol reference. Do not describe it as a complete single-player server or ship its default preloaded profile as the project's intended starting state.
 
+The upstream repository's root listing does not show a LICENSE file. Do not copy or redistribute its implementation into this repository unless its author grants permission. The compatibility findings here are used to inform an independent implementation and are not a code import.
+
 ## Candidate: Limbo
 
 Repositories:
