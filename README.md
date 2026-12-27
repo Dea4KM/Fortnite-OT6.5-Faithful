@@ -1,2 +1,31 @@
-# Fortnite-OT6.5-Faithful
-Fortnite OT 6.5 Faithful
+# Fortnite OT 6.5 Faithful
+
+Reference repository for the extracted Fortnite OT 6.5 build. The full game build remains local; this repository stores its file inventory, path documentation, and project notes rather than the 14.5 GiB game payload.
+
+## Build reference
+
+- [Build file inventory](build-index.csv) — CSV of 1,484 files and 111 directories.
+- [Build structure](docs/Build-Structure.md) — root layout and the distinction between root folders and `.lysEB/Install`.
+- [Asset and file locations](docs/Asset-Locations.md) — known locations for PAKs, executables, DLLs, configuration, media, fonts, and other file groups.
+- [Searching the index](docs/Searching-the-Index.md) — PowerShell examples for finding paths and file sizes.
+
+## Important: preserve `.lysEB`
+
+The index includes all three top-level branches: `.lysEB`, `Engine`, and `FortniteGame`. Keep `.lysEB` in future inventories and analysis. Its `Install` tree contains a distinct Engine/FortniteGame set of Win64 binaries and a separate Fortnite PAK; `PatchData` is also present. Do not treat this branch as disposable or interchangeable with the root folders without verifying its role.
+
+## Index snapshot
+
+| Branch | Files | Directories |
+|---|---:|---:|
+| `.lysEB` | 224 | 43 |
+| `Engine` | 1,223 | 58 |
+| `FortniteGame` | 37 | 10 |
+| **Total** | **1,484** | **111** |
+
+Total indexed file data: **15,572,850,937 bytes** (about **14.50 GiB / 15.57 GB**).
+
+## Scope and limitations
+
+The CSV records file and directory paths, extensions, and file sizes. It does not list the internal contents of Unreal PAK archives. The main Fortnite PAK and the separate `.lysEB/Install` Fortnite PAK must be inspected separately when an internal asset lookup is needed.
+
+This is a reference snapshot. If files are added, removed, or changed in the local build, regenerate `build-index.csv` and update any affected documentation.
