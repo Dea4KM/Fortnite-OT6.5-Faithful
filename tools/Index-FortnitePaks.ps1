@@ -4,6 +4,10 @@ param(
 
     [string]$UnrealPakPath,
 
+    [string]$RootUnrealPakPath = "C:\Program Files\Epic Games\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe",
+
+    [string]$LysebUnrealPakPath = "C:\Program Files\Epic Games\UE_4.14\Engine\Binaries\Win64\UnrealPak.exe",
+
     [string]$OutputDirectory = (Join-Path $PSScriptRoot "..\pak-index"),
 
     [switch]$KeepRawLogs
@@ -16,20 +20,9 @@ $ErrorActionPreference = "Stop"
 # The supplied machine's build root is C:\Fortnite OT6.5 Faithful.
 $resolvedBuildRoot = (Resolve-Path -LiteralPath $BuildRoot).Path
 
-# Prefer an explicitly supplied UnrealPak path; otherwise look for it on PATH.
-if ($UnrealPakPath) {
-    $resolvedUnrealPak = (Resolve-Path -LiteralPath $UnrealPakPath).Path
-}
-else {
-    $unrealPakCommand = Get-Command 'UnrealPak.exe' -ErrorAction SilentlyContinue
-    if (-not $unrealPakCommand) {
-        throw "UnrealPak.exe was not found on PATH. Re-run with -UnrealPakPath 'C:\full\path\to\UnrealPak.exe'."
-    }
-    $resolvedUnrealPak = $unrealPakCommand.Source
-}
-if (-not (Test-Path -LiteralPath $resolvedUnrealPak -PathType Leaf)) {
-    throw "UnrealPak executable not found: $resolvedUnrealPak"
-}
+# Unreal versions differ between the root build and .lysEB/Install.
+# Use a per-archive UnrealPak by default; -UnrealPakPath overrides both.
+
 
 $outputFullPath = [System.IO.Path]::GetFullPath($OutputDirectory)
 [System.IO.Directory]::CreateDirectory($outputFullPath) | Out-Null
@@ -75,6 +68,27 @@ foreach ($target in $pakTargets) {
     }
 
     $archiveInfo = Get-Item -LiteralPath $pakFullPath
+
+    $requestedUnrealPak = if ($target.SourcePak -eq 'root') { $RootUnrealPakPath } else { $LysebUnrealPakPath }
+    if ($UnrealPakPath) { $requestedUnrealPak = $UnrealPakPath }
+    if (-not (Test-Path -LiteralPath $requestedUnrealPak -PathType Leaf)) {
+        Write-Warning "UnrealPak executable not found for [$($target.SourcePak)]: $requestedUnrealPak"
+        $summaryRows.Add([PSCustomObject]@{
+            SourcePak = $target.SourcePak
+            PakRelativePath = $target.RelativePath
+            Status = "UNREALPAK_MISSING"
+            ArchiveSizeBytes = [long]$archiveInfo.Length
+            IndexedEntries = 0
+            MountPoint = ""
+            ExitCode = $null
+            Notes = "Install the matching Unreal Engine tool or pass the correct executable path."
+        })
+        $overallFailure = $true
+        continue
+    }
+    $resolvedUnrealPak = (Resolve-Path -LiteralPath $requestedUnrealPak).Path
+    Write-Host "  Tool: $resolvedUnrealPak"
+
     $process = New-Object System.Diagnostics.Process
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
     $startInfo.FileName = $resolvedUnrealPak
