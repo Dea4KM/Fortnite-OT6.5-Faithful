@@ -12,14 +12,18 @@ The intended experience is normal progression, not an account preloaded with eve
 
 This repository has been reset for a fresh client baseline.
 
-- Fresh client: **not yet inventoried**
-- Exact engine version and changelist: **pending verification**
+- Fresh client: **first-pass inventory completed (FCB-001)**
+- Build descriptor: **UE 4.12.0 / CL 2870186** (directory-label discrepancy unresolved)
 - Client launch and startup behavior: **not yet tested**
 - Local API backend: **not started**
 - Local gameplay/zone server: **not implemented**
 - End-to-end single-player playability: **not established**
 
 Do not rely on details from the previous local client copy. Its build inventory, PAK index, configuration notes, and compatibility research have been removed from the current branch because they may not describe the fresh copy.
+
+## First milestone: establish the client baseline
+
+The first scan is recorded in [Client Baseline Record FCB-001](docs/Client-Baseline-2026-12-27.md). Its build descriptor reports UE 4.12.0 / CL 2870186. The directory label conflicts with that descriptor and remains unresolved. The first-pass scan did not test launch, backend connectivity, or mission playability.
 
 ## First milestone: establish the client baseline
 
