@@ -29,5 +29,6 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-002 | [Recursive module and server-candidate audit](Fortnite-Client-Module-Audit-20261227-232603.md) |
 | FCB-003 | [Build-layer and content-container inventory](Fortnite-Client-Build-Layers-20261227-233518.md) |
 | FCB-004 | [UnrealPak discovery and startup probe](Fortnite-UnrealPak-Discovery-20261228-000209.md) |
+| FCB-005 | [Main PAK listing summary](Fortnite-PAK-Listing-20261228-010925.md) and [full raw output](Fortnite-PAK-Listing-20261228-010925-full-output.txt) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
