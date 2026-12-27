@@ -83,7 +83,7 @@ function Invoke-HelpProbe([string]$FilePath, [int]$TimeoutSeconds) {
     $process = New-Object System.Diagnostics.Process
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
     $startInfo.FileName = $FilePath
-    $startInfo.Arguments = '-Help'
+    $startInfo.Arguments = ''
     $startInfo.WorkingDirectory = Split-Path -Parent $FilePath
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true
