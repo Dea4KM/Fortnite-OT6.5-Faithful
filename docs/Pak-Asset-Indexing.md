@@ -45,7 +45,7 @@ In Epic Games Launcher:
 
 Epic's [installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) describes adding older Engine versions from the Library version dropdown. UnrealPak is an engine utility normally located under `Engine/Binaries/Win64` inside the engine installation.
 
-The indexer reads the Launcher's install manifest, so custom drive/folder locations are supported automatically. If that still fails, the troubleshooting command below will reveal the actual install paths recorded by Epic.
+The indexer uses your confirmed engine directories directly; it does not require the missing Launcher manifest.
 
 ### Run the indexer
 
@@ -106,28 +106,28 @@ Do not upload the PAK files themselves. Only commit the generated listing and su
 Run this in PowerShell to read Epic Games Launcher's install manifest:
 
 ~~~powershell
-$manifest = Join-Path $env:ProgramData 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
-if (Test-Path $manifest) {
-    (Get-Content $manifest -Raw | ConvertFrom-Json).InstallationList |
-        Where-Object { "$($_.AppName) $($_.AppVersion)" -match '4\.12|4\.14' } |
-        Select-Object AppName, AppVersion, InstallLocation
-} else {
-    Write-Host "Launcher install manifest not found: $manifest"
+$engineRoots = @(
+    "C:\Users\Dea4KM\Epic Games\UE_4.12",
+    "C:\Users\Dea4KM\Epic Games\UE_4.14"
+)
+
+foreach ($root in $engineRoots) {
+    Write-Host "`nSearching: $root"
+    Get-ChildItem -LiteralPath $root -Filter "UnrealPak.exe" -File -Recurse -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty FullName
 }
 ~~~
 
 Then check whether UnrealPak exists under each reported engine location:
 
 ~~~powershell
-$manifest = Join-Path $env:ProgramData 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
-$installs = (Get-Content $manifest -Raw | ConvertFrom-Json).InstallationList |
-    Where-Object { "$($_.AppName) $($_.AppVersion)" -match '4\.12|4\.14' }
+$pakTools = @(
+    "C:\Users\Dea4KM\Epic Games\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe",
+    "C:\Users\Dea4KM\Epic Games\UE_4.14\Engine\Binaries\Win64\UnrealPak.exe"
+)
 
-foreach ($engine in $installs) {
-    $pak = Join-Path $engine.InstallLocation 'Engine\Binaries\Win64\UnrealPak.exe'
+foreach ($pak in $pakTools) {
     [PSCustomObject]@{
-        Engine = $engine.AppName
-        InstallLocation = $engine.InstallLocation
         UnrealPak = $pak
         Exists = Test-Path -LiteralPath $pak
     }
@@ -135,3 +135,6 @@ foreach ($engine in $installs) {
 ~~~
 
 Do not guess a drive letter. Use the actual `InstallLocation` reported by the manifest.
+
+
+The confirmed install roots were also added as direct search locations in the indexer.
