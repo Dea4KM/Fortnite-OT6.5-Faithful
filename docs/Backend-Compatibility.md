@@ -79,3 +79,48 @@ The implementation must be tested in stages:
 4. verify a complete mission from launch to reward and return.
 
 Until those tests pass, this repository is a development project, not a ready-to-play server package.
+
+
+## Additional game-server candidates checked
+
+### Yet-another-fortnite-backend
+
+Repository: https://github.com/Unmust/Yet-another-fortnite-backend
+
+Its README explicitly says it is early development and does not work. Its version endpoint currently identifies build CL 17951730 / Fortnite 18.30, not CL 2870186. Its matchmaking response is also an empty array.
+
+**Decision:** not a usable server for this client.
+
+### Project Reboot
+
+Repository: https://github.com/Milxnor/Project-Reboot
+
+Its README lists support for Season 5 through Season 12, with limited/untested support for Seasons 3 and 4. OT6.5 CL 2870186 predates those supported versions.
+
+**Decision:** not a compatible OT6.5 server.
+
+### Core
+
+Repository: https://github.com/PongooDev/Core
+
+Its current README lists full gameserver support for Fortnite 1.7.2 through 8.00 and labels Save the World experimental and unfinished. OT6.5 CL 2870186 is a February 2016 pre-Battle-Royale build, outside that stated support range.
+
+**Decision:** not a verified OT6.5 solution. Do not assume its later-BR server hooks or gameplay systems work with this older client.
+
+### Erbium
+
+Repository: https://github.com/plooshi/Erbium
+
+Its README describes a WIP universal gameserver, with supported builds starting at 3.4 and partial support for 1.7.2–3.3. It does not claim support for OT6.5 CL 2870186.
+
+**Decision:** not a compatible server based on its published version matrix.
+
+## What the local build itself contains
+
+The repository's outer build inventory lists the Fortnite executables present in the two local trees. It contains FortniteClient-Win64-Shipping.exe and FortniteLauncher.exe, but no separately named FortniteServer executable. The extracted project descriptor refers to a FortniteServer module, but the corresponding source/build outputs are not present in the extracted workbench.
+
+This does not prove that the client executable cannot host any local networking mode. It does mean there is no verified, ready-to-run dedicated-server binary in the supplied installation.
+
+## Current conclusion
+
+No public candidate checked so far provides a verified, ready-to-run mission server for this exact CL 2870186 build. The only exact-build backend reference found is Fortify-Alpha, and it is an API/profile backend rather than a working zone server. A faithful local single-player solution still requires the missing gameplay-server functionality to be implemented or obtained from a compatible source with permission.
