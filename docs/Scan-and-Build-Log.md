@@ -243,3 +243,44 @@ The user ran the committed read-only scanner against the client root. The genera
 
 ---
 
+
+### 2026-12-27 — FCB-004 tool prepared: UnrealPak discovery and help probe
+
+**Type:** Tool preparation (not a completed tool scan)  
+**Status:** Successful  
+**Goal:** Discover UnrealPak installations outside the client folder, associate each candidate with its engine Build.version where possible, and test its command-line help without opening the game PAK.  
+**Client/build identity:** Target is main root UE 4.12.0 / CL 2870186; nested UE 4.14.0 / CL 3240987 remains separate.  
+**Scope:** Common Epic/Unreal install folders plus any additional directories explicitly supplied to the tool. This is not a full-disk search.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Run the committed tool:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Find-UnrealPak.ps1"
+```
+
+If UnrealPak may be installed in another folder, add one or more search roots:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Find-UnrealPak.ps1" -SearchRoots "D:\Tools" "E:\Unreal"
+```
+
+The report is saved under Documents\\Fortnite-Research-Reports. Upload the Markdown report to `reports/` in GitHub.
+
+**Results**
+- Added `tools/Find-UnrealPak.ps1`.
+- The tool searches common Epic/Unreal locations and optional user-supplied roots for `UnrealPak.exe`.
+- For each candidate, it records relative location, size, PE architecture, file/product version, and associated Engine Build.version metadata where discoverable.
+- It executes only `UnrealPak.exe -Help` with a timeout to capture CLI help. It does not open, list, extract, hash, or modify any PAK.
+- No FCB-004 scan result is claimed yet.
+
+**Interpretation:** A candidate with an associated UE 4.12 build descriptor is the preferred tool to test first against the main CL2870186 PAK. A successful help probe is not proof of PAK compatibility; actual listing will be a separate, logged verification.
+
+**Unresolved questions / next step:** Run the tool, inspect its report, and determine whether an appropriate UnrealPak build is already installed. If no candidate is found in the default roots, rerun with additional search paths.
+
+**Related commit or files:** [FCB-004 tool](../tools/Find-UnrealPak.ps1); [report archive instructions](../reports/README.md).
+
+---
+
