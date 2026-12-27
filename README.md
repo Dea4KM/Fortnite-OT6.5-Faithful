@@ -1,72 +1,51 @@
-# Fortnite OT 6.5 Faithful — Single-player
+# Fortnite OT6.5 Faithful
 
-A preservation and development project to make an owner-supplied copy of **Fortnite OT 6.5 (UE 4.12, CL 2870186)** playable as a local single-player experience.
-
-The goal is a faithful, self-hosted setup: one player, one local backend, local save data, and normal progression. It is not intended to grant every item, inflate currencies, or unlock the entire game at account creation.
+A clean starting point for researching and developing a faithful, local single-player setup for an owner-supplied Fortnite OT6.5 client.
 
 ## Project goal
 
-- Run the OT6.5 client against services hosted on the same PC.
-- Play alone, without relying on Epic's retired production services or a public community server.
-- Keep each player's account and progress on that player's own PC.
-- Preserve the original progression experience instead of creating an overpowered test account.
-- Make the setup reusable by other people who already have their own compatible copy of the same build.
+Make the game playable locally by one player, without depending on Epic's retired production services or a public community server. Each user should run their own local services and keep their own save/progression data.
 
-**Another player uses the same project files but runs their own local backend and keeps their own save data.** No shared account or public server is required for single-player use.
+The intended experience is normal progression, not an account preloaded with every item, resource, currency, or unlock.
 
-## Target build
+## Current state
 
-The active target is the root build at C:\Fortnite OT6.5 Faithful:
+This repository has been reset for a fresh client baseline.
 
-| Item | Confirmed value |
-|---|---|
-| Engine | Unreal Engine 4.12.0 |
-| Changelist | 2870186 |
-| Branch | ++Fortnite+Release-Live |
-| Client executable | FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe |
-| Main PAK | FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak |
-| Main PAK size | 13,434,345,568 bytes |
+- Fresh client: **not yet inventoried**
+- Exact engine version and changelist: **pending verification**
+- Client launch and startup behavior: **not yet tested**
+- Local API backend: **not started**
+- Local gameplay/zone server: **not implemented**
+- End-to-end single-player playability: **not established**
 
-The separate .lysEB/Install tree reports UE 4.14 / CL 3240987. Its PAK has not passed validation with the available UE4.12 or UE4.14 UnrealPak tools, so it is **not** the active target. It is retained as evidence and must not be mixed into the CL 2870186 setup.
+Do not rely on details from the previous local client copy. Its build inventory, PAK index, configuration notes, and compatibility research have been removed from the current branch because they may not describe the fresh copy.
 
-## Current status
+## First milestone: establish the client baseline
 
-| Component | Status |
-|---|---|
-| Identify the target client/build | Confirmed |
-| Preserve the original build and inventory | In place |
-| Identify a backend reference for CL 2870186 | Fortify-Alpha matches the version identifier |
-| Faithful local account/profile initialization | Not implemented yet |
-| Local API backend wired to the client | Not implemented yet |
-| Local mission/zone server capable of running gameplay | Not implemented yet |
-| End-to-end single-player test | Not completed |
+Before backend development, record and verify:
 
-A backend that only answers login, profile, and lobby requests is not enough to make a mission playable. The project needs both the API/profile side and a working local gameplay/zone server. See [the single-player plan](docs/Singleplayer-Plan.md) and [backend compatibility audit](docs/Backend-Compatibility.md).
+1. Engine version, changelist, and branch from the fresh client's `Engine/Build/Build.version`.
+2. Exact client and launcher executable paths, architecture, and file versions.
+3. Launcher arguments and initial startup behavior.
+4. PAK filenames, sizes, and hashes.
+5. Relevant configuration files and runtime logs.
 
-## Design rules
+Only verified facts about the fresh client should be added to the repository. Keep personal absolute paths out of committed documentation.
 
-1. **Use CL 2870186 as the only active target** unless a separate build is deliberately added and tested.
-2. Keep the original game directory unchanged. Test launch configuration and service changes in separate project/work folders.
-3. Do not upload Fortnite executables, PAKs, cooked assets, or other game payloads to this repository. Each user supplies their own game files.
-4. Bind the single-player backend to loopback (127.0.0.1) by default. Do not expose it to the public internet.
-5. Keep each player's account/save data local to their own machine.
-6. Start with ordinary progression. Do not pre-grant every schematic, hero, weapon, resource, token, or currency.
-7. Clearly label features that are incomplete. Do not describe a lobby/login response as playable mission support.
+## Development principles
 
-## Build and asset reference
+- Keep the original client files unchanged; use a separate working copy for experiments.
+- Design local services to bind to `127.0.0.1` by default.
+- Keep each user's profile and progression data on that user's own machine.
+- Do not grant artificial inventories, currencies, or unlocks to bypass progression.
+- Treat API/profile emulation and actual mission gameplay as separate requirements. A working login or lobby is not proof that missions are playable.
+- Mark unimplemented and unverified features clearly.
 
-This repository also retains the forensic inventory used to identify and validate the client:
+## Repository contents
 
-- [Build file inventory](build-index.csv) — CSV of 1,484 files and 111 directories.
-- [Build structure](docs/Build-Structure.md) — root layout and the distinction between root folders and .lysEB/Install.
-- [Asset and file locations](docs/Asset-Locations.md) — known locations for PAKs, executables, DLLs, configuration, media, fonts, and other file groups.
-- [Searching the index](docs/Searching-the-Index.md) — PowerShell examples for finding paths and file sizes.
-- [PAK diagnostics](docs/Pak-Diagnostics.md) — observed results from both Fortnite-named PAKs.
-- [Internal PAK asset index](fortnite-pak-assets.csv) — 42,280 internal paths from the root PAK, all tagged SourcePak=root.
-- [PAK indexing script](tools/Index-FortnitePaks.ps1) — regenerate the internal asset listing from a local build.
-
-The main PAK has a count-verified listing of 42,280 files. The .lysEB/Install PAK is not indexed because both stock UE 4.12 and UE 4.14 UnrealPak reject its footer.
+This repository is for project code and documentation only. Do not commit Fortnite executables, PAKs, DLLs, cooked assets, personal saves, credentials, or other proprietary game payloads. Each user must supply their own game files.
 
 ## Legal and preservation note
 
-This repository contains documentation, inventory metadata, and project code only. It does not distribute Fortnite game files and is not affiliated with or endorsed by Epic Games. Users must supply their own legally obtained game files and are responsible for complying with applicable laws and terms.
+This is an independent fan preservation/development project and is not affiliated with or endorsed by Epic Games. Users are responsible for supplying their own game files and complying with applicable laws and terms.
