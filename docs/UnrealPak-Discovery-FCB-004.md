@@ -103,3 +103,10 @@ FCB-004 did not test:
 - [FCB-003 build-layer audit](Client-Build-Layer-Audit-FCB-003.md)
 - [FCB-004 generated discovery report](../reports/Fortnite-UnrealPak-Discovery-20261228-000209.md)
 - [FCB-005 read-only PAK listing tool](../tools/List-FortnitePak.ps1)
+
+
+## Tool revision — usage probe corrected
+
+After reviewing the FCB-004 output, the discovery tool was revised. The original scan passed `-Help`, which produced the recorded no-files-to-add error. The revised `tools/Find-UnrealPak.ps1` invokes UnrealPak with no arguments when displaying usage, matching the documented CLI behavior. The original FCB-004 report remains unchanged as the historical record; this source correction does not change its results and has not been re-run as a new scan.
+
+The next substantive operation remains FCB-005: test the actual `<PakFile> -List` command against the main CL2870186 PAK.
