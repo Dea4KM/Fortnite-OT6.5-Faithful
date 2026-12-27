@@ -28,6 +28,7 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - [FCB-001](docs/Client-Baseline-2026-12-27.md): first-pass baseline inventory completed.
 - [FCB-002](docs/Client-Module-Audit-FCB-002.md): recursive DLL/module/server-candidate audit completed; no obvious dedicated-server executable or Unreal module manifest identified.
 - [FCB-003](docs/Client-Build-Layer-Audit-FCB-003.md): two build layers and their game PAKs identified.
+- FCB-004: [UnrealPak discovery tool](tools/Find-UnrealPak.ps1) prepared; scan pending.
 - Client launch and startup behavior: **not tested**.
 - Main game PAK validity and contents: **not yet verified**.
 - Game runtime configuration: **not yet extracted/inspected from the main PAK**.
@@ -47,7 +48,7 @@ See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 mod
 
 ## Next milestone: inspect the target PAK safely
 
-FCB-004 will locate and version-check UnrealPak outside the client directory, test whether it can list the main CL2870186 PAK, then selectively extract only necessary configuration metadata to a separate work area. The original client PAK must remain unchanged. No full PAK extraction is planned unless a specific need is established.
+FCB-004 will locate and version-check UnrealPak outside the client directory and test its command-line help. FCB-005 will separately test whether a compatible UnrealPak can list the main CL2870186 PAK, then selectively extract only necessary configuration metadata to a separate work area. The original client PAK must remain unchanged. No full PAK extraction is planned unless a specific need is established.
 
 ## Development principles
 
