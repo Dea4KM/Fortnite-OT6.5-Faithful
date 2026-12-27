@@ -34,6 +34,6 @@ The indexer defaults to the local build root `C:\Fortnite OT6.5 Faithful`. Both 
 
 ## Scope and limitations
 
-The CSV records file and directory paths, extensions, and file sizes. It does not list the internal contents of Unreal PAK archives. The root Fortnite PAK has a committed internal asset-path listing: [fortnite-pak-assets.csv](fortnite-pak-assets.csv). The `.lysEB/Install` PAK is not indexed because both stock UE 4.12 and UE 4.14 UnrealPak reject its footer; see [PAK diagnostics](docs/Pak-Diagnostics.md).
+`build-index.csv` records the outer build's file and directory paths, extensions, and file sizes. Separately, [fortnite-pak-assets.csv](fortnite-pak-assets.csv) lists 42,280 internal paths from the root Fortnite PAK. The `.lysEB/Install` PAK is not indexed because both stock UE 4.12 and UE 4.14 UnrealPak reject its footer; see [PAK diagnostics](docs/Pak-Diagnostics.md).
 
 This is a reference snapshot. If files are added, removed, or changed in the local build, regenerate `build-index.csv` and update any affected documentation.
