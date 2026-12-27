@@ -35,6 +35,8 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - Main game PAK index: **enumerated**; full payload integrity and successful extraction remain unverified.
 - Game runtime configuration: **47 INI entries identified in the main PAK; not yet extracted or inspected**.
 - Selective extraction with the installed UE4.12.5 UnrealPak: **not demonstrated; its own usage output does not list a filter option**.
+- Alternative reader candidate: **repak v0.2.3; its documented compatibility includes UE4.3–4.15 PAK version 3, subject to confirming this archive's actual version and compression**.
+- Selective extraction with the installed UE4.12.5 UnrealPak: **not demonstrated; its own usage output does not list a filter option**.
 - Local API backend: **not started**.
 - Local gameplay/zone server: **not implemented**.
 - End-to-end single-player playability: **not established**.
@@ -50,11 +52,11 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 
 See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 module audit](docs/Client-Module-Audit-FCB-002.md), [FCB-003 build-layer audit](docs/Client-Build-Layer-Audit-FCB-003.md), the [archived scan reports](reports/), and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
 
-## Next milestone: FCB-007 — evaluate single-entry PAK extraction
+## Next milestone: FCB-007 — verify repak against the target PAK
 
-FCB-006 captured the exact UE4.12.5 UnrealPak usage. The target tool lists UnrealPak <PakFilename> -Extract <ExtractDir> without a filter option. Do not assume -Filter=<filename> from newer UnrealPak builds applies to this UE4.12.5 executable. A full extraction of the 13.4 GB archive is not approved as the next default step.
+Candidate: [repak v0.2.3](https://github.com/trumank/repak/releases/tag/v0.2.3). The project documents read support for PAK version 3 used by UE4.3–4.15, along with unpack include-path filters. The current x64 Windows ZIP is pinned by its published SHA-256 in the [FCB-007 dossier](docs/PAK-Reader-Evaluation-FCB-007.md).
 
-FCB-007 will evaluate a byte-preserving PAK reader that can address individual entries. It must first identify and support this PAK's actual format/version and compression mode, then extract one small, known entry to a separate workbench for verification. The original PAK must remain unchanged. The FCB-005 nonzero exit code remains unexplained, and index enumeration is not full payload validation.
+Run the read-only [PAK reader compatibility test](tools/Test-FortnitePakReader.ps1). It independently checks a legacy v1–v3 footer/index SHA-1 when that exact footer layout is present, then runs repak info and list. It does not extract or modify the PAK. Confirm the reported PAK version, mount point, compression, encryption state, and target entry paths before any extraction. The FCB-005 nonzero UnrealPak exit code remains unexplained.
 
 
 ## Development principles
