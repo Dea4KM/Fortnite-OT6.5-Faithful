@@ -102,4 +102,4 @@ FCB-004 did not test:
 - [FCB-002 module audit](Client-Module-Audit-FCB-002.md)
 - [FCB-003 build-layer audit](Client-Build-Layer-Audit-FCB-003.md)
 - [FCB-004 generated discovery report](../reports/Fortnite-UnrealPak-Discovery-20261228-000209.md)
-- [FCB-005 PAK listing tool](../tools/List-FortnitePak.ps1), once committed
+- [FCB-005 read-only PAK listing tool](../tools/List-FortnitePak.ps1)
