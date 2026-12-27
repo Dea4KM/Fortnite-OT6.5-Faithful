@@ -56,7 +56,7 @@ See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 mod
 
 Candidate: [repak v0.2.3](https://github.com/trumank/repak/releases/tag/v0.2.3). The project documents read support for PAK version 3 used by UE4.3–4.15, along with unpack include-path filters. The current x64 Windows ZIP is pinned by its published SHA-256 in the [FCB-007 dossier](docs/PAK-Reader-Evaluation-FCB-007.md).
 
-Run the read-only [PAK reader compatibility test](tools/Test-FortnitePakReader.ps1). It independently checks a legacy v1–v3 footer/index SHA-1 when that exact footer layout is present, then runs repak info and list. It does not extract or modify the PAK. Confirm the reported PAK version, mount point, compression, encryption state, and target entry paths before any extraction. The FCB-005 nonzero UnrealPak exit code remains unexplained.
+Run the read-only [PAK reader compatibility test](tools/Test-FortnitePakReader.ps1). It independently checks a legacy v1–v3 footer/index SHA-1 when that exact footer layout is present, then runs repak info and list. It does not extract or modify the PAK. Confirm the reported PAK version, mount point, compression, encryption state, and target entry paths before any extraction. The Windows repak build enables Oodle; first Oodle decompression may download a separately hash-checked DLL next to repak.exe, so any such dependency must be explicitly recorded before FCB-008. The FCB-005 nonzero UnrealPak exit code remains unexplained.
 
 
 ## Development principles
