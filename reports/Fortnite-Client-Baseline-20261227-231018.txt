@@ -1,0 +1,45 @@
+FORTNITE CLIENT BASELINE SCAN
+Scan time (local, ISO 8601): 2026-12-27T23:10:18.3009932+02:00
+PowerShell version: 5.1.26100.10248
+Client root: [local absolute path redacted; see FCB-001 dossier for the non-identifying folder label]
+Scope: metadata and configuration-path discovery only; no client files are modified.
+Large PAK files are not hashed in this first pass.
+
+=== ROOT DIRECTORIES ===
+DIR  .lysEB
+DIR  Engine
+DIR  FortniteGame
+
+=== BUILD VERSION ===
+{
+	"MajorVersion": 4,
+	"MinorVersion": 12,
+	"PatchVersion": 0,
+	"Changelist": 2870186,
+	"IsLicenseeVersion": 0,
+	"BranchName": "++Fortnite+Release-Live"
+}
+Build.version SHA256: 3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C
+
+=== EXECUTABLES ===
+EXE  Engine\Binaries\ThirdParty\CEF3\Win32\wow_helper.exe | bytes=67072 | fileVersion=
+EXE  Engine\Binaries\Win32\CrashReportClient.exe | bytes=11168768 | fileVersion=
+EXE  Engine\Binaries\Win32\UnrealCEFSubProcess.exe | bytes=7363584 | fileVersion=
+EXE  FortniteGame\Binaries\Win32\FortniteClient-Win64-Shipping.exe | bytes=50140608 | fileVersion=
+EXE  FortniteGame\Binaries\Win32\FortniteLauncher.exe | bytes=147968 | fileVersion=1.0.0.0
+
+=== MODULE / TARGET MANIFESTS ===
+No .modules or .target files found under the expected binary roots.
+
+=== PAK FILES ===
+PAK  FortniteGame-WindowsClient.pak | bytes=13434345568 | lastWriteUtc=2026-12-27T20:32:34.5977115Z
+
+=== CONFIGURATION FILES ===
+No .ini files found under the expected config roots.
+
+=== LAUNCHER BATCH FILES ===
+No launcher .bat files found at the root or FortniteGame\Binaries.
+
+=== SCAN LIMITS ===
+This scan does not hash PAKs or executables, inspect binary strings, extract assets, modify launch settings, or contact any network service.
+A missing expected path means only that the path was not found at that location; it does not prove the file is absent elsewhere.
