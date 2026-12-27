@@ -99,3 +99,9 @@ No loose `FortniteGame/Config/` directory or gameplay INI file is listed in this
 | `.bin` / `.dat` | 6 | Runtime data files, including CEF-related data. |
 
 The extension counts preserve case distinctions in the original CSV (`.png` and `.PNG` are separate rows in the extension summary).
+
+## Special case: `.lysEB/Install` is likely Launcher staging data
+
+A community-documented Epic Games Launcher recovery workflow describes `.lysEB` as a randomly named directory created during installation, with pre-existing Fortnite files copied into its `Install` child before resuming Launcher verification. This makes the current `.lysEB/Install` tree likely installation-staging content, not a second authoritative game root. This is community guidance rather than an official Epic specification; preserve it in the inventory and consult [PAK diagnostics](Pak-Diagnostics.md) before treating its contents as usable assets.
+
+The staged `.lysEB/Install/FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak` is 864,813,522 bytes. Both stock UE 4.12 and UE 4.14 UnrealPak rejected its footer. The last 256 bytes inspected did not contain the standard PAK magic. Do not rename, patch, truncate, or replace it. The canonical root package at `FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak` is the package from which the current asset-path listing was successfully obtained.
