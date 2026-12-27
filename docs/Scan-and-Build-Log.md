@@ -517,3 +517,12 @@ Evaluate a byte-preserving PAK reader that can extract specific entry paths. Fir
 Only after FCB-007 passes, extract the 317-byte DedicatedServerEngine.ini entry alone into a separate workbench and verify its resulting length and SHA-256. Do not run a broad unpack or modify the original client/PAK.
 
 **Related files:** [FCB-007 dossier](PAK-Reader-Evaluation-FCB-007.md); [reader test script](../tools/Test-FortnitePakReader.ps1); [repak README](https://github.com/trumank/repak/blob/master/README.md); [repak CLI implementation](https://github.com/trumank/repak/blob/master/repak_cli/src/main.rs).
+
+
+### FCB-007 source review addendum — Oodle runtime dependency
+
+The selected repak CLI Windows build declares Oodle in its default feature set. Its Oodle loader source defines a specific Windows DLL name/version, downloads it on-demand if missing, checks the downloaded bytes against a hard-coded SHA-256, and writes the DLL beside the repak executable. The metadata-only info/list test does not decompress payloads and should not invoke this loader.
+
+Before any selected-file extraction, inspect the reported used-compression methods. If Oodle is present, record the external DLL behavior as a separate dependency and make an explicit decision before allowing the first decompression. Do not treat the DLL download as part of the read-only FCB-007 scan.
+
+Source: https://github.com/trumank/repak/blob/master/oodle_loader/src/lib.rs and https://github.com/trumank/repak/blob/master/repak_cli/Cargo.toml.
