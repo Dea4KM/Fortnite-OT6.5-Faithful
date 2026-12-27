@@ -345,3 +345,16 @@ Upload both generated files to the repository's `reports/` folder. Do not upload
 
 ---
 
+
+### 2026-12-28 — FCB-004 tool correction
+
+**Type:** Tool revision  
+**Status:** Completed  
+**Goal:** Correct the UnrealPak command-line usage probe after the first FCB-004 run showed that `-Help` did not display usage.  
+**Change:** Updated `tools/Find-UnrealPak.ps1` so its usage probe invokes UnrealPak with no arguments, rather than passing `-Help`.  
+**Reason:** The FCB-004 report showed exit code 1 and `No files specified to add to pak file` for `-Help`. UnrealPak's documented usage is displayed when it is run without arguments. The revised tool aligns with that behavior.  
+**Evidence handling:** The original FCB-004 generated report is preserved unchanged; this is a source-tool correction, not a new scan result.  
+**Related files:** [Revised discovery tool](../tools/Find-UnrealPak.ps1); [FCB-004 dossier](UnrealPak-Discovery-FCB-004.md).
+
+---
+
