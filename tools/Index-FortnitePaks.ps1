@@ -4,9 +4,9 @@ param(
 
     [string]$UnrealPakPath,
 
-    [string]$RootUnrealPakPath = "C:\Program Files\Epic Games\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe",
+    [string]$RootUnrealPakPath,
 
-    [string]$LysebUnrealPakPath = "C:\Program Files\Epic Games\UE_4.14\Engine\Binaries\Win64\UnrealPak.exe",
+    [string]$LysebUnrealPakPath,
 
     [string]$OutputDirectory = (Join-Path $PSScriptRoot "..\pak-index"),
 
@@ -15,6 +15,69 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+
+function Find-UnrealPak {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$EngineVersion,
+        [string]$ExplicitPath
+    )
+
+    if ($ExplicitPath) {
+        if (Test-Path -LiteralPath $ExplicitPath -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $ExplicitPath).Path
+        }
+        return $null
+    }
+
+    $installLocations = New-Object System.Collections.Generic.List[string]
+    $manifestPath = Join-Path $env:ProgramData "Epic\UnrealEngineLauncher\LauncherInstalled.dat"
+
+    if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
+        try {
+            $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+            foreach ($installation in $manifest.InstallationList) {
+                $versionText = "$($installation.AppName) $($installation.AppVersion) $($installation.ArtifactId)"
+                if ($versionText -match [regex]::Escape($EngineVersion)) {
+                    if ($installation.InstallLocation -and
+                        -not $installLocations.Contains([string]$installation.InstallLocation)) {
+                        $installLocations.Add([string]$installation.InstallLocation)
+                    }
+                }
+            }
+        }
+        catch {
+            Write-Warning "Could not read Epic Engine install manifest: $manifestPath"
+        }
+    }
+
+    # Also check common default install directories in case the Launcher manifest is absent.
+    $defaultLocation = Join-Path "C:\Program Files\Epic Games" ("UE_" + $EngineVersion)
+    if (-not $installLocations.Contains($defaultLocation)) {
+        $installLocations.Add($defaultLocation)
+    }
+
+    foreach ($installLocation in $installLocations) {
+        if (-not (Test-Path -LiteralPath $installLocation -PathType Container)) {
+            continue
+        }
+
+        $expectedPath = Join-Path $installLocation "Engine\Binaries\Win64\UnrealPak.exe"
+        if (Test-Path -LiteralPath $expectedPath -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $expectedPath).Path
+        }
+
+        # Some custom/older layouts may place the executable elsewhere under Engine.
+        $found = Get-ChildItem -LiteralPath $installLocation -Filter "UnrealPak.exe" -File -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($found) {
+            return $found.FullName
+        }
+    }
+
+    return $null
+}
 
 # Lists archive contents only; it does not extract or modify PAK files.
 # The supplied machine's build root is C:\Fortnite OT6.5 Faithful.
@@ -69,10 +132,11 @@ foreach ($target in $pakTargets) {
 
     $archiveInfo = Get-Item -LiteralPath $pakFullPath
 
-    $requestedUnrealPak = if ($target.SourcePak -eq 'root') { $RootUnrealPakPath } else { $LysebUnrealPakPath }
-    if ($UnrealPakPath) { $requestedUnrealPak = $UnrealPakPath }
-    if (-not (Test-Path -LiteralPath $requestedUnrealPak -PathType Leaf)) {
-        Write-Warning "UnrealPak executable not found for [$($target.SourcePak)]: $requestedUnrealPak"
+    $engineVersion = if ($target.SourcePak -eq 'root') { '4.12' } else { '4.14' }
+    $explicitToolPath = if ($UnrealPakPath) { $UnrealPakPath } elseif ($target.SourcePak -eq 'root') { $RootUnrealPakPath } else { $LysebUnrealPakPath }
+    $resolvedUnrealPak = Find-UnrealPak -EngineVersion $engineVersion -ExplicitPath $explicitToolPath
+    if (-not $resolvedUnrealPak) {
+        Write-Warning "UnrealPak.exe for UE $engineVersion was not found. Check the Epic Launcher manifest or pass its path explicitly."
         $summaryRows.Add([PSCustomObject]@{
             SourcePak = $target.SourcePak
             PakRelativePath = $target.RelativePath
@@ -81,13 +145,12 @@ foreach ($target in $pakTargets) {
             IndexedEntries = 0
             MountPoint = ""
             ExitCode = $null
-            Notes = "Install the matching Unreal Engine tool or pass the correct executable path."
+            Notes = "Could not locate UnrealPak.exe for UE $engineVersion in the Epic Launcher manifest or default install path."
         })
         $overallFailure = $true
         continue
     }
-    $resolvedUnrealPak = (Resolve-Path -LiteralPath $requestedUnrealPak).Path
-    Write-Host "  Tool: $resolvedUnrealPak"
+    Write-Host "  Tool (UE $engineVersion): $resolvedUnrealPak"
 
     $process = New-Object System.Diagnostics.Process
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
