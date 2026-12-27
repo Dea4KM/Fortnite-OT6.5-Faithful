@@ -256,8 +256,14 @@ foreach ($target in $pakTargets) {
             $overallFailure = $true
         }
         else {
-            $status = "TOOL_ERROR"
-            $notes = "UnrealPak exited with code $exitCode."
+            if ($entryCount -gt 0) {
+                $status = "PARTIAL"
+                $notes = "UnrealPak returned exit code $exitCode after listing $entryCount entries. Treat this index as incomplete until the raw log is reviewed."
+            }
+            else {
+                $status = "TOOL_ERROR"
+                $notes = "UnrealPak exited with code $exitCode before any entries were parsed."
+            }
             if ($toolError.Trim()) {
                 $notes += " stderr: " + ($toolError.Trim() -replace '\s+', ' ')
             }
@@ -347,8 +353,13 @@ $summaryLines.Add("- If an archive is encrypted, UnrealPak may require an author
 $summaryLines.Add("")
 $summaryLines.Add("## Totals")
 $summaryLines.Add("")
+$completedCount = @($summaryRows | Where-Object { $_.Status -eq 'OK' }).Count
+$partialCount = @($summaryRows | Where-Object { $_.Status -eq 'PARTIAL' }).Count
+$failedCount = @($summaryRows | Where-Object { $_.Status -notin @('OK', 'PARTIAL') }).Count
 $summaryLines.Add("- Parsed entries: **$($assetRows.Count)**")
-$summaryLines.Add("- Archives completed: **$(($summaryRows | Where-Object { $_.Status -eq 'OK' }).Count) / $($summaryRows.Count)**")
+$summaryLines.Add("- Archives completed: **$completedCount / $($summaryRows.Count)**")
+$summaryLines.Add("- Archives partial: **$partialCount**")
+$summaryLines.Add("- Archives failed: **$failedCount**")
 $summaryLines.Add("")
 
 [System.IO.File]::WriteAllLines($summaryPath, $summaryLines, [System.Text.UTF8Encoding]::new($false))
