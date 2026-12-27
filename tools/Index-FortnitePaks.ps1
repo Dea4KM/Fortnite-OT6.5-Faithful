@@ -1,10 +1,8 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$BuildRoot,
+    [string]$BuildRoot = 'C:\Fortnite OT6.5 Faithful',
 
-    [Parameter(Mandatory = $true)]
-    [string]$UnrealPakPath,
+    [string]$UnrealPakPath
 
     [string]$OutputDirectory = (Join-Path $PSScriptRoot "..\pak-index"),
 
@@ -15,10 +13,22 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 # Lists archive contents only; it does not extract or modify PAK files.
+# The supplied machine's build root is C:\Fortnite OT6.5 Faithful.
 $resolvedBuildRoot = (Resolve-Path -LiteralPath $BuildRoot).Path
-$resolvedUnrealPak = (Resolve-Path -LiteralPath $UnrealPakPath).Path
+
+# Prefer an explicitly supplied UnrealPak path; otherwise look for it on PATH.
+if ($UnrealPakPath) {
+    $resolvedUnrealPak = (Resolve-Path -LiteralPath $UnrealPakPath).Path
+}
+else {
+    $unrealPakCommand = Get-Command 'UnrealPak.exe' -ErrorAction SilentlyContinue
+    if (-not $unrealPakCommand) {
+        throw "UnrealPak.exe was not found on PATH. Re-run with -UnrealPakPath 'C:\full\path\to\UnrealPak.exe'."
+    }
+    $resolvedUnrealPak = $unrealPakCommand.Source
+}
 if (-not (Test-Path -LiteralPath $resolvedUnrealPak -PathType Leaf)) {
-    throw "UnrealPak executable not found: $UnrealPakPath"
+    throw "UnrealPak executable not found: $resolvedUnrealPak"
 }
 
 $outputFullPath = [System.IO.Path]::GetFullPath($OutputDirectory)
