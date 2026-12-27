@@ -33,6 +33,12 @@ Before backend development, record and verify:
 
 Only verified facts about the fresh client should be added to the repository. Keep personal absolute paths out of committed documentation.
 
+## Scan and build documentation
+
+Every meaningful scan, inventory, build, test, or verification that changes our understanding of the project must be documented in GitHub. Record the exact command or procedure, tool/version, scope, timestamp, outcome, relevant errors, and output filenames/hashes where useful. Keep records reproducible and distinguish observed facts from hypotheses. Use the [scan and build log](docs/Scan-and-Build-Log.md) as the format. Update the documentation whenever new results supersede earlier findings.
+
+Do not upload game payloads, private saves, credentials, or personally identifying local paths. Summarize findings and record safe metadata instead.
+
 ## Development principles
 
 - Keep the original client files unchanged; use a separate working copy for experiments.
