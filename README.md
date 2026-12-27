@@ -13,6 +13,7 @@ The intended experience is normal progression, not an account preloaded with eve
 This repository has been reset for a fresh client baseline.
 
 - Fresh client: **first-pass inventory completed (FCB-001)**
+- Recursive DLL/server-candidate audit: **tool prepared (FCB-002 pending)**
 - Build descriptor: **UE 4.12.0 / CL 2870186** (directory-label discrepancy unresolved)
 - Client launch and startup behavior: **not yet tested**
 - Local API backend: **not started**
@@ -25,7 +26,7 @@ Do not rely on details from the previous local client copy. Its build inventory,
 
 The first scan is recorded in [Client Baseline Record FCB-001](docs/Client-Baseline-2026-12-27.md). Its build descriptor reports UE 4.12.0 / CL 2870186. The directory name contains `2252016-3240987`, which conflicts with the descriptor and remains unexplained. The first-pass scan did not test launch, backend connectivity, or mission playability.
 
-The next investigation will validate the client package and configuration metadata before any backend development.
+The next investigation will audit all native binaries and Unreal module/project descriptors across the full client tree using [FCB-002](tools/Scan-ClientModules.ps1). Generated, sanitized reports belong in [reports/](reports/), with each operation logged in [Scan-and-Build-Log.md](docs/Scan-and-Build-Log.md).
 
 ## Baseline verification checklist
 
