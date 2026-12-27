@@ -204,3 +204,42 @@ The report is saved under Documents\\Fortnite-Research-Reports. Upload it to `re
 
 ---
 
+
+### 2026-12-27 — FCB-003: Build-layer and content-container inventory
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; two separate engine/client layers established  
+**Goal:** Identify all build descriptors, client/launcher executables, game-content PAKs, and INI paths across the supplied client tree.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; nested `.lysEB/Install` UE 4.14.0 / CL 3240987.  
+**Scope:** Recursive full-tree search of the supplied client directory, including nested installation and CEF resource directories.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; [`tools/Scan-ClientBuildLayers.ps1`](../tools/Scan-ClientBuildLayers.ps1).  
+**Scan timestamp:** 2026-12-27T23:35:18.3052470+02:00.
+
+**Procedure**
+
+The user ran the committed read-only scanner against the client root. The generated Markdown report was uploaded to GitHub.
+
+**Results**
+- Two Build.version descriptors:
+  - Main `Engine/Build/Build.version`: UE 4.12.0 / CL 2870186; SHA-256 `3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C`.
+  - Nested `.lysEB/Install/Engine/Build/Build.version`: UE 4.14.0 / CL 3240987; CompatibleChangelist 0; SHA-256 `1DD23C8B628577012610C5E74E56FDA530C97379DB01D1B2A469597293DC2D1C`.
+- Main client executable: 50,140,608 bytes, PE x86.
+- Nested client executable: 70,151,104 bytes, PE x64.
+- Both launchers are 147,968 bytes, PE x86, file/product version 1.0.0.0.
+- Two Fortnite game-content PAKs:
+  - Main: `FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak`, 13,434,345,568 bytes.
+  - Nested: `.lysEB/Install/FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak`, 864,813,522 bytes.
+- Numerous additional PAK files are Chromium Embedded Framework resource/locale packs; they are not Fortnite game-content containers.
+- No `.utoc` or `.ucas` files reported.
+- Four INI files exist; all are under Engine/Programs/CrashReportClient/Config, two in the main layer and two in the nested layer. No FortniteGame gameplay INI appeared in the path list.
+- No matching FortniteServer or UnrealPak executable was found under the scanned client root. This does not establish that UnrealPak is not installed elsewhere.
+- Report: [`Fortnite-Client-Build-Layers-20261227-233518.md`](../reports/Fortnite-Client-Build-Layers-20261227-233518.md).
+
+**Interpretation:** The folder contains two distinct build layers. The main CL2870186 client is UE4.12 and x86; the nested CL3240987 client is UE4.14 and x64. The top-level folder suffix ends in 3240987, matching the nested descriptor, but the leading value 2252016 is not explained by either descriptor. The OT6.5 project target remains the main UE4.12 / CL2870186 layer; do not mix the nested layer's binaries or game PAK into it. The four loose INIs are CrashReportClient configs, so game config is likely packaged or generated, but this has not yet been verified.
+
+**Unresolved questions / next step:** FCB-004 will locate and version-check UnrealPak outside the client root, verify it can list the main CL2870186 PAK, and then extract only selected runtime config entries to a separate work area. No full PAK extraction or modification is planned.
+
+**Related commit or files:** [FCB-003 dossier](Client-Build-Layer-Audit-FCB-003.md); [generated report](../reports/Fortnite-Client-Build-Layers-20261227-233518.md); [scanner](../tools/Scan-ClientBuildLayers.ps1).
+
+---
+
