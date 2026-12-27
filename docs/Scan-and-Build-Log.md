@@ -45,6 +45,65 @@ Exact commands or repeatable steps
 
 ## Entries
 
+### 2026-12-27 — FCB-001 baseline scanner prepared
+
+**Type:** Tool preparation (not a client scan)  
+**Status:** Successful  
+**Goal:** Prepare a repeatable, read-only first-pass inventory for a fresh client copy.  
+**Client/build identity:** Unknown at preparation time; discovery delegated to the scanner.  
+**Scope:** Supplied client root; expected Engine/game binary roots, build metadata, PAK directory, config directories, and root/binary launcher batch files.  
+**Tools and versions:** Windows PowerShell; exact version captured by the scan report.
+
+**Procedure**
+
+The scanner was committed at `tools/Scan-ClientBaseline.ps1`. Its command accepts the client root as a parameter. The resulting report is written under Documents.
+
+**Results**
+- Scanner was prepared and committed.
+- It records build descriptor, executable metadata, module/target manifests, PAK names and sizes, INI locations, and root/binary launcher batch files.
+- It hashes only the small `Engine/Build/Build.version` file.
+- It does not hash large PAKs or executables, extract content, change client files, alter launch configuration, or contact network services.
+- At the time this preparation entry was written, no fresh client scan had yet been reviewed.
+
+**Interpretation:** This was the initial evidence-collection instrument. FCB-001 below records its first completed run.
+
+**Related commit or files:** [Baseline scanner](../tools/Scan-ClientBaseline.ps1).
+
+---
+
+### 2026-12-27 — FCB-001: First fresh client baseline scan
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; baseline partially established  
+**Goal:** Identify the fresh client's build descriptor, executable set, PAKs, loose configuration paths, and module/target manifests before any backend work.  
+**Client/build identity:** Build descriptor reports UE 4.12.0, CL 2870186, branch `++Fortnite+Release-Live`. The enclosing directory label is `Fortnite (2252016-3240987)`; this discrepancy is unresolved.  
+**Scope:** Supplied client root; expected Engine/FortniteGame binary roots, `Engine/Build/Build.version`, `FortniteGame/Content/Paks`, expected Engine/FortniteGame Config directories, and root/FortniteGame-Binaries batch files.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; repository scanner `tools/Scan-ClientBaseline.ps1`.  
+**Scan timestamp:** 2026-12-27T23:10:18.3009932+02:00.
+
+**Procedure**
+
+The user ran the committed read-only scanner against the fresh client root and supplied its text report. The report did not include the exact command line, so the exact historical invocation is not reconstructed or claimed.
+
+**Results**
+- Top-level directories: `.lysEB`, `Engine`, `FortniteGame`.
+- `Engine/Build/Build.version` reports UE 4.12.0, CL 2870186, `++Fortnite+Release-Live`; its SHA-256 is `3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C`.
+- Five executables found under the expected binary roots: `wow_helper.exe` (67,072 bytes), `CrashReportClient.exe` (11,168,768), `UnrealCEFSubProcess.exe` (7,363,584), `FortniteClient-Win64-Shipping.exe` (50,140,608), and `FortniteLauncher.exe` (147,968; file version 1.0.0.0).
+- No `.modules` or `.target` manifests found under those binary roots.
+- One PAK found: `FortniteGame-WindowsClient.pak`, 13,434,345,568 bytes; last modified 2026-12-27T20:32:34.5977115Z. PAK hash and contents not examined.
+- No loose `.ini` files found under the expected `FortniteGame/Config` and `Engine/Config` paths.
+- No `.bat` files found at the client root or directly under `FortniteGame/Binaries`.
+- Original evidence report: 1,868 bytes, SHA-256 `21632736c82bb0d247b462c4b3ea02e16b145462784d6806b9f042e0cfc50158`.
+- Sanitized GitHub archive: [`reports/Fortnite-Client-Baseline-20261227-231018.txt`](../reports/Fortnite-Client-Baseline-20261227-231018.txt), 1,854 bytes, SHA-256 `89e778210b50526a37366f104faf524b195ca6c7c86e8bb7fe253e3161964a30`. Only the absolute local root path was redacted.
+
+**Interpretation:** Build descriptor is the verified build identity at this stage. Directory suffix `2252016-3240987` is not treated as build proof. No obvious separate server executable appeared in the scanned binary roots, but server code elsewhere or under another filename has not been ruled out. Missing loose INI files do not establish that the packaged client has no configuration.
+
+**Unresolved questions / next step:** Explain or corroborate the directory-label/build-descriptor discrepancy; inspect the PAK listing and extract only necessary config metadata into a separate work area; run a full-tree DLL/module inventory; later perform a controlled launch test. The scan did not inspect binary strings, network traffic, all DLLs, or runtime behavior.
+
+**Related commit or files:** [Baseline dossier](Client-Baseline-2026-12-27.md); [baseline scanner](../tools/Scan-ClientBaseline.ps1); [sanitized report](../reports/Fortnite-Client-Baseline-20261227-231018.txt).
+
+---
+
 ### 2026-12-27 — FCB-002 audit tool prepared
 
 **Type:** Tool preparation (not a completed client scan)  
@@ -56,7 +115,7 @@ Exact commands or repeatable steps
 
 **Procedure**
 
-Download and run the committed tool against the same client root used for FCB-001, or the newly verified root if the client has changed:
+Download and run the committed tool against the same client root used for FCB-001, or a newly verified root if the client has changed:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Scan-ClientModules.ps1" -ClientRoot "D:\Path\To\FortniteClient"
@@ -77,71 +136,3 @@ By default, the report is saved under Documents\\Fortnite-Research-Reports. Uplo
 **Related commit or files:** [FCB-002 scanner](../tools/Scan-ClientModules.ps1); [report archive instructions](../reports/README.md).
 
 ---
-
-
-
-**Historical note:** This entry records the state when the scanner was prepared, before FCB-001 was run. The subsequent completed scan is recorded in the next entry.
-
-### 2026-12-27 — FCB-001: First fresh client baseline scan
-
-**Type:** Scan / Inventory / Verification  
-**Status:** Completed; baseline partially established  
-**Goal:** Identify the fresh client's build descriptor, executable set, PAKs, loose configuration paths, and module/target manifests before any backend work.  
-**Client/build identity:** Build descriptor reports UE 4.12.0, CL 2870186, branch `++Fortnite+Release-Live`. The enclosing directory label is `Fortnite (2252016-3240987)`; this discrepancy is unresolved.  
-**Scope:** The supplied client root; scanner's expected Engine/FortniteGame binary roots, `Engine/Build/Build.version`, `FortniteGame/Content/Paks`, expected Engine/FortniteGame Config directories, and root/FortniteGame-Binaries batch files.  
-**Tools and versions:** Windows PowerShell 5.1.26100.10248; repository scanner `tools/Scan-ClientBaseline.ps1`.  
-**Scan timestamp:** 2026-12-27T23:10:18.3009932+02:00.
-
-**Procedure**
-
-The user ran the committed read-only scanner against the fresh client root and supplied its text report. The report did not include the exact command line, so the exact historical invocation is not reconstructed or claimed.
-
-**Results**
-- Top-level directories: `.lysEB`, `Engine`, `FortniteGame`.
-- `Engine/Build/Build.version` reports UE 4.12.0, CL 2870186, `++Fortnite+Release-Live`; its SHA-256 is `3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C`.
-- Five executables found under the expected binary roots: `wow_helper.exe` (67,072 bytes), `CrashReportClient.exe` (11,168,768), `UnrealCEFSubProcess.exe` (7,363,584), `FortniteClient-Win64-Shipping.exe` (50,140,608), and `FortniteLauncher.exe` (147,968; file version 1.0.0.0).
-- No `.modules` or `.target` manifests found under those binary roots.
-- One PAK found: `FortniteGame-WindowsClient.pak`, 13,434,345,568 bytes; last modified 2026-12-27T20:32:34.5977115Z. PAK hash and contents not examined.
-- No loose `.ini` files found under the expected `FortniteGame/Config` and `Engine/Config` paths.
-- No `.bat` files found at the client root or directly under `FortniteGame/Binaries`.
-- Evidence report: `Fortnite-Client-Baseline-20261227-231018.txt`, 1,868 bytes, SHA-256 `21632736c82bb0d247b462c4b3ea02e16b145462784d6806b9f042e0cfc50158`. The raw report remains in the conversation, not in this repository.
-
-**Interpretation:** Build descriptor is the verified build identity at this stage. Directory suffix `2252016-3240987` is not treated as build proof. No obvious separate server executable appeared in the scanned binary roots, but server code elsewhere or under another filename has not been ruled out. Missing loose INI files do not establish that the packaged client has no configuration.
-
-**Unresolved questions / next step:** Explain or corroborate the directory-label/build-descriptor discrepancy; inspect the PAK listing and extract only necessary config metadata into a separate work area; run a separately scoped DLL/module inventory; later perform a controlled launch test. The scan did not inspect binary strings, network traffic, all DLLs, or runtime behavior.
-
-**Related commit or files:** [Baseline dossier](Client-Baseline-2026-12-27.md); [scanner](../tools/Scan-ClientBaseline.ps1).
-
----
-
-### 2026-12-27 — Fresh client baseline scanner prepared
-
-**Type:** Tool preparation (not a client scan)  
-**Status:** Successful  
-**Goal:** Prepare a repeatable, read-only first-pass inventory for a fresh client copy.  
-**Client/build identity:** Unknown; must be discovered from the fresh copy.  
-**Scope:** The supplied client root only; expected engine/game binary roots, build metadata, PAK directory, config directories, and launcher batch files.  
-**Tools and versions:** Windows PowerShell; exact version will be captured by the scan report.
-
-**Procedure**
-
-Run the committed script with the root directory of the fresh client:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\\Scan-ClientBaseline.ps1" -ClientRoot "D:\\Path\\To\\FreshClient"
-```
-
-**Results**
-- Added `tools/Scan-ClientBaseline.ps1`.
-- The script records the build descriptor, executable metadata, module/target manifests, PAK names and sizes, INI locations, and root/binary launcher batch files.
-- It hashes only the small `Engine/Build/Build.version` file in this first pass.
-- It does not hash large PAKs or executables, extract content, change game files, alter launch configuration, or contact network services.
-- No fresh client has been scanned yet; no technical client findings are claimed in this entry.
-
-**Interpretation:** This is the first evidence-collection instrument. Its output will establish the actual baseline instead of relying on prior client copies.
-
-**Unresolved questions / next step:** Obtain the fresh client root and run the scanner. Review the report, separate observations from hypotheses, and add verified findings in a new dated entry.
-
-**Related commit or files:** `tools/Scan-ClientBaseline.ps1`
-
-
