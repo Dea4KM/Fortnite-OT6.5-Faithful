@@ -4,12 +4,12 @@ The repository's build-index.csv describes files on disk. It cannot show the Unr
 
 ## Archives included
 
-The script always targets both indexed archives:
+The script targets both paths separately so their state is recorded. The root archive is the primary game-content archive. The `.lysEB/Install` path is retained as an installation-staging comparison target; it may not be a standard readable PAK archive.
 
 1. Root build: **FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak**
 2. Installer branch: **.lysEB/Install/FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak**
 
-The .lysEB archive is intentionally included. Do not remove it from this process.
+The `.lysEB` path is intentionally included for provenance and diagnostics. Do not remove it from the reference, but do not assume the staged PAK can be parsed as a normal Unreal PAK. See [PAK diagnostics](Pak-Diagnostics.md).
 
 ## Required tool
 
