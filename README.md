@@ -28,11 +28,12 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - [FCB-001](docs/Client-Baseline-2026-12-27.md): first-pass baseline inventory completed.
 - [FCB-002](docs/Client-Module-Audit-FCB-002.md): recursive DLL/module/server-candidate audit completed; no obvious dedicated-server executable or Unreal module manifest identified.
 - [FCB-003](docs/Client-Build-Layer-Audit-FCB-003.md): two build layers and their game PAKs identified.
-- [FCB-004](docs/UnrealPak-Discovery-FCB-004.md): UnrealPak discovery completed; UE 4.12.5 / CL 3039270 candidate found, PAK compatibility not tested.
-- FCB-005: [read-only PAK listing tool](tools/List-FortnitePak.ps1) prepared; main PAK test pending.
+- [FCB-004](docs/UnrealPak-Discovery-FCB-004.md): UnrealPak discovery completed; UE 4.12.5 / CL 3039270 candidate found.
+- [FCB-005](docs/PAK-Listing-FCB-005.md): main CL2870186 PAK index enumerated (42,280 entries, 47 INIs); UnrealPak returned exit code 1 despite a complete listing, so the nonzero exit remains unexplained and payload integrity is unverified.
+- FCB-006: pending version-specific capture of the UE4.12.5 UnrealPak command-line usage before selective extraction.
 - Client launch and startup behavior: **not tested**.
-- Main game PAK validity and contents: **not yet verified**.
-- Game runtime configuration: **not yet extracted/inspected from the main PAK**.
+- Main game PAK index: **enumerated**; full payload integrity and successful extraction remain unverified.
+- Game runtime configuration: **47 INI entries identified in the main PAK; not yet extracted or inspected**.
 - Local API backend: **not started**.
 - Local gameplay/zone server: **not implemented**.
 - End-to-end single-player playability: **not established**.
@@ -42,14 +43,18 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - The recursive scan found 166 DLLs and 9 EXEs, but no `.modules`, `.target`, `.uproject`, or `.uplugin` files.
 - No obvious separately named Fortnite dedicated-server executable was found under the scanned client root. This is a bounded negative finding, not proof that server functionality cannot be reconstructed or embedded in differently named code.
 - Four loose INI files were found; all belong to Engine CrashReportClient configuration. No loose FortniteGame gameplay INI was identified.
+- The main PAK index contains 47 INI entries plus FortniteGame/FortniteGame.uproject and two plugin descriptors (OnlineGameplayFramework and Social). These descriptors were not present in the loose filesystem scan; their archived presence is now verified, but their contents have not yet been extracted.
 - Two Fortnite game-content PAKs exist, one in each build layer. Numerous other PAK files are Chromium Embedded Framework resource/locale packs, not additional game-content PAKs.
 - No UnrealPak executable was found inside the scanned client root. This says nothing about whether UnrealPak is installed elsewhere on the PC.
 
 See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 module audit](docs/Client-Module-Audit-FCB-002.md), [FCB-003 build-layer audit](docs/Client-Build-Layer-Audit-FCB-003.md), the [archived scan reports](reports/), and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
 
-## Next milestone: inspect the target PAK safely
+## Next milestone: FCB-006 — verify UE4.12.5 extraction syntax
 
-FCB-004 found a UE 4.12.5 / CL 3039270 UnrealPak candidate. Its -Help probe returned an error and did not display usage, so that probe is not counted as successful help. FCB-005 will test the candidate's actual read-only -List operation against the main CL2870186 PAK. If listing succeeds, only selected configuration metadata will be extracted to a separate work area. The original PAK must remain unchanged.
+FCB-005 enumerated the main CL2870186 PAK index and identified runtime configuration candidates, the FortniteGame project descriptor, and two plugin descriptors. Before extracting anything, rerun the revised [UnrealPak discovery tool](tools/Find-UnrealPak.ps1). It now invokes each candidate with no arguments and captures the command-line usage. Inspect the UE4.12.5 output specifically for an exact-path filter option. Do not assume a filter option from later Unreal Engine versions applies to this 4.12.5 tool.
+
+Once the syntax is confirmed, extract only the selected non-empty runtime INIs, FortniteGame.uproject, and the two .uplugin descriptors into a separate workbench. Do not full-extract the 13.4 GB PAK. Keep the original PAK unchanged. The nonzero exit code from FCB-005 remains unexplained; the complete index listing is evidence of index enumeration, not proof of payload integrity.
+
 
 ## Development principles
 
