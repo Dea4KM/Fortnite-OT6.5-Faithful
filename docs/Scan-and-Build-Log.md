@@ -284,3 +284,64 @@ The report is saved under Documents\\Fortnite-Research-Reports. Upload the Markd
 
 ---
 
+
+### 2026-12-28 — FCB-004: UnrealPak discovery and startup probe
+
+**Type:** Tool discovery / Verification  
+**Status:** Completed with limitation; two candidates found, no PAK tested  
+**Goal:** Locate UnrealPak binaries outside the client folder and record their associated engine builds.  
+**Client/build target:** Main client UE 4.12.0 / CL 2870186; nested UE 4.14.0 / CL 3240987 remains separate.  
+**Scope:** Two existing common search roots: Epic Games installations and Unreal Projects. Not a full-disk search.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; [`tools/Find-UnrealPak.ps1`](../tools/Find-UnrealPak.ps1).  
+**Scan timestamp:** 2026-12-28T00:02:09.0709903+02:00.
+
+**Results**
+- Two UnrealPak candidates discovered:
+  - UE 4.12.5 / CL 3039270, branch `++UE4+Release-4.12`, PE x64, 6,216,640 bytes.
+  - UE 4.14.3 / CL 3249277, branch `++UE4+Release-4.14`, PE x64, 6,272,448 bytes.
+- The UE 4.12.5 candidate is the closest installed toolchain candidate for the main UE4.12.0 / CL2870186 client, but it is not an exact engine changelist/branch match.
+- Both tools were invoked with `-Help`; each exited with code 1 and logged `No files specified to add to pak file`. This was not a successful help display. It only confirms that the process started and emitted UnrealPak logs.
+- No PAK file was opened, listed, tested, extracted, or modified.
+- Generated report: [`Fortnite-UnrealPak-Discovery-20261228-000209.md`](../reports/Fortnite-UnrealPak-Discovery-20261228-000209.md).
+
+**Interpretation:** Use the UE4.12.5 UnrealPak candidate first for a read-only listing test against the main CL2870186 game PAK. Exact package compatibility remains unknown.
+
+**Related commit or files:** [FCB-004 dossier](UnrealPak-Discovery-FCB-004.md); [generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-000209.md); [discovery tool](../tools/Find-UnrealPak.ps1).
+
+---
+
+### 2026-12-28 — FCB-005 tool prepared: read-only main PAK listing
+
+**Type:** Tool preparation (not a completed PAK test)  
+**Status:** Successful  
+**Goal:** Test whether the closest installed UnrealPak candidate can parse/list the main CL2870186 Fortnite game PAK and identify packaged INI configuration candidates.  
+**Client/build target:** Main root UE 4.12.0 / CL 2870186 only. Do not select the nested UE4.14 PAK for this test.  
+**Scope:** One explicitly selected UnrealPak executable and one explicitly selected PAK file.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Download [`tools/List-FortnitePak.ps1`](../tools/List-FortnitePak.ps1) to Downloads. Run it with the UE4.12.5 UnrealPak path discovered by FCB-004 and the main root FortniteGame PAK path:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\List-FortnitePak.ps1" -UnrealPakPath "D:\Path\To\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe" -PakPath "D:\Path\To\FortniteClient\FortniteGame\Content\Paks\FortniteGame-WindowsClient.pak" -ClientRoot "D:\Path\To\FortniteClient"
+```
+
+The paths above are placeholders; replace them with the actual locations. The script runs only `UnrealPak.exe "<PakPath>" -List`. It creates a Markdown summary and a sanitized full-output text file under Documents\\Fortnite-Research-Reports.
+
+Upload both generated files to the repository's `reports/` folder. Do not upload the game PAK itself.
+
+**Results**
+- Added `tools/List-FortnitePak.ps1`.
+- The tool records UnrealPak PE architecture, version metadata, associated engine Build.version where discoverable, executable SHA-256, PAK size, process exit code, parsed mount points, parsed entry count, INI candidates, error/warning lines, and the full output file SHA-256.
+- The tool does not extract or rewrite PAK contents. It does not hash the PAK.
+- No FCB-005 PAK result is claimed yet.
+
+**Interpretation:** Exit code 0 with a non-empty parsed entry list would demonstrate that this tool can read the PAK index. It would not prove every payload can be decompressed or that the game can load all assets.
+
+**Unresolved questions / next step:** Run the listing test on the main CL2870186 PAK. If listing succeeds, review the INI candidates and selectively extract only the necessary configuration files to a separate workbench. If it fails, preserve the raw error output and evaluate tool-version mismatch, encryption, or PAK-format incompatibility before trying the UE4.14.3 candidate.
+
+**Related commit or files:** [FCB-005 listing tool](../tools/List-FortnitePak.ps1); [report archive instructions](../reports/README.md).
+
+---
+
