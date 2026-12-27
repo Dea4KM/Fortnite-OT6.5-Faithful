@@ -45,6 +45,38 @@ Exact commands or repeatable steps
 
 ## Entries
 
+### 2026-12-27 — FCB-001: First fresh client baseline scan
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; baseline partially established  
+**Goal:** Identify the fresh client's build descriptor, executable set, PAKs, loose configuration paths, and module/target manifests before any backend work.  
+**Client/build identity:** Build descriptor reports UE 4.12.0, CL 2870186, branch `++Fortnite+Release-Live`. The enclosing directory label is `Fortnite (2252016-3240987)`; this discrepancy is unresolved.  
+**Scope:** The supplied client root; scanner's expected Engine/FortniteGame binary roots, `Engine/Build/Build.version`, `FortniteGame/Content/Paks`, expected Engine/FortniteGame Config directories, and root/FortniteGame-Binaries batch files.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; repository scanner `tools/Scan-ClientBaseline.ps1`.  
+**Scan timestamp:** 2026-12-27T23:10:18.3009932+02:00.
+
+**Procedure**
+
+The user ran the committed read-only scanner against the fresh client root and supplied its text report. The report did not include the exact command line, so the exact historical invocation is not reconstructed or claimed.
+
+**Results**
+- Top-level directories: `.lysEB`, `Engine`, `FortniteGame`.
+- `Engine/Build/Build.version` reports UE 4.12.0, CL 2870186, `++Fortnite+Release-Live`; its SHA-256 is `3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C`.
+- Five executables found under the expected binary roots: `wow_helper.exe` (67,072 bytes), `CrashReportClient.exe` (11,168,768), `UnrealCEFSubProcess.exe` (7,363,584), `FortniteClient-Win64-Shipping.exe` (50,140,608), and `FortniteLauncher.exe` (147,968; file version 1.0.0.0).
+- No `.modules` or `.target` manifests found under those binary roots.
+- One PAK found: `FortniteGame-WindowsClient.pak`, 13,434,345,568 bytes; last modified 2026-12-27T20:32:34.5977115Z. PAK hash and contents not examined.
+- No loose `.ini` files found under the expected `FortniteGame/Config` and `Engine/Config` paths.
+- No `.bat` files found at the client root or directly under `FortniteGame/Binaries`.
+- Evidence report: `Fortnite-Client-Baseline-20261227-231018.txt`, 1,868 bytes, SHA-256 `21632736c82bb0d247b462c4b3ea02e16b145462784d6806b9f042e0cfc50158`. The raw report remains in the conversation, not in this repository.
+
+**Interpretation:** Build descriptor is the verified build identity at this stage. Directory suffix `2252016-3240987` is not treated as build proof. No obvious separate server executable appeared in the scanned binary roots, but server code elsewhere or under another filename has not been ruled out. Missing loose INI files do not establish that the packaged client has no configuration.
+
+**Unresolved questions / next step:** Explain or corroborate the directory-label/build-descriptor discrepancy; inspect the PAK listing and extract only necessary config metadata into a separate work area; run a separately scoped DLL/module inventory; later perform a controlled launch test. The scan did not inspect binary strings, network traffic, all DLLs, or runtime behavior.
+
+**Related commit or files:** [Baseline dossier](Client-Baseline-2026-12-27.md); [scanner](../tools/Scan-ClientBaseline.ps1).
+
+---
+
 ### 2026-12-27 — Fresh client baseline scanner prepared
 
 **Type:** Tool preparation (not a client scan)  
