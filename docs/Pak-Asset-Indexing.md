@@ -13,7 +13,12 @@ The .lysEB archive is intentionally included. Do not remove it from this process
 
 ## Required tool
 
-Use UnrealPak.exe from a trusted Unreal Engine installation that can read this build's PAK format. The supplied build inventory does not contain UnrealPak.exe, so the tool must be provided separately.
+Use UnrealPak.exe from a trusted Unreal Engine installation. The build metadata identifies two different engine versions, so the indexer defaults to separate tools:
+
+- Root archive: Unreal Engine 4.12, expected default path `C:\Program Files\Epic Games\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe`.
+- `.lysEB/Install` archive: Unreal Engine 4.14, expected default path `C:\Program Files\Epic Games\UE_4.14\Engine\Binaries\Win64\UnrealPak.exe`.
+
+The default paths assume the standard Epic Games Launcher install location. If you install Unreal Engine elsewhere, pass the actual executable paths using `-RootUnrealPakPath` and `-LysebUnrealPakPath`. The older engine versions may provide a generic UnrealPak; if it cannot read the Fortnite-specific archive, the raw logs will show the error and a matching Fortnite-branch tool may be required.
 
 The command used is:
 
@@ -27,30 +32,46 @@ UnrealPak's -List mode lists entries without extracting the archive. See [Epic's
 
 Clone or pull this repository on the same Windows machine that has the extracted OT 6.5 build. Open PowerShell in the repository folder.
 
-Your extracted build root is `C:\Fortnite OT6.5 Faithful`; the three required folders (`.lysEB`, `Engine`, and `FortniteGame`) are directly inside it.
+Your extracted build root is `C:\Fortnite OT6.5 Faithful`; the folders `.lysEB`, `Engine`, and `FortniteGame` are directly inside it.
 
-Run this from the cloned repository folder:
+### Install the engine tools
+
+In Epic Games Launcher:
+
+1. Open **Unreal Engine → Library**.
+2. Beside **Engine Versions**, click **+**.
+3. Open the version dropdown and choose **4.12.x**. Install it.
+4. Click **+** again and install **4.14.x**.
+5. The default UnrealPak locations are:
+   - `C:\Program Files\Epic Games\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe`
+   - `C:\Program Files\Epic Games\UE_4.14\Engine\Binaries\Win64\UnrealPak.exe`
+
+Epic's [installation guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) describes adding older Engine versions from the Library version dropdown. UnrealPak is an engine utility built from the Unreal Engine source under `Engine/Source/Programs/UnrealPak`.
+
+If the Launcher uses a different install directory, find the actual UnrealPak.exe for each installed version and use those paths in the command below.
+
+### Run the indexer
+
+Clone or pull this repository on the same Windows machine as the build. Open PowerShell in the repository folder and run:
 
 ~~~powershell
 Set-ExecutionPolicy -Scope Process Bypass
 
-.\tools\Index-FortnitePaks.ps1
+.\tools\Index-FortnitePaks.ps1 -KeepRawLogs
 ~~~
 
-The script now defaults to your exact build root. It also looks for `UnrealPak.exe` on PATH. If it is not on PATH, run the script with its actual path:
+The script defaults to your known build root and the two default UnrealPak paths above. It uses UE 4.12 for the root PAK and UE 4.14 for the `.lysEB/Install` PAK.
+
+If your engine install path differs, specify both tools:
 
 ~~~powershell
 .\tools\Index-FortnitePaks.ps1 `
-  -UnrealPakPath "C:\Path\To\UnrealPak.exe"
+  -RootUnrealPakPath "C:\actual\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe" `
+  -LysebUnrealPakPath "C:\actual\UE_4.14\Engine\Binaries\Win64\UnrealPak.exe" `
+  -KeepRawLogs
 ~~~
 
-The script writes its output to this repository's `pak-index/` directory by default.
-
-To retain raw listing output even when indexing succeeds, add -KeepRawLogs:
-
-~~~powershell
-.\tools\Index-FortnitePaks.ps1 -KeepRawLogs
-~~~
+To test both PAKs with one executable instead, pass `-UnrealPakPath`, but the recommended first attempt is to use the matching minor-version tools.
 
 ## Generated files
 
