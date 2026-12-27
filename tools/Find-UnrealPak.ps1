@@ -125,7 +125,7 @@ $rootWarnings = @()
 [void]$report.Add(('- Scan timestamp (local, ISO 8601): ' + $timestamp))
 [void]$report.Add(('- PowerShell version: ' + $PSVersionTable.PSVersion.ToString()))
 [void]$report.Add('- Scope: selected common Unreal/Epic installation folders plus any additional paths supplied by the user.')
-[void]$report.Add('- The only execution test is UnrealPak.exe -Help. No PAK file is opened, read, listed, extracted, or changed.')
+[void]$report.Add('- The only execution test runs each candidate with no arguments to capture its command-line usage. No PAK file is opened, read, listed, extracted, or changed.')
 [void]$report.Add('- Absolute search paths are not written to this report; paths are relative to a named search root.')
 [void]$report.Add('')
 [void]$report.Add('## 1. Search roots')
@@ -189,7 +189,7 @@ if ($foundTools.Count -eq 0) {
         }
 
         [void]$report.Add('')
-        [void]$report.Add('#### Help probe')
+        [void]$report.Add('#### No-argument usage probe')
         [void]$report.Add('')
         $probe = Invoke-HelpProbe -FilePath $file.FullName -TimeoutSeconds $HelpTimeoutSeconds
         [void]$report.Add(('- Status: ' + $probe.Status))
@@ -216,7 +216,7 @@ if ($rootWarnings.Count -eq 0) {
 [void]$report.Add('')
 [void]$report.Add('- Default roots cover common Epic/Unreal installation locations only. They are not a full-disk search.')
 [void]$report.Add('- Supply extra -SearchRoots paths if UnrealPak may be installed elsewhere.')
-[void]$report.Add('- A successful help probe only confirms the executable starts and prints its CLI usage; it does not prove PAK compatibility.')
+[void]$report.Add('- A successful no-argument usage probe only confirms the executable starts and emits CLI usage; it does not prove PAK compatibility.')
 [void]$report.Add('- This tool does not open or modify game PAK files.')
 [void]$report.Add('- No client files were modified.')
 [void]$report.Add('')
