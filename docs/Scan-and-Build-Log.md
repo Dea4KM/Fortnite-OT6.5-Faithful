@@ -170,3 +170,37 @@ The user ran the committed scanner on the same client root. The generated Markdo
 
 ---
 
+
+### 2026-12-27 — FCB-003 build-layer scan prepared
+
+**Type:** Tool preparation (not a completed client scan)  
+**Status:** Successful  
+**Goal:** Resolve the distinction between the main binary tree and nested `.lysEB/Install` by identifying all build descriptors, game executables, content containers, and INI files.  
+**Client/build identity:** Main-tree descriptor FCB-001: UE 4.12.0 / CL 2870186; nested layer not yet identified.  
+**Scope:** Recursive full-tree search of the supplied client root.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Run the committed scanner on the same client root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Scan-ClientBuildLayers.ps1" -ClientRoot "D:\Path\To\FortniteClient"
+```
+
+The report is saved under Documents\\Fortnite-Research-Reports. Upload it to `reports/` in GitHub, preserving its filename.
+
+**Results**
+- Added `tools/Scan-ClientBuildLayers.ps1`.
+- The tool finds every `Build.version`, reports and hashes those small descriptors, inventories Fortnite client/launcher/server and UnrealPak executables with PE architecture and version metadata, lists all PAK/UTOC/UCAS paths and sizes, and lists every INI path and size.
+- It does not hash large containers or executables, inspect container contents, run game binaries, or contact external services.
+- No FCB-003 scan result is claimed yet.
+
+**Interpretation:** This is a focused follow-up to FCB-002. It is intended to identify the nested installation's own build descriptor and establish whether both binary trees have corresponding content containers and config sets.
+
+**Unresolved questions / next step:** Run the scanner and upload the Markdown report to `reports/`. Compare descriptor values and PAK paths by relative directory layer before selecting a target.
+
+**Related commit or files:** [FCB-003 scanner](../tools/Scan-ClientBuildLayers.ps1); [report archive](../reports/README.md).
+
+---
+
