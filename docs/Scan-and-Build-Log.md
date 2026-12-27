@@ -440,3 +440,39 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downlo
 ~~~
 
 The scanner searches the same common Epic/Unreal roots and captures no-argument usage output for each candidate. Upload the resulting Markdown report to reports/. Inspect the UE4.12.5 candidate's usage before selecting any extraction arguments. No PAK file is opened by this usage probe.
+
+
+---
+
+### 2026-12-28 — FCB-006: UE4.12.5 UnrealPak usage capture
+
+**Type:** Tool usage / version-specific extraction capability check  
+**Status:** Completed; no selective extraction option documented; no PAK opened  
+**Goal:** Capture exact command-line usage for the installed UnrealPak candidates before preparing any extraction.  
+**Scan timestamp:** 2026-12-28T01:45:43.4719053+02:00.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Scope:** Two existing common roots (Epic Games and Unreal Projects); no recursive search warnings.  
+**Evidence:** [Generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-014543.md).
+
+**Results**
+- UE4.12.5 / CL3039270 candidate: x64, 6,216,640 bytes.
+- UE4.14.3 / CL3249277 candidate: x64, 6,272,448 bytes.
+- Both no-argument processes completed with exit code 1 and printed usage. For this probe, exit 1 is expected because the tool reports that no PAK filename was supplied.
+- The target UE4.12.5 usage explicitly lists UnrealPak <PakFilename> -Extract <ExtractDir>.
+- The target usage does not list -Filter=<filename>, an include list, or a single-entry extraction syntax.
+- The UE4.14.3 usage showed the same extraction command and is not the selected build for the main UE4.12 / CL2870186 PAK.
+- No PAK file was opened, extracted, modified, or rewritten.
+
+**Version-specific decision**
+
+The usage printed by the actual UE4.12.5 target candidate is authoritative for the installed executable. Do not assume -Filter=<filename> from later UnrealPak releases applies to it. An Epic Developer Community usage example from February 2018 also lists -Extract <ExtractDir> without a filter option; later usage discussions list -Filter=<filename>. References:
+- https://forums.unrealengine.com/t/how-to-use-unrealpak-exe-to-build-pak/403533
+- https://forums.unrealengine.com/t/inspecting-pak-files/108559
+
+Do not start a full extraction of the 13.4 GB main PAK as the default next step. The decompressed output size is not yet known.
+
+**Next operation — FCB-007**
+
+Evaluate a byte-preserving PAK reader that can extract specific entry paths. First determine the archive's PAK format/version and compression methods; then establish parser support, use a metadata/list-only operation, and extract one small known INI entry to a separate workbench for byte-length and SHA-256 verification. Do not modify the source PAK. Only after this single-entry test passes should the other selected config and descriptor entries be extracted.
+
+**Related files:** [FCB-006 dossier](UnrealPak-Usage-FCB-006.md); [generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-014543.md); [FCB-005 PAK dossier](PAK-Listing-FCB-005.md); [discovery tool](../tools/Find-UnrealPak.ps1).
