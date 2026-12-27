@@ -358,3 +358,85 @@ Upload both generated files to the repository's `reports/` folder. Do not upload
 
 ---
 
+
+
+---
+
+### 2026-12-28 — FCB-005: main CL2870186 PAK index listing
+
+**Type:** Read-only package inventory / compatibility verification  
+**Status:** Index enumeration completed; nonzero exit code unexplained; no extraction performed  
+**Goal:** Determine whether the closest installed UnrealPak can enumerate the main target PAK and identify packaged configuration and project metadata.  
+**Client/build target:** Main root UE 4.12.0 / CL 2870186 only. The nested UE 4.14.0 / CL 3240987 PAK was not used.  
+**Scan timestamp:** 2026-12-28T01:09:25.2331823+02:00.  
+**Environment:** Windows PowerShell 5.1.26100.10248; 30-minute timeout.  
+**Tool:** UE 4.12.5 / CL 3039270 UnrealPak, x64, 6,216,640 bytes; executable SHA-256 0C6D323224CA5661D3D21EBD4CFCBD5863C2CC019B139EEE9D7B4F81C01A70BC.  
+**Input:** Main FortniteGame-WindowsClient.pak, 13,434,345,568 bytes. PAK hash was not calculated.
+
+**Procedure**
+
+The tool invoked the read-only listing operation:
+
+~~~text
+UnrealPak.exe "<main FortniteGame-WindowsClient.pak>" -List
+~~~
+
+No extraction, rewrite, patch, or content modification was performed.
+
+**Results**
+- Process status: Completed; exit code: **1**.
+- 42,280 file-entry lines parsed; the raw output ends with UnrealPak's own 42280 files (13426138260 bytes), (13426138260 filtered bytes) summary.
+- 47 INI entries found.
+- No explicit Mount point: message was present.
+- The raw output size is 6,183,472 bytes; SHA-256: 86AA98564030996FA18A778BFFA63D4A8A71C9D1E1F8064F8BCD15FD0F1B7B54.
+- The raw output has no separate --- STDERR --- section and strict severity-prefix review found no Error/Warning/Fatal log lines.
+
+**Important packaged metadata discovery**
+
+The PAK index includes:
+- FortniteGame/FortniteGame.uproject — 3,041 bytes.
+- FortniteGame/Plugins/OnlineGameplayFramework/OnlineGameplayFramework.uplugin — 512 bytes.
+- FortniteGame/Plugins/Social/Social.uplugin — 440 bytes.
+
+FCB-002's no-descriptor finding applied to the loose filesystem scan. FCB-005 extends the scope to packaged PAK entries; the results do not contradict the earlier report.
+
+Selected non-empty game configuration entries include DedicatedServerEngine.ini (317 bytes), DefaultEngine.ini (61,636), DefaultGame.ini (39,644), DefaultGameUserSettings.ini (328), DefaultInput.ini (11,710), Fortnite/AssetMigrations.ini (5,880), and LocGatherConfig.ini (1,574). Two listed files, DefaultDeviceProfiles.ini and DefaultScalability.ini, have size 0.
+
+**Interpretation**
+
+The main PAK index was enumerated to a complete file-count summary. The nonzero process exit remains unexplained and is recorded separately; it must not be represented as a clean process pass or interpreted as proof of corruption. Index enumeration does not establish payload integrity, decompression success, or game playability. The missing explicit mount-point log line is also recorded without inferring an error.
+
+**Report archive**
+- [Generated summary](../reports/Fortnite-PAK-Listing-20261228-010925.md)
+- [Full raw output](../reports/Fortnite-PAK-Listing-20261228-010925-full-output.txt)
+- Raw output SHA-256: 86AA98564030996FA18A778BFFA63D4A8A71C9D1E1F8064F8BCD15FD0F1B7B54.
+
+**Report-tool correction**
+
+The generated summary's broad error/warning filter matched ordinary asset filenames containing words such as Error and Warning. Strict review of the raw file found no log lines with Error/Warning/Fatal severity prefixes and no separate stderr section. The archived report remains unchanged as the original generated evidence. tools/List-FortnitePak.ps1 has been corrected to filter on log severity prefixes and its interpretation has been updated so a non-empty complete listing is considered separately from the process exit code.
+
+**Unresolved questions / next step — FCB-006**
+
+Rerun the revised tools/Find-UnrealPak.ps1 to capture the UE4.12.5 command-line usage by launching it with no arguments. Inspect the exact version-specific usage for a path-filter option. Only then prepare a selective extraction of the non-empty gameplay INIs and the project/plugin descriptors to a separate workbench. Do not full-extract the PAK.
+
+**Related files:** [FCB-005 dossier](PAK-Listing-FCB-005.md); [generated summary](../reports/Fortnite-PAK-Listing-20261228-010925.md); [raw output](../reports/Fortnite-PAK-Listing-20261228-010925-full-output.txt); [listing tool](../tools/List-FortnitePak.ps1).
+
+---
+
+### 2026-12-28 — FCB-005 source-tool correction / FCB-006 preparation
+
+**Type:** Tool correction and next-test preparation  
+**Status:** Source changes committed; FCB-006 usage capture pending
+
+- Corrected tools/List-FortnitePak.ps1 so its diagnostic filter matches log severity prefixes (Error, Warning, Fatal) rather than arbitrary words anywhere in a line.
+- Updated the tool's interpretation text: a complete listing and final count are evidence of index enumeration; the process exit code is a separate result and must be reviewed independently.
+- Corrected tools/Find-UnrealPak.ps1 report wording to accurately state that its probe runs UnrealPak with no arguments, not -Help.
+- The generated FCB-005 evidence files were not edited.
+
+**FCB-006 procedure:** Download the revised tools/Find-UnrealPak.ps1 and execute:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Find-UnrealPak.ps1"
+~~~
+
+The scanner searches the same common Epic/Unreal roots and captures no-argument usage output for each candidate. Upload the resulting Markdown report to reports/. Inspect the UE4.12.5 candidate's usage before selecting any extraction arguments. No PAK file is opened by this usage probe.
