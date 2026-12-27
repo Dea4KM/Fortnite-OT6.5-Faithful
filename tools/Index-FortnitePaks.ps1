@@ -2,7 +2,7 @@
 param(
     [string]$BuildRoot = 'C:\Fortnite OT6.5 Faithful',
 
-    [string]$UnrealPakPath
+    [string]$UnrealPakPath,
 
     [string]$OutputDirectory = (Join-Path $PSScriptRoot "..\pak-index"),
 
