@@ -110,3 +110,12 @@ FCB-004 did not test:
 After reviewing the FCB-004 output, the discovery tool was revised. The original scan passed `-Help`, which produced the recorded no-files-to-add error. The revised `tools/Find-UnrealPak.ps1` invokes UnrealPak with no arguments when displaying usage, matching the documented CLI behavior. The original FCB-004 report remains unchanged as the historical record; this source correction does not change its results and has not been re-run as a new scan.
 
 The next substantive operation remains FCB-005: test the actual `<PakFile> -List` command against the main CL2870186 PAK.
+
+
+## FCB-005 follow-up
+
+FCB-005 has now tested the UE 4.12.5 / CL3039270 candidate against the main UE4.12.0 / CL2870186 game PAK. UnrealPak listed 42,280 entries and emitted its final file-count summary, including 47 INI entries. The process exited with code 1; the reason remains unexplained, so this is recorded as successful index enumeration with a nonzero-exit anomaly, not a clean process pass or full payload validation.
+
+The PAK index also exposed FortniteGame/FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin, all absent from the loose filesystem inventory because they are packaged. See the [FCB-005 dossier](PAK-Listing-FCB-005.md) and its archived [summary](../reports/Fortnite-PAK-Listing-20261228-010925.md) / [raw output](../reports/Fortnite-PAK-Listing-20261228-010925-full-output.txt).
+
+The next operation is FCB-006: capture the exact UE4.12.5 UnrealPak usage using the revised no-argument probe in tools/Find-UnrealPak.ps1, then confirm whether selective path filtering is supported before extracting any entries.
