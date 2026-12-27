@@ -11,7 +11,7 @@ Reference repository for the extracted Fortnite OT 6.5 build. The full game buil
 
 ## Important: preserve `.lysEB`
 
-The index includes all three top-level branches: `.lysEB`, `Engine`, and `FortniteGame`. Keep `.lysEB` in future inventories and analysis. Its `Install` tree contains a distinct Engine/FortniteGame set of Win64 binaries and a separate Fortnite PAK; `PatchData` is also present. Do not treat this branch as disposable or interchangeable with the root folders without verifying its role.
+The index includes all three top-level branches: `.lysEB`, `Engine`, and `FortniteGame`. Keep `.lysEB` in future inventories and analysis. Evidence suggests `.lysEB` is an Epic Games Launcher installation-staging directory: a community-documented recovery workflow places existing game files in `.lysEB/Install` and resumes Launcher verification. Treat it as staging/installer evidence rather than a second authoritative game root, but do not delete or exclude it. See [PAK diagnostics](docs/Pak-Diagnostics.md).
 
 ## Index snapshot
 
