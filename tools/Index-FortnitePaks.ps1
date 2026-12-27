@@ -246,9 +246,23 @@ foreach ($target in $pakTargets) {
             $entryCount++
         }
 
+        $reportedFileCount = $null
+        $countMatch = [regex]::Match(
+            $combinedOutput,
+            '(?im)LogPakFile:\s*Display:\s*(?<count>\d+)\s+files\s*\('
+        )
+        if ($countMatch.Success) {
+            $reportedFileCount = [int]$countMatch.Groups["count"].Value
+        }
+
         if ($exitCode -eq 0 -and $entryCount -gt 0) {
             $status = "OK"
             $notes = "Listed successfully."
+        }
+        elseif ($exitCode -ne 0 -and $entryCount -gt 0 -and
+                $null -ne $reportedFileCount -and $reportedFileCount -eq $entryCount) {
+            $status = "OK_WITH_WARNING"
+            $notes = "UnrealPak returned exit code $exitCode, but its final summary reports $reportedFileCount files and the parser captured the same number. The listing count is complete; review raw logs for the nonzero exit."
         }
         elseif ($exitCode -eq 0 -and $entryCount -eq 0) {
             $status = "NO_ENTRIES_PARSED"
@@ -258,7 +272,7 @@ foreach ($target in $pakTargets) {
         else {
             if ($entryCount -gt 0) {
                 $status = "PARTIAL"
-                $notes = "UnrealPak returned exit code $exitCode after listing $entryCount entries. Treat this index as incomplete until the raw log is reviewed."
+                $notes = "UnrealPak returned exit code $exitCode after listing $entryCount entries; its final summary did not verify that count. Treat this index as incomplete."
             }
             else {
                 $status = "TOOL_ERROR"
@@ -353,11 +367,13 @@ $summaryLines.Add("- If an archive is encrypted, UnrealPak may require an author
 $summaryLines.Add("")
 $summaryLines.Add("## Totals")
 $summaryLines.Add("")
-$completedCount = @($summaryRows | Where-Object { $_.Status -eq 'OK' }).Count
+$completedCount = @($summaryRows | Where-Object { $_.Status -in @('OK', 'OK_WITH_WARNING') }).Count
+$warningCount = @($summaryRows | Where-Object { $_.Status -eq 'OK_WITH_WARNING' }).Count
 $partialCount = @($summaryRows | Where-Object { $_.Status -eq 'PARTIAL' }).Count
-$failedCount = @($summaryRows | Where-Object { $_.Status -notin @('OK', 'PARTIAL') }).Count
+$failedCount = @($summaryRows | Where-Object { $_.Status -notin @('OK', 'OK_WITH_WARNING', 'PARTIAL') }).Count
 $summaryLines.Add("- Parsed entries: **$($assetRows.Count)**")
-$summaryLines.Add("- Archives completed: **$completedCount / $($summaryRows.Count)**")
+$summaryLines.Add("- Archives completed (including verified listings with warnings): **$completedCount / $($summaryRows.Count)**")
+$summaryLines.Add("- Completed with warnings: **$warningCount**")
 $summaryLines.Add("- Archives partial: **$partialCount**")
 $summaryLines.Add("- Archives failed: **$failedCount**")
 $summaryLines.Add("")
