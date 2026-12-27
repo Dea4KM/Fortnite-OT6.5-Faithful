@@ -6,6 +6,15 @@
 **Status:** Completed; no dedicated server artifact identified by this scan  
 **Evidence:** [Generated module audit report](../reports/Fortnite-Client-Module-Audit-20261227-232603.md)
 
+## Addendum — FCB-003 build identity resolution
+
+The follow-up recursive build-layer scan established the nested layer's identity:
+- Main tree: UE 4.12.0 / CL 2870186, PE x86.
+- Nested `.lysEB/Install`: UE 4.14.0 / CL 3240987, PE x64.
+
+This resolves the question in this report's original sections 3 and 6 about which Build.version belongs to the nested tree. The earlier wording below records the state at the time of FCB-002 and is superseded by [FCB-003](Client-Build-Layer-Audit-FCB-003.md). The nested client has its own 864,813,522-byte Fortnite game PAK. Keep the two layers separate.
+
+
 ## 1. Scope and provenance
 
 The scan recursively enumerated files beneath the client root, including the nested `.lysEB/Install` tree. It reports:
