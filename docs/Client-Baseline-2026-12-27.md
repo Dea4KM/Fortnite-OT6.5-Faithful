@@ -6,6 +6,11 @@
 **Status:** Completed; baseline partially established  
 **Evidence type:** User-supplied output from the committed read-only scanner
 
+## Addendum — FCB-003 build-layer clarification
+
+FCB-001 initially identified the root descriptor as UE 4.12.0 / CL 2870186 but could not explain the enclosing folder label. FCB-003 later found a second descriptor at `.lysEB/Install/Engine/Build/Build.version`, identifying that nested layer as UE 4.14.0 / CL 3240987. The upper folder-label value therefore matches the nested descriptor, while the leading value 2252016 remains unexplained. The main target remains the root UE 4.12.0 / CL 2870186 build. See [FCB-003](Client-Build-Layer-Audit-FCB-003.md) for both descriptor hashes and the executable/PAK comparison.
+
+
 ## 1. Scope and provenance
 
 The scan was run against a client folder whose final directory name was `Fortnite (2252016-3240987)`. The user's personal absolute Windows path is intentionally not reproduced here.
