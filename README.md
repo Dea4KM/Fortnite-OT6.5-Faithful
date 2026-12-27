@@ -28,12 +28,12 @@ Total indexed file data: **15,572,850,937 bytes** (about **14.50 GiB / 15.57 GB*
 
 - [How to generate the internal PAK asset index](docs/Pak-Asset-Indexing.md)
 - [PAK indexing script](tools/Index-FortnitePaks.ps1)
-- Generated output (after running the script): pak-index/fortnite-pak-assets.csv and pak-index/README.md.
+- [Internal Fortnite asset index](fortnite-pak-assets.csv) — uploaded 42,280-entry listing from the root Fortnite PAK. All current rows are tagged `SourcePak=root`.
 
 The indexer defaults to the local build root `C:\Fortnite OT6.5 Faithful`. Both the root Fortnite PAK and `.lysEB/Install` Fortnite PAK are included in the indexing workflow. Keep both branches in scope.
 
 ## Scope and limitations
 
-The CSV records file and directory paths, extensions, and file sizes. It does not list the internal contents of Unreal PAK archives. The main Fortnite PAK and the separate `.lysEB/Install` Fortnite PAK must be inspected separately when an internal asset lookup is needed.
+The CSV records file and directory paths, extensions, and file sizes. It does not list the internal contents of Unreal PAK archives. The root Fortnite PAK has a committed internal asset-path listing: [fortnite-pak-assets.csv](fortnite-pak-assets.csv). The `.lysEB/Install` PAK is not indexed because both stock UE 4.12 and UE 4.14 UnrealPak reject its footer; see [PAK diagnostics](docs/Pak-Diagnostics.md).
 
 This is a reference snapshot. If files are added, removed, or changed in the local build, regenerate `build-index.csv` and update any affected documentation.
