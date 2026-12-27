@@ -24,6 +24,14 @@ The index includes all three top-level branches: `.lysEB`, `Engine`, and `Fortni
 
 Total indexed file data: **15,572,850,937 bytes** (about **14.50 GiB / 15.57 GB**).
 
+## Internal PAK index
+
+- [How to generate the internal PAK asset index](docs/Pak-Asset-Indexing.md)
+- [PAK indexing script](tools/Index-FortnitePaks.ps1)
+- Generated output (after running the script): pak-index/fortnite-pak-assets.csv and pak-index/README.md.
+
+Both the root Fortnite PAK and .lysEB/Install Fortnite PAK are included in the indexing workflow. Keep both branches in scope.
+
 ## Scope and limitations
 
 The CSV records file and directory paths, extensions, and file sizes. It does not list the internal contents of Unreal PAK archives. The main Fortnite PAK and the separate `.lysEB/Install` Fortnite PAK must be inspected separately when an internal asset lookup is needed.
