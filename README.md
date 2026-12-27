@@ -21,11 +21,13 @@ This repository has been reset for a fresh client baseline.
 
 Do not rely on details from the previous local client copy. Its build inventory, PAK index, configuration notes, and compatibility research have been removed from the current branch because they may not describe the fresh copy.
 
-## First milestone: establish the client baseline
+## Client baseline
 
-The first scan is recorded in [Client Baseline Record FCB-001](docs/Client-Baseline-2026-12-27.md). Its build descriptor reports UE 4.12.0 / CL 2870186. The directory label conflicts with that descriptor and remains unresolved. The first-pass scan did not test launch, backend connectivity, or mission playability.
+The first scan is recorded in [Client Baseline Record FCB-001](docs/Client-Baseline-2026-12-27.md). Its build descriptor reports UE 4.12.0 / CL 2870186. The directory name contains `2252016-3240987`, which conflicts with the descriptor and remains unexplained. The first-pass scan did not test launch, backend connectivity, or mission playability.
 
-## First milestone: establish the client baseline
+The next investigation will validate the client package and configuration metadata before any backend development.
+
+## Baseline verification checklist
 
 Before backend development, record and verify:
 
