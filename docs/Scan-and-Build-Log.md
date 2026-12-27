@@ -45,6 +45,10 @@ Exact commands or repeatable steps
 
 ## Entries
 
+
+
+**Historical note:** This entry records the state when the scanner was prepared, before FCB-001 was run. The subsequent completed scan is recorded in the next entry.
+
 ### 2026-12-27 — FCB-001: First fresh client baseline scan
 
 **Type:** Scan / Inventory / Verification  
@@ -106,4 +110,5 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\\Scan-ClientBaseline.
 **Unresolved questions / next step:** Obtain the fresh client root and run the scanner. Review the report, separate observations from hypotheses, and add verified findings in a new dated entry.
 
 **Related commit or files:** `tools/Scan-ClientBaseline.ps1`
+
 
