@@ -66,17 +66,17 @@ The three top-level directories recorded in the index are `.lysEB`, `Engine`, an
 
 The tree is abbreviated for readability. The CSV remains the complete indexed file-and-directory list.
 
-## Keep `.lysEB` intact
+## `.lysEB` is retained as installation-staging evidence
 
-`.lysEB` is part of this build reference and must not be excluded from future inventories, cleanup suggestions, comparisons, or analysis.
+`.lysEB` is retained in the inventory and must not be silently excluded from future analysis. A community-documented Epic Games Launcher recovery workflow describes a randomly named `.lysEB` directory being created during a new installation; existing game files are placed in `.lysEB/Install`, then the Launcher resumes and verifies them. This suggests `.lysEB` is an installation-staging area rather than a second authoritative game root. This is community guidance, not an official Epic specification. See [the documented workflow](https://forum.chip.com.tr/forum/fortnite-format-sonrasi-d-surucusunde-yuklu-oldugu_t326513.html).
 
-The index records these paths beneath it:
+The current index records these paths beneath it:
 
 - `.lysEB/Install/Engine/` — an Engine tree with Win64 binaries, third-party dependencies, build metadata, internationalization data, Slate font files, and CrashReportClient configuration.
 - `.lysEB/Install/FortniteGame/` — FortniteGame binaries under Win64 and content including movies, VictoryMovies, and a PAK archive.
 - `.lysEB/PatchData/` — a PatchData directory is present. No files beneath this directory appear in the current CSV snapshot.
 
-The folder name `Install` suggests an installation-related payload, but the index alone does not establish its exact role. Keep it and its files; do not assume they are disposable or interchangeable with the root-level directories.
+The `Install` name and the community-documented Launcher workflow both point to staging/verification use. The precise state and purpose of this particular copy remain unverified. Keep it and its files in the reference; do not assume they are disposable or interchangeable with the root-level directories.
 
 ## Root payload and `.lysEB/Install` are distinct
 
