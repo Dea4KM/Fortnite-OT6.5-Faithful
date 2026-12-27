@@ -21,10 +21,13 @@ The scan used the repository tool [`tools/Scan-ClientBaseline.ps1`](../tools/Sca
 ### Evidence artifact
 
 - Original report filename: `Fortnite-Client-Baseline-20261227-231018.txt`
-- Size: `1,868 bytes`
-- SHA-256: `21632736c82bb0d247b462c4b3ea02e16b145462784d6806b9f042e0cfc50158`
+- Original size: `1,868 bytes`
+- Original SHA-256: `21632736c82bb0d247b462c4b3ea02e16b145462784d6806b9f042e0cfc50158`
+- Sanitized GitHub archive: [`reports/Fortnite-Client-Baseline-20261227-231018.txt`](../reports/Fortnite-Client-Baseline-20261227-231018.txt)
+- Sanitized archive size: `1,854 bytes`
+- Sanitized archive SHA-256: `89e778210b50526a37366f104faf524b195ca6c7c86e8bb7fe253e3161964a30`
 
-The report itself is retained in the conversation, not uploaded to this repository. This document transcribes its relevant metadata and findings.
+The archived report is identical to the supplied evidence except that its absolute local client path has been replaced with a redaction notice. The original source report remains in the conversation; the sanitized copy is the repository's archival record.
 
 ## 2. Observations
 
