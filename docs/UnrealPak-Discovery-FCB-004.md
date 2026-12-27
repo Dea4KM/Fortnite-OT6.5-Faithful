@@ -119,3 +119,12 @@ FCB-005 has now tested the UE 4.12.5 / CL3039270 candidate against the main UE4.
 The PAK index also exposed FortniteGame/FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin, all absent from the loose filesystem inventory because they are packaged. See the [FCB-005 dossier](PAK-Listing-FCB-005.md) and its archived [summary](../reports/Fortnite-PAK-Listing-20261228-010925.md) / [raw output](../reports/Fortnite-PAK-Listing-20261228-010925-full-output.txt).
 
 The next operation is FCB-006: capture the exact UE4.12.5 UnrealPak usage using the revised no-argument probe in tools/Find-UnrealPak.ps1, then confirm whether selective path filtering is supported before extracting any entries.
+
+
+## FCB-006 follow-up — exact extraction syntax
+
+The FCB-006 no-argument probe captured the installed UE4.12.5 / CL3039270 tool's own usage output. It documents UnrealPak <PakFilename> -Extract <ExtractDir> and does not list -Filter=<filename> or another entry-selection option. The UE4.14.3 candidate printed the same extraction syntax and remains unsuitable as the primary tool for the main UE4.12 target.
+
+The no-argument process exit code 1 is expected for this usage probe because no PAK filename is supplied; this is separate from the FCB-005 PAK-list result, whose exit code 1 remains unexplained despite a complete listing.
+
+Do not run a full extraction or guess a filter flag. The next step is FCB-007: evaluate a byte-preserving reader that supports individual entry paths and the actual PAK format/version. See the [FCB-006 dossier](UnrealPak-Usage-FCB-006.md) and [captured usage report](../reports/Fortnite-UnrealPak-Discovery-20261228-014543.md).
