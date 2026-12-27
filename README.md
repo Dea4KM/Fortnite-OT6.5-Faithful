@@ -43,7 +43,7 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - Two Fortnite game-content PAKs exist, one in each build layer. Numerous other PAK files are Chromium Embedded Framework resource/locale packs, not additional game-content PAKs.
 - No UnrealPak executable was found inside the scanned client root. This says nothing about whether UnrealPak is installed elsewhere on the PC.
 
-See the [generated scan reports](../) linked from the individual FCB dossiers and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
+See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 module audit](docs/Client-Module-Audit-FCB-002.md), [FCB-003 build-layer audit](docs/Client-Build-Layer-Audit-FCB-003.md), the [archived scan reports](reports/), and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
 
 ## Next milestone: inspect the target PAK safely
 
