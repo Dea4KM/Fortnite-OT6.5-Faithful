@@ -1,66 +1,71 @@
 # Fortnite OT6.5 Faithful
 
-A clean starting point for researching and developing a faithful, local single-player setup for an owner-supplied Fortnite OT6.5 client.
+A preservation and development project to make an owner-supplied Fortnite OT6.5 client playable as a faithful local single-player experience.
 
 ## Project goal
 
-Make the game playable locally by one player, without depending on Epic's retired production services or a public community server. Each user should run their own local services and keep their own save/progression data.
+Run the game locally without depending on Epic's retired production services or a public community server. Each user runs their own local services and keeps their own save/progression data.
 
-The intended experience is normal progression, not an account preloaded with every item, resource, currency, or unlock.
+The intended experience is ordinary progression, not an account preloaded with every item, resource, currency, or unlock.
 
-## Current state
+## Verified client layers
 
-This repository has been reset for a fresh client baseline.
+The supplied directory contains two separate Unreal Engine/client layers. They must not be mixed.
 
-- Fresh client: **first-pass inventory completed (FCB-001)**
-- Recursive DLL/server-candidate audit: **completed (FCB-002)**
-- Nested build-layer identification: **scanner prepared (FCB-003 pending)**
-- Main-tree build descriptor: **UE 4.12.0 / CL 2870186** (directory-label discrepancy unresolved)
-- Client binaries: **main tree PE x86; nested `.lysEB/Install` PE x64**
-- Client launch and startup behavior: **not yet tested**
-- Local API backend: **not started**
-- Local gameplay/zone server: **not implemented**
-- End-to-end single-player playability: **not established**
+| Layer | Engine descriptor | Client PE architecture | Fortnite game PAK |
+|---|---|---|---:|
+| Main root | UE 4.12.0 / CL 2870186 | x86 | 13,434,345,568 bytes |
+| Nested `.lysEB/Install` | UE 4.14.0 / CL 3240987 | x64 | 864,813,522 bytes |
 
-Do not rely on details from the previous local client copy. Its build inventory, PAK index, configuration notes, and compatibility research have been removed from the current branch because they may not describe the fresh copy.
+**Active project target:** Main root UE 4.12.0 / CL 2870186. This is the build identified for OT6.5. The nested UE 4.14.0 / CL 3240987 installation is a separate layer and must not be mixed into the target.
 
-## Client baseline
+The enclosing folder name contains `2252016-3240987`. Its upper value matches the nested descriptor's CL3240987; the lower value 2252016 is not explained by either Build.version and remains unresolved. Build identity is taken from each actual descriptor, not the folder label.
 
-The first scan is recorded in [Client Baseline Record FCB-001](docs/Client-Baseline-2026-12-27.md). Its build descriptor reports UE 4.12.0 / CL 2870186. The directory name contains `2252016-3240987`, which conflicts with the descriptor and remains unexplained. The first-pass scan did not test launch, backend connectivity, or mission playability.
+The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE header reports x86. The nested executable's PE header reports x64. PE architecture takes precedence over the filename.
 
-The recursive audit found two distinct binary trees: the main client PE is x86, while the nested `.lysEB/Install` client PE is x64. No `.modules`, `.target`, `.uproject`, or `.uplugin` descriptors, or obvious server-named executable, were found. See [FCB-002 dossier](docs/Client-Module-Audit-FCB-002.md) and its [generated report](reports/Fortnite-Client-Module-Audit-20261227-232603.md). The nested build identity and its PAK payload remain unverified. FCB-003 is prepared to inventory every build descriptor, PAK/IoStore container, executable and INI path. Generated reports belong in [reports/](reports/), with each operation logged in [Scan-and-Build-Log.md](docs/Scan-and-Build-Log.md).
+## Current status
 
-## Baseline verification checklist
+- [FCB-001](docs/Client-Baseline-2026-12-27.md): first-pass baseline inventory completed.
+- [FCB-002](docs/Client-Module-Audit-FCB-002.md): recursive DLL/module/server-candidate audit completed; no obvious dedicated-server executable or Unreal module manifest identified.
+- [FCB-003](docs/Client-Build-Layer-Audit-FCB-003.md): two build layers and their game PAKs identified.
+- Client launch and startup behavior: **not tested**.
+- Main game PAK validity and contents: **not yet verified**.
+- Game runtime configuration: **not yet extracted/inspected from the main PAK**.
+- Local API backend: **not started**.
+- Local gameplay/zone server: **not implemented**.
+- End-to-end single-player playability: **not established**.
 
-Before backend development, record and verify:
+## Key observations
 
-1. Engine version, changelist, and branch from the fresh client's `Engine/Build/Build.version`.
-2. Exact client and launcher executable paths, architecture, and file versions.
-3. Launcher arguments and initial startup behavior.
-4. PAK filenames, sizes, and hashes.
-5. Relevant configuration files and runtime logs.
+- The recursive scan found 166 DLLs and 9 EXEs, but no `.modules`, `.target`, `.uproject`, or `.uplugin` files.
+- No obvious separately named Fortnite dedicated-server executable was found under the scanned client root. This is a bounded negative finding, not proof that server functionality cannot be reconstructed or embedded in differently named code.
+- Four loose INI files were found; all belong to Engine CrashReportClient configuration. No loose FortniteGame gameplay INI was identified.
+- Two Fortnite game-content PAKs exist, one in each build layer. Numerous other PAK files are Chromium Embedded Framework resource/locale packs, not additional game-content PAKs.
+- No UnrealPak executable was found inside the scanned client root. This says nothing about whether UnrealPak is installed elsewhere on the PC.
 
-Only verified facts about the fresh client should be added to the repository. Keep personal absolute paths out of committed documentation.
+See the [generated scan reports](../) linked from the individual FCB dossiers and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
 
-## Scan and build documentation
+## Next milestone: inspect the target PAK safely
 
-Every meaningful scan, inventory, build, test, or verification that changes our understanding of the project must be documented in GitHub. Record the exact command or procedure, tool/version, scope, timestamp, outcome, relevant errors, and output filenames/hashes where useful. Keep records reproducible and distinguish observed facts from hypotheses. Use the [scan and build log](docs/Scan-and-Build-Log.md) as the format. Update the documentation whenever new results supersede earlier findings.
-
-Do not upload game payloads, private saves, credentials, or personally identifying local paths. Summarize findings and record safe metadata instead.
+FCB-004 will locate and version-check UnrealPak outside the client directory, test whether it can list the main CL2870186 PAK, then selectively extract only necessary configuration metadata to a separate work area. The original client PAK must remain unchanged. No full PAK extraction is planned unless a specific need is established.
 
 ## Development principles
 
-- Keep the original client files unchanged; use a separate working copy for experiments.
-- Design local services to bind to `127.0.0.1` by default.
-- Keep each user's profile and progression data on that user's own machine.
+- Keep the original client files unchanged; use a separate workbench for experiments.
+- Target only the verified main CL2870186 client unless another build is deliberately added and independently tested.
+- Do not mix the UE4.14/CL3240987 nested layer into the UE4.12/CL2870186 target.
+- Bind local services to `127.0.0.1` by default.
+- Keep each player's profile and progression data on their own machine.
 - Do not grant artificial inventories, currencies, or unlocks to bypass progression.
 - Treat API/profile emulation and actual mission gameplay as separate requirements. A working login or lobby is not proof that missions are playable.
 - Mark unimplemented and unverified features clearly.
 
-## Repository contents
+## Research documentation
 
-This repository is for project code and documentation only. Do not commit Fortnite executables, PAKs, DLLs, cooked assets, personal saves, credentials, or other proprietary game payloads. Each user must supply their own game files.
+Every meaningful scan, inventory, build, test, or verification is recorded in GitHub. See [Scan-and-Build-Log.md](docs/Scan-and-Build-Log.md) for the chronology and [reports/README.md](reports/README.md) for report archival rules.
+
+Only sanitized reports and safe metadata should be committed. Do not upload Fortnite executables, PAKs, DLLs, cooked assets, personal saves, credentials, authentication tokens, or personal absolute paths.
 
 ## Legal and preservation note
 
-This is an independent fan preservation/development project and is not affiliated with or endorsed by Epic Games. Users are responsible for supplying their own game files and complying with applicable laws and terms.
+This is an independent fan preservation/development project and is not affiliated with or endorsed by Epic Games. Users must supply their own game files and are responsible for complying with applicable laws and terms.
