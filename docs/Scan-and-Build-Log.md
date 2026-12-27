@@ -136,3 +136,37 @@ By default, the report is saved under Documents\\Fortnite-Research-Reports. Uplo
 **Related commit or files:** [FCB-002 scanner](../tools/Scan-ClientModules.ps1); [report archive instructions](../reports/README.md).
 
 ---
+
+### 2026-12-27 — FCB-002: Recursive module and server-candidate audit
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; no dedicated server artifact identified by this scan  
+**Goal:** Search the entire client directory for native binaries, Unreal manifests, project/plugin descriptors, and filenames associated with server/dedicated/zone functionality.  
+**Client/build identity:** FCB-001 root descriptor reports UE 4.12.0 / CL 2870186; nested install identity still unknown.  
+**Scope:** Recursive full-tree scan, including `.lysEB/Install`.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; [`tools/Scan-ClientModules.ps1`](../tools/Scan-ClientModules.ps1).  
+**Scan timestamp:** 2026-12-27T23:26:03.4241265+02:00.
+
+**Procedure**
+
+The user ran the committed scanner on the same client root. The generated Markdown report was uploaded to the repository.
+
+**Results**
+- 1,484 files enumerated; 0 enumeration warnings/errors.
+- 166 DLLs and 9 EXEs.
+- No `.modules`, `.target`, `.uproject`, or `.uplugin` files.
+- Four INI files counted; this scanner version did not emit their individual paths.
+- Main client executable `FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe`: 50,140,608 bytes, PE machine x86.
+- Nested `.lysEB/Install/FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe`: 70,151,104 bytes, PE machine x64.
+- Nested install also includes its own Win64 engine binaries and runtime DLLs.
+- Server/dedicated/zone filename filter found only unrelated timezone/ICU/Slate asset false positives; no obvious server-named executable or module.
+- Report: [`Fortnite-Client-Module-Audit-20261227-232603.md`](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+**Interpretation:** The directory contains two distinct binary trees, with the main game's client PE header reporting x86 and the nested install's client PE header reporting x64. Filename suffix `Win64` in the main client path is not a reliable architecture indicator. The nested install may explain the folder suffix `2252016-3240987`, but its own Build.version has not yet been checked. Absence of server-named binaries/manifests does not prove that server code is absent under another name or embedded in a client binary.
+
+**Unresolved questions / next step:** FCB-003 will recursively inventory every Build.version, PAK container, and client/launcher executable. It will establish the nested build identity and whether it has its own PAK payload. Follow-up will list the exact paths of the four INI files.
+
+**Related commit or files:** [FCB-002 dossier](Client-Module-Audit-FCB-002.md); [generated report](../reports/Fortnite-Client-Module-Audit-20261227-232603.md); [scanner](../tools/Scan-ClientModules.ps1).
+
+---
+
