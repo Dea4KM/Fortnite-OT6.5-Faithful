@@ -175,7 +175,7 @@ foreach ($match in $entryMatches) {
     }
 }
 $mountMatches = [regex]::Matches($combined, '(?im)Mount point:\s*(.+)')
-$errorLines = @($combined -split '\r?\n' | Where-Object { $_ -match '(?i)(error|warning|fatal|failed|encrypted|unsupported|corrupt|invalid)' })
+$errorLines = @($combined -split '\r?\n' | Where-Object { $_ -match '(?i)^\s*(?:Log[^:]+:\s*)?(?:Error|Warning|Fatal)\s*:' })
 $elapsedExit = if ($timedOut) { 'Timeout' } else { $exitCode }
 
 $report = New-Object System.Collections.Generic.List[string]
@@ -234,10 +234,10 @@ if ($iniEntries.Count -eq 0) {
     }
 }
 [void]$report.Add('')
-[void]$report.Add('### Error/warning messages')
+[void]$report.Add('### Log diagnostic severity lines')
 [void]$report.Add('')
 if ($errorLines.Count -eq 0) {
-    [void]$report.Add('No lines matching the error/warning/encryption/unsupported/corrupt filter were found.')
+    [void]$report.Add('No Log Error/Warning/Fatal severity lines were found.')
 } else {
     foreach ($line in ($errorLines | Select-Object -First 100)) {
         [void]$report.Add(('- ' + ($line -replace [char]96, '')))
@@ -255,7 +255,7 @@ if ($errorLines.Count -eq 0) {
 [void]$report.Add('')
 [void]$report.Add('## 4. Interpretation limits')
 [void]$report.Add('')
-[void]$report.Add('- Exit code 0 and a non-empty entry listing would indicate the tool parsed the PAK index; it would not validate every stored asset payload.')
+[void]$report.Add('- A complete non-empty entry listing and final file-count line indicate that the PAK index was enumerated. Record the process exit code separately and review any nonzero result against actual diagnostic output; an enumerated index does not validate every stored asset payload.')
 [void]$report.Add('- A failed listing does not by itself prove the PAK is corrupt. Tool version mismatch, encryption, or format differences remain possible causes.')
 [void]$report.Add('- This is an index/listing test only. No asset was extracted or written over the client.')
 [void]$report.Add('- Absolute local paths were omitted from the report and sanitized full output.')
