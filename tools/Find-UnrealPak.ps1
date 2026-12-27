@@ -34,9 +34,7 @@ foreach ($root in $allRoots) {
     } catch {}
 }
 
-if (!$uniqueRoots -or $uniqueRoots.Count -eq 0) {
-    throw 'None of the standard or supplied search roots exist. Supply one or more -SearchRoots paths.'
-}
+$noRootsFound = ($uniqueRoots.Count -eq 0)
 if (!(Test-Path -LiteralPath $OutputDirectory)) {
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 }
@@ -132,6 +130,9 @@ $rootWarnings = @()
 [void]$report.Add('')
 [void]$report.Add('## 1. Search roots')
 [void]$report.Add('')
+if ($noRootsFound) {
+    [void]$report.Add('No default search roots exist and no additional -SearchRoots paths were supplied.')
+}
 $rootIndex = 0
 foreach ($root in $uniqueRoots) {
     $rootIndex++
