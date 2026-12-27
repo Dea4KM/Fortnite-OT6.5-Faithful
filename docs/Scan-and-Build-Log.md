@@ -45,6 +45,39 @@ Exact commands or repeatable steps
 
 ## Entries
 
+### 2026-12-27 — FCB-002 audit tool prepared
+
+**Type:** Tool preparation (not a completed client scan)  
+**Status:** Successful  
+**Goal:** Prepare a recursive, read-only audit of native binaries and Unreal module/project descriptors across the entire supplied client root.  
+**Client/build identity:** FCB-001 build descriptor: UE 4.12.0 / CL 2870186; the folder label mismatch remains unresolved.  
+**Scope:** Entire supplied client directory tree, including nested folders.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Download and run the committed tool against the same client root used for FCB-001, or the newly verified root if the client has changed:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Scan-ClientModules.ps1" -ClientRoot "D:\Path\To\FortniteClient"
+```
+
+By default, the report is saved under Documents\\Fortnite-Research-Reports. Upload the generated Markdown report to the repository's `reports/` directory, preserving its filename.
+
+**Results**
+- Added `tools/Scan-ClientModules.ps1`.
+- The tool enumerates EXE/DLL files recursively, records file and product version metadata and PE architecture, finds Unreal .modules/.target manifests, parses .uproject/.uplugin module/plugin lists, and reports filenames containing server/dedicated/zone.
+- It does not hash game binaries, extract PAKs, patch files, launch the game, or contact network services.
+- No FCB-002 scan result is claimed yet.
+
+**Interpretation:** This scan broadens the previous search from two expected binary roots to the entire supplied client tree. It can identify promising files, but filename matches alone cannot prove server implementation.
+
+**Unresolved questions / next step:** Run the tool and upload the report to `reports/`. Review nested install content separately from the active root build and classify candidate server modules by metadata before drawing conclusions.
+
+**Related commit or files:** [FCB-002 scanner](../tools/Scan-ClientModules.ps1); [report archive instructions](../reports/README.md).
+
+---
+
 
 
 **Historical note:** This entry records the state when the scanner was prepared, before FCB-001 was run. The subsequent completed scan is recorded in the next entry.
