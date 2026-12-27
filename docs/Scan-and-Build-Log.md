@@ -476,3 +476,44 @@ Do not start a full extraction of the 13.4 GB main PAK as the default next step.
 Evaluate a byte-preserving PAK reader that can extract specific entry paths. First determine the archive's PAK format/version and compression methods; then establish parser support, use a metadata/list-only operation, and extract one small known INI entry to a separate workbench for byte-length and SHA-256 verification. Do not modify the source PAK. Only after this single-entry test passes should the other selected config and descriptor entries be extracted.
 
 **Related files:** [FCB-006 dossier](UnrealPak-Usage-FCB-006.md); [generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-014543.md); [FCB-005 PAK dossier](PAK-Listing-FCB-005.md); [discovery tool](../tools/Find-UnrealPak.ps1).
+
+
+---
+
+### 2026-12-28 — FCB-007: repak reader candidate and read-only compatibility test prepared
+
+**Type:** Tool evaluation / read-only PAK parser test preparation  
+**Status:** Candidate selected; local test pending; no PAK extraction performed  
+**Goal:** Replace unsupported selective extraction in the installed UnrealPak with a reader that supports individual paths, while preserving the original PAK.
+
+**Candidate and provenance**
+- Project: https://github.com/trumank/repak
+- Release: v0.2.3
+- Windows x64 release ZIP: https://github.com/trumank/repak/releases/download/v0.2.3/repak_cli-x86_64-pc-windows-msvc.zip
+- GitHub release-published ZIP SHA-256: 6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa.
+- The project's compatibility table documents PAK version 3 read support for UE4.3–4.15. Target UE4.12 is inside that range, but the exact PAK version/compression must be confirmed from the actual archive.
+
+**Source review**
+- The CLI provides info/list operations, unpack with repeatable include filters, and get for one path to stdout.
+- The reader parses the index initially and reads payload data on demand.
+- unpack checks normalized output paths remain within the chosen output directory.
+- Compression support depends on configured features and the archive's actual method. Do not assume all possible compression backends are available in the Windows release.
+
+**Tool added**
+- Test-FortnitePakReader.ps1 independently checks the legacy v1–v3 44-byte footer and index SHA-1 when the archive exactly matches that layout.
+- It runs repak --version, info, and list, using the reported mount point for the list path prefix.
+- It records the actual archive version, mount point, encryption flag, used compression, entry count, selected entry paths, executable hash, raw list hash, and exit codes.
+- Output is a Markdown report and full text path list in Documents/Fortnite-Research-Reports.
+- It performs no extraction and opens the PAK read-only.
+
+**FCB-007 procedure**
+1. Download the pinned v0.2.3 x64 Windows ZIP.
+2. Verify its SHA-256 equals 6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa before expanding or executing.
+3. Download and run the committed read-only test script.
+4. Upload the Markdown report and full path listing to reports/.
+5. Compare actual version, mount point, compression/encryption, list count, and selected entry paths before any payload extraction.
+
+**Next operation — FCB-008**
+Only after FCB-007 passes, extract the 317-byte DedicatedServerEngine.ini entry alone into a separate workbench and verify its resulting length and SHA-256. Do not run a broad unpack or modify the original client/PAK.
+
+**Related files:** [FCB-007 dossier](PAK-Reader-Evaluation-FCB-007.md); [reader test script](../tools/Test-FortnitePakReader.ps1); [repak README](https://github.com/trumank/repak/blob/master/README.md); [repak CLI implementation](https://github.com/trumank/repak/blob/master/repak_cli/src/main.rs).
