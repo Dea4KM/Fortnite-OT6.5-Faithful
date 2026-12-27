@@ -30,7 +30,7 @@ Total indexed file data: **15,572,850,937 bytes** (about **14.50 GiB / 15.57 GB*
 - [PAK indexing script](tools/Index-FortnitePaks.ps1)
 - Generated output (after running the script): pak-index/fortnite-pak-assets.csv and pak-index/README.md.
 
-Both the root Fortnite PAK and .lysEB/Install Fortnite PAK are included in the indexing workflow. Keep both branches in scope.
+The indexer defaults to the local build root `C:\Fortnite OT6.5 Faithful`. Both the root Fortnite PAK and `.lysEB/Install` Fortnite PAK are included in the indexing workflow. Keep both branches in scope.
 
 ## Scope and limitations
 
