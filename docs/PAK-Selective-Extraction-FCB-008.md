@@ -37,7 +37,8 @@ The committed tool `tools/Extract-FortnitePakFile.ps1` refuses to extract unless
 3. The index bounds are valid, the index is no larger than 256 MiB, and the computed SHA-1 of the index matches the SHA-1 stored in the footer.
 4. repak `info` reports PAK V3, mount point `../../../`, an unencrypted index, and no used compression methods.
 5. repak `list` contains the exact required entry.
-6. The destination directory for this run does not already exist.
+6. The input is the main PAK named `FortniteGame-WindowsClient.pak`, exactly 13,434,345,568 bytes, under the expected `FortniteGame/Content/Paks` directory structure. This rejects the known nested CL3240987 PAK.
+7. The output root is outside the client tree, and the timestamped destination directory for this run does not already exist.
 
 Only then does the tool invoke the equivalent of:
 
@@ -45,7 +46,7 @@ Only then does the tool invoke the equivalent of:
 repak unpack --include FortniteGame/Config/DedicatedServerEngine.ini --output <new-workbench-folder> --quiet <main-client-pak>
 ```
 
-The exact path filter is evaluated relative to the PAK mount point. The output folder is newly created by repak; it is not the client directory. The script verifies that exactly one file was created and that its size is 317 bytes, then calculates its SHA-256.
+The exact path filter is evaluated relative to the PAK mount point. The output folder is newly created by repak; it is not the client directory. The tool verifies that the output root is outside the inferred client root before creating it. The script verifies that exactly one file was created and that its size is 317 bytes, then calculates its SHA-256.
 
 The script opens the PAK for reading only. It does not patch, rewrite, or replace client files. It does not upload the extracted INI.
 
