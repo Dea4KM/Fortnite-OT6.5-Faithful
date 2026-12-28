@@ -150,3 +150,34 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 ```
 
 The `Process` scope applies only to that PowerShell process and goes away when it closes. Do not change the machine-wide or user-wide execution policy for this test. If a Group Policy setting enforces the policy, a process-scope change may not override it; record the effective policy and stop rather than trying to bypass organization policy.
+
+
+## 4B. Owner-supplied DedicatedServerEngine.ini content review
+
+After FCB-008 passed, the owner pasted the complete extracted 317-byte INI. The payload itself remains local and was not committed.
+
+Observed configuration:
+
+```ini
+[/Script/EngineSettings.GameMapsSettings]
+ServerDefaultMap=/Game/Maps/FortniteEmptyDedicated
+GlobalDefaultServerGameMode="/Script/FortniteGame.FortGameModeEmptyDedicated"
+
+[Core.Log]
+LogBeacon=verbose
+LogOnline=log
+LogOnlineGame=log
+LogNet=verbose
+
+[OnlineSubsystemMcp]
+bEnableDefaultServiceTracker=false
+```
+
+Interpretation and evidence:
+- The server's configured default map is `/Game/Maps/FortniteEmptyDedicated`.
+- Its configured default server game mode is the script class `FortGameModeEmptyDedicated` in the `FortniteGame` script package. The class implementation has not yet been located or verified.
+- The PAK index contains `FortniteGame/Content/Maps/FortniteEmptyDedicated.umap`; the earlier UnrealPak listing reports 5,938 bytes. This establishes that the map asset is in the archive, not that it can be loaded by a server runtime.
+- The log settings enable verbose Beacon and network logging, and ordinary logging for online and online-game categories. Epic's [Online Beacons documentation](https://dev.epicgames.com/documentation/unreal-engine/using-online-beacons-in-unreal-engine) describes `LogBeacon` as the category for beacon network traffic and `LogNet` as a useful networking diagnostic category. This is general Unreal documentation, not proof of Fortnite-specific beacon behavior.
+- `bEnableDefaultServiceTracker=false` is an observed custom option under `[OnlineSubsystemMcp]`. Its exact implementation and effect remain unknown; do not assume which tracker or endpoint it controls.
+
+**Next evidence target:** FCB-009 extracts the main engine/project configuration, project descriptor, the two indexed plugin descriptors, and the referenced map asset. This can establish declared modules and plugin dependencies and expose the relevant network/online configuration. It still cannot, by itself, prove a runnable server target.
