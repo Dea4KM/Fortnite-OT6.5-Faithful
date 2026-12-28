@@ -847,7 +847,7 @@ The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and
 ### 2026-12-28 — FCB-011: FortniteServer binary and module scan prepared
 
 **Type:** Tool preparation / targeted binary investigation  
-**Status:** Prepared; local execution pending  
+**Status:** Superseded by the completed run at 2026-12-28T14:26:18.6724131+02:00, recorded below.  
 **Goal:** Test whether the main UE 4.12.0 / CL 2870186 client root contains a separate FortniteServer binary/module or embeds identifiers for the configured server-only module and classes.  
 **Scope:** Main-root `Engine/Binaries/Win32` and `FortniteGame/Binaries` EXE/DLL files; `.modules`/`.target` manifests and Fortnite/server-named file inventory outside the nested `.lysEB` layer; selected ASCII/UTF-16LE identifier strings.  
 **Tools:** Windows PowerShell 5.1; committed `tools/Scan-FortniteServerBinaries-FCB011.ps1`.
@@ -866,9 +866,9 @@ The tool first validates the main root's `Engine/Build/Build.version` against UE
 - Tool: [Scan-FortniteServerBinaries-FCB011.ps1](../tools/Scan-FortniteServerBinaries-FCB011.ps1).
 - Procedure: [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md).
 - Final source blob SHA after zero-hit summary correction: `c033b2285fc251dbc59e68239e1894534102f968`.
-- No local FCB-011 scan has run yet; no binary-string findings are claimed.
+- The local scan subsequently completed; findings are recorded in the later FCB-011 execution entry.
 
-**Next step:** Run the documented command against the main CL2870186 client root, upload only the sanitized FCB-011 Markdown report, and review the PE inventory and embedded identifier hits. Do not mix in `.lysEB` binaries or upload proprietary files.
+**Next step (superseded):** Run the documented command against the main CL2870186 client root. This was completed and archived in the later FCB-011 execution entry.
 
 **Related files:** [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md); [FCB-011 tool](../tools/Scan-FortniteServerBinaries-FCB011.ps1); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [FCB-002 module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
 
@@ -900,3 +900,30 @@ The tool first validates the main root's `Engine/Build/Build.version` against UE
 **Next step:** FCB-012 should inventory all `.exe` and `.dll` files under the main root excluding `.lysEB`, including Engine ThirdParty and nonstandard locations, and search those PE files for the same FortniteServer/game-mode/MCP identifiers. Keep the 4.12.0 main root separate from nested UE4.14. Do not treat string matches as class registration proof.
 
 **Related files:** [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).
+
+### 2026-12-28 — FCB-012: Complete main-root PE inventory tool prepared
+
+**Type:** Tool preparation / expanded binary inventory  
+**Status:** Prepared; local execution pending  
+**Goal:** Close the FCB-011 scope gap by inventorying and searching every EXE/DLL anywhere in the main UE 4.12.0 / CL 2870186 root outside the nested `.lysEB` UE4.14 layer.  
+**Scope:** All main-root files outside `.lysEB` for `.modules`/`.target` and server-name inventory; all main-root `.exe` and `.dll` files, including Engine ThirdParty and nonstandard locations, for PE metadata, hashes and embedded identifiers. The PAK is not opened.
+
+**Procedure prepared**
+
+The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main root's Build.version, enumerates all files outside `.lysEB`, inventories each EXE/DLL's size, PE architecture and SHA-256, searches every eligible PE for the FCB-011 FortniteServer/game-mode/MCP identifiers, and records `.modules`/`.target` manifests and Fortnite/server-named file candidates. The default embedded-string scan limit is 256 MiB per file; larger files are still inventoried and hashed but explicitly marked as skipped for string search. The report is saved under Documents and the console receives only summary information.
+
+**Safety/limits**
+- No game executable is launched; no PE, PAK, or client configuration is modified.
+- The nested `.lysEB` build is excluded.
+- Exact ASCII/UTF-16LE string matches do not establish class registration or runtime behavior.
+- Any PE above the size limit is not string-scanned; the report records the skip.
+
+**Results**
+- Tool: [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1).
+- Procedure: [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md).
+- Tool commit: `4bfbca9bb021f455c49fe33f0a26221ea4fadb94`.
+- No FCB-012 run report exists yet; no full-root findings are claimed.
+
+**Next step:** Run the documented command against the main CL2870186 client root, review the generated Markdown, and upload only that report under `reports/`. Do not upload game binaries, PAKs, DLLs, or cooked assets.
+
+**Related files:** [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md); [FCB-012 tool](../tools/Scan-AllMainRootBinaries-FCB012.ps1); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [chronological scan/build log](Scan-and-Build-Log.md).
