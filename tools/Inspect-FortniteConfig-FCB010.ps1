@@ -21,7 +21,7 @@ $inputs = @(
 
 $sectionPattern = '(?i)(OnlineSubsystem|Mcp|NetDriver|Network|Beacon|GameMapsSettings|GameEngine|GameSession|GameMode|GameInstance|URL|Server|Http|Party|Matchmaking)'
 $keyPattern = '(?i)(NetDriver|NetConnection|Beacon|OnlineSubsystem|Mcp|Service|Tracker|GameMode|GameInstance|GameSession|DefaultServer|DefaultMap|ServerDefaultMap|Listen|Port|Matchmaking|Party|Backend|Http|Url|Travel|Connection|Driver|Endpoint|Address|Login|Auth|bIsServer|Dedicated|Athena|Zone|Playlist|BuildId|Version)'
-$secretPattern = '(?i)(password|passwd|secret|token|api[_-]?key|private[_-]?key|authorization)\s*='
+$secretPattern = '(?i)([^=]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|authorization)[^=]*)='
 $report = New-Object 'System.Collections.Generic.List[string]'
 $report.Add('# FCB-010 Configuration and Module Triage')
 $report.Add('')
@@ -57,7 +57,7 @@ foreach ($input in ($inputs | Where-Object { $_.Kind -eq 'JSON' })) {
     $report.Add('')
     try {
         $raw = [System.IO.File]::ReadAllText($fullPath)
-        $safeRaw = [regex]::Replace($raw, '(?i)("(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|authorization)"\s*:\s*)("[^"]*"|[^,}\r\n]+)', '$1"[REDACTED]"')
+        $safeRaw = [regex]::Replace($raw, '(?i)("[^"]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|authorization)[^"]*"\s*:\s*)("[^"]*"|[^,}\r\n]+)', '$1"[REDACTED]"')
         $safeRaw = [regex]::Replace($safeRaw, '(?i)([?&](?:access_token|token|api_key|key|secret|password)=)[^&"\s]+', '$1[REDACTED]')
         $parsed = ConvertFrom-Json -InputObject $safeRaw
         $json = ConvertTo-Json -InputObject $parsed -Depth 20
