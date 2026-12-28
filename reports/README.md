@@ -42,4 +42,4 @@ Use the corresponding FCB dossier in `docs/` for interpretation and limitations;
 
 ## Next report
 
-FCB-009 extraction, complete FCB-010 triage, and the FCB-011 main-root binary scan are archived above. FCB-011 found MCP and FortGameModeEmptyDedicated identifiers in the x86 client executable but no FortniteServer/Zone/Keep/Manor/Outpost strings, server-named files, or `.modules`/`.target` manifests within its stated scope. Engine ThirdParty and other main-root PE locations remain to be covered by FCB-012. Runtime server availability is still unverified. Keep extracted game payloads out of this repository.
+FCB-009 extraction, complete FCB-010 triage, and FCB-011's bounded main-root binary scan are archived above. FCB-011 found MCP and FortGameModeEmptyDedicated identifiers in the x86 client executable, but no server-named files, target manifests, or FortniteServer/Zone/Keep/Manor/Outpost strings in the four scanned PE images. FCB-012 tooling is prepared to inventory and search every main-root PE image outside `.lysEB`, including Engine ThirdParty. Runtime server availability remains unverified. Keep extracted game payloads out of this repository.
