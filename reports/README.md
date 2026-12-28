@@ -32,10 +32,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-005 | [Main PAK listing summary](Fortnite-PAK-Listing-20261228-010925.md) and [full raw output](Fortnite-PAK-Listing-20261228-010925-full-output.txt) |
 | FCB-006 | [UnrealPak usage capture](Fortnite-UnrealPak-Discovery-20261228-014543.md) |
 | FCB-007 | [repak compatibility test summary](Fortnite-PAK-Reader-Test-20261228-025232.md) and [full 42,280-entry listing](Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt) |
+| FCB-008 | [Footer/index verification and one-file selective extraction](Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
 ## Next report
 
-FCB-008 has a prepared local tool and dossier, but no extraction report has been generated yet. Run `tools/Extract-FortnitePakFile.ps1` using the procedure in `docs/PAK-Selective-Extraction-FCB-008.md`, then upload only the generated `Fortnite-PAK-Selective-Extraction-FCB-008-*.md` report. The tool rechecks the footer/index SHA-1 before extracting the one approved INI. Do not upload the PAK or extracted game content.
+FCB-008 is complete and its report is archived above. Next, inspect the extracted INI locally and use its actual contents to determine the smallest useful FCB-009 configuration/descriptor extraction. Do not upload the INI, PAK, or other game payloads.
