@@ -126,7 +126,8 @@ $report.Add('- URL values are retained where useful; common credential-like keys
 $report.Add('- The binary dedicated map asset is intentionally excluded.')
 $report.Add('')
 
-[System.IO.File]::WriteAllLines($reportPath, $report, (New-Object System.Text.UTF8Encoding($false)))
+$encoding = [System.Text.UTF8Encoding]::new($false)
+[System.IO.File]::WriteAllLines($reportPath, $report, $encoding)
 $reportHash = (Get-FileHash -LiteralPath $reportPath -Algorithm SHA256).Hash
 Write-Output 'FCB-010 inspection report created.'
 Write-Output ('Report: ' + $reportPath)
