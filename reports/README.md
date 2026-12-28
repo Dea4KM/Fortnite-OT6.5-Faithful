@@ -39,4 +39,4 @@ Use the corresponding FCB dossier in `docs/` for interpretation and limitations;
 
 ## Next report
 
-FCB-008 is complete and its report is archived above. Next, inspect the extracted INI locally and use its actual contents to determine the smallest useful FCB-009 configuration/descriptor extraction. Do not upload the INI, PAK, or other game payloads.
+FCB-008 is complete and its report is archived above. FCB-009 tooling is prepared to extract seven exact configuration, descriptor, and dedicated-map paths. After running it, upload only the generated Markdown report. Do not upload extracted INIs, project/plugin descriptors, the map asset, PAK, or other game payloads.
