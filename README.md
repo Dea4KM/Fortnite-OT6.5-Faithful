@@ -36,8 +36,9 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - Game runtime configuration: **47 INI entries identified; DedicatedServerEngine.ini was extracted and inspected. It references FortniteEmptyDedicated and FortGameModeEmptyDedicated, enables Beacon/network logging, and sets `bEnableDefaultServiceTracker=false` under OnlineSubsystemMcp. The mode implementation and exact MCP option behavior remain unresolved**.
 - FCB-007: **repak 0.2.3 successfully read and listed the main PAK (V3, 42,280 entries, unencrypted index, no compression methods reported). FCB-008 subsequently completed the corrected footer/index SHA-1 verification.**
 - [FCB-008](docs/PAK-Selective-Extraction-FCB-008.md): **passed**. Footer/index SHA-1 matched; repak extracted exactly one 317-byte DedicatedServerEngine.ini and its SHA-256 was recorded. Its server map reference was correlated with the archived `FortniteEmptyDedicated.umap` asset (5,938 bytes).
+- [FCB-009](docs/Configuration-and-Dependency-Inspection-FCB-009.md): **passed**. The same footer/index identity matched; repak extracted exactly seven allow-listed files (301,000 bytes total): BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, Social.uplugin, and FortniteEmptyDedicated.umap. All seven sizes matched and output SHA-256 values were recorded. Text contents remain local and still require review.
 - Selective extraction with the installed UE4.12.5 UnrealPak: **not demonstrated; its own usage output does not list a filter option**.
-- Alternative reader: **repak v0.2.3; the main archive was identified as PAK V3 with no encrypted index and no used compression methods reported. Actual payload readability remains to be tested**.
+- Alternative reader: **repak v0.2.3; the main archive is PAK V3 with no encrypted index and no used compression methods reported. FCB-008 verified one configuration payload and FCB-009 verified seven additional payload extractions. Full PAK payload integrity remains unverified**.
 - FCB-007/008 PAK-reader verification: **version/info/list passed; corrected footer/index SHA-1 matched; one selected payload extracted successfully. Full PAK payload integrity remains unverified.**
 - Local API backend: **not started**.
 - Local gameplay/zone server: **not implemented**.
@@ -54,13 +55,13 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 
 See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 module audit](docs/Client-Module-Audit-FCB-002.md), [FCB-003 build-layer audit](docs/Client-Build-Layer-Audit-FCB-003.md), the [archived scan reports](reports/), and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
 
-## Next milestone: FCB-009 configuration and dependency extraction
+## Next milestone: FCB-010 configuration and module analysis
 
-The owner-provided [FCB-008 configuration review](docs/PAK-Selective-Extraction-FCB-008.md) identified the configured server map `/Game/Maps/FortniteEmptyDedicated` and game-mode class `/Script/FortniteGame.FortGameModeEmptyDedicated`. The PAK listing confirms the map payload exists as `FortniteGame/Content/Maps/FortniteEmptyDedicated.umap` (5,938 bytes). The game-mode class has not been located in executable/module code.
+FCB-009 is complete. Its [archived report](reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md) records successful extraction of seven exact paths from the main CL2870186 PAK, including the three INI files, the .uproject, both plugin descriptors, and the FortniteEmptyDedicated.umap map asset. The footer/index SHA-1 matched the FCB-008 identity, repak exited 0, and all seven output sizes matched.
 
-The config also enables verbose Beacon and network logs and disables the default service tracker in `OnlineSubsystemMcp`. The exact implementation of that custom option is not yet known.
+The extraction report deliberately contains metadata and hashes, not the extracted text. The next task is to inspect the local text files for declared project modules, enabled plugins, plugin module names, network driver definitions, OnlineSubsystem configuration, and relevant gameplay/server defaults. The binary .umap stays in the workbench and must not be treated as text.
 
-FCB-009 is prepared: selectively extract seven paths — engine BaseEngine.ini, project DefaultEngine.ini and DefaultGame.ini, FortniteGame.uproject, the OnlineGameplayFramework and Social plugin descriptors, and FortniteEmptyDedicated.umap. See [FCB-009 dossier](docs/Configuration-and-Dependency-Inspection-FCB-009.md) and [tool](tools/Extract-FortniteDependencies-FCB009.ps1). No FCB-009 extraction has run yet.
+The key unresolved engineering questions remain whether FortGameModeEmptyDedicated has an implementation in the main runtime code, whether the required plugin modules are available/loadable, and what the OnlineSubsystemMcp configuration actually controls. Do not begin backend or server implementation based solely on configuration names. Keep local API/profile emulation separate from authoritative gameplay server work.
 
 ## Development principles
 
