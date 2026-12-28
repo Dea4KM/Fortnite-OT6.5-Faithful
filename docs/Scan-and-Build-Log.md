@@ -539,3 +539,45 @@ Source: https://github.com/trumank/repak/blob/master/oodle_loader/src/lib.rs and
 **Impact:** No repak metadata/list command was run and no PAK content was read, extracted, or modified by this failed attempt. This is not a PAK-format or repak compatibility failure.  
 **Correction:** Updated the FCB-007 dossier to include a single self-contained PowerShell block that locates repak.exe under `%USERPROFILE%\Tools\repak-0.2.3`, checks `repak --version`, verifies the test script and PAK paths, and invokes the script directly in the same PowerShell session.  
 **Next step:** Rerun the corrected command in [FCB-007 dossier](PAK-Reader-Evaluation-FCB-007.md). Only upload a generated report if the script actually reaches its report-writing stage.
+
+
+---
+
+### 2026-12-28 — FCB-007: repak metadata and index listing succeeded; footer probe corrected
+
+**Type:** Read-only PAK compatibility test  
+**Execution:** 2026-12-28T02:52:32.2350164+02:00 (local, +02:00)  
+**Status:** repak info/list passed; footer/index SHA-1 check pending corrected rerun  
+**Target:** Main root FortniteGame-WindowsClient.pak, UE4.12.0 / CL2870186 layer only.
+
+**Archived output**
+- Summary: [Fortnite-PAK-Reader-Test-20261228-025232.md](../reports/Fortnite-PAK-Reader-Test-20261228-025232.md)
+- Full listing: [Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt](../reports/Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt)
+- Summary Git blob SHA: abcdb62a4b152b44ecb6f3df090eeca224b69293
+- Full listing Git blob SHA: b3e56767926aa2a2d464ddf55264562be06434eb
+
+**Environment and inputs**
+- PowerShell 5.1.26100.10248.
+- repak_cli 0.2.3; executable size 4,541,952 bytes.
+- repak executable SHA-256: FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022.
+- Main PAK size: 13,434,345,568 bytes.
+
+**Results**
+- repak version probe exit code 0.
+- repak info exit code 0; format V3; mount point ../../../; encrypted index false; used compression methods None; 42,280 file entries.
+- repak list exit code 0; 42,280 non-empty listed paths.
+- The target FortniteGame config and project/plugin descriptors were present in the listing, including DedicatedServerEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin.
+- No PAK payload was decompressed or extracted. No client or PAK content was modified.
+- Earlier FCB-005 UnrealPak listing independently records DedicatedServerEngine.ini as 317 bytes.
+
+**Test-script defect**
+- Footer inspection failed before reading the footer because Windows PowerShell 5.1 could not bind [Math]::Min(256, 13434345568) to a common Int32 overload.
+- This is a script type-overload bug; it does not invalidate the successful repak info/list results and is not evidence of PAK corruption.
+- Corrected tools/Test-FortnitePakReader.ps1 to use 256 directly when the PAK is at least 256 bytes. The next rerun should produce the footer version, index offset/size, and stored-versus-computed index SHA-1 comparison.
+- Do not extract until that verification is complete.
+
+**FCB-008 target confirmed**
+- Exact PAK path: FortniteGame/Config/DedicatedServerEngine.ini.
+- Earlier UnrealPak listing reports stored size 317 bytes.
+- Next: after footer/index SHA-1 matches, extract only this entry to a separate workbench and independently hash the output.
+
