@@ -972,3 +972,35 @@ The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main roo
 **Next step:** Prepare FCB-013 as a read-only investigation of the client's MCP service contract: trace how relative API routes obtain their base URL, and identify the profile/account/session requests needed for ordinary client startup. Keep local API/profile emulation separate from any authoritative gameplay server implementation. Do not activate QA grant commands or assume runtime availability.
 
 **Related files:** [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md); [FCB-012 report](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md); [FCB-012 scan tool](../tools/Scan-AllMainRootBinaries-FCB012.ps1); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [chronological scan/build log](Scan-and-Build-Log.md).
+
+
+---
+
+### 2026-12-28 — FCB-013: MCP client service-contract inspection tool prepared
+
+**Type:** Tool preparation / read-only static configuration and PE string inspection  
+**Status:** Prepared; local execution pending  
+**Goal:** Determine whether the main client executable/configuration exposes an MCP service base URL and identify client-side identity, profile, session, catalog, matchmaking, notification, and XMPP contract clues.  
+**Client/build target:** Main root UE 4.12.0 / CL 2870186 only.  
+**Evidence basis:** FCB-010 complete configuration review and FCB-012 full main-root PE inventory.  
+**Scope:** One hash-pinned shipping client PE plus three hash-pinned FCB-009 INI inputs (BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini). The nested .lysEB installation is excluded.
+
+**Procedure prepared**
+
+The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the main root Build.version, exact shipping-client size/SHA-256, and the three FCB-009 input sizes/SHA-256 values. It extracts printable ASCII and UTF-16LE runs matching HTTP(S), /api/, MCP, domain names, service/base URL, authentication/identity, profile/account, session/matchmaking, catalog/store, XMPP, and notification patterns. It records counts, encodings, and bounded byte offsets. It also emits relevant INI settings with source line numbers, including analytics and purchase-flow URL settings so they are not automatically mistaken for MCP endpoints.
+
+**Safety/limits**
+- No executable is launched; no server is contacted; no PAK or cooked asset is opened.
+- It does not read process command lines, registry, environment variables, launcher state, local saves, logs, credentials, or token files.
+- The binary string scan does not disassemble code or resolve call sites. A URL string is only a candidate until associated with MCP through code-path evidence.
+- The scan validates the exact main CL2870186 client PE and FCB-009 config hashes; it fails closed on identity mismatch.
+- Query strings in binary URL literals and common bearer/JWT-like values are redacted; manually review the generated report before upload.
+
+**Results**
+- Tool: [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); final source blob SHA: fa86864f405e809a13b939510191aeb1c3c09873.
+- Procedure: [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md).
+- No local FCB-013 scan has been run yet; no new hostname, login sequence, or required startup endpoint is claimed.
+
+**Next step:** Run the documented command against the main CL2870186 root and the original FCB-009 workbench. Review the generated Markdown locally and upload only that sanitized report under reports/. Keep API/profile work separate from mission/gameplay server implementation.
+
+**Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-013 scan tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [FCB-012 full-main-root report](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md).
