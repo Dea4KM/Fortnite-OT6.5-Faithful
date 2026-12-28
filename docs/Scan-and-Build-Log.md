@@ -807,3 +807,39 @@ The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and
 **Next step:** Rerun the committed inspection tool with `-MaxMatches 500` to capture all remaining DefaultEngine MCP settings and the DefaultGame candidates. Then conduct a targeted, read-only module/binary inventory for the declared FortniteServer module and the configured game-mode classes. Keep any ServerOnly code discovery separate from runtime confirmation.
 
 **Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-002 binary/module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+### 2026-12-28T04:32:18+02:00 — FCB-010: Complete filtered configuration and module triage reviewed
+
+**Type:** Configuration inspection / project and module dependency analysis  
+**Status:** Complete for the defined six text inputs; candidate filter is not a full semantic dump  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; all six input hashes match the FCB-009 extraction report.  
+**Scope:** Three JSON descriptors and keyword/section candidates from BaseEngine.ini, DefaultEngine.ini, and DefaultGame.ini. No game launch, binary scan, or network activity.
+
+**Report**
+- Complete report: [Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); Git blob SHA `3246e0689f475193b045eb7098ca58080f06ce2e`.
+- First 220-line-capped report preserved: [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md).
+- Complete run includes 189 BaseEngine, 82 DefaultEngine, and 198 DefaultGame candidate lines. No global limit message appeared.
+
+**Additional MCP/network findings**
+- Project DefaultEngine sets `OnlineSubsystem.DefaultPlatformService=MCP` and `bHasVoiceEnabled=false`.
+- Project MCP configuration sets `bEnabled=true`, `bEnableXmpp=true`, `bEnableNotificationHandler=true`, `bEnableNotificationTransportManager=true`, `bEnableNotificationTransportXmpp=true`, and `bEnableDefaultServiceTracker=true`.
+- MCP profile route templates include client profile, dedicated-server profile, cheat profile, storefront catalog, Homebase view, and Outpost view. These are relative API paths with account/profile substitutions, not complete base URLs.
+- The project config enables XMPP reconnect, supplies OnlineSession and OnlineGameAccess HTTP retry settings, and sets OnlineStoreMcp StoreNamespace=fn. XMPP configuration is friend-only for private chat.
+- `FortMcpWorlds.EnumerateWorldsUrl` points to `/api/matchmaking/session/search`.
+- Project DefaultEngine and the dedicated-server-specific INI disagree on `bEnableDefaultServiceTracker` (true in DefaultEngine, false in DedicatedServerEngine). The effective value depends on the loaded configuration set.
+- No base hostname for the relative MCP route templates is established by this filtered report.
+
+**Additional DefaultGame findings**
+- Game-mode aliases map `ded`, `zone`, `keep`, `manor`, and `outpost` to classes in the FortniteGame/FortniteServer script packages; `pvp` aliases point to cooked Blueprint assets.
+- `FortGameModeZone` has `bCriticalMissionEligible=true`; the reported PvP base and Outpost values are false.
+- `FortMcpWorlds` provides the session-search route. Game session MaxPlayers is 4 and default party size is 5.
+- Numerous QA/playtest CheatScript grant commands are present in DefaultGame.ini. They are test configuration, not the intended normal-progression baseline and must not be wired as default startup actions.
+
+**Interpretation**
+- FCB-010 confirms a server-only module declaration, server-mode aliases, MCP API route templates, and Beacon/IP network configuration. It materially narrows the architecture under investigation.
+- These descriptors/configuration references do not prove that the declared server module's object code is present in the installed main client. FCB-002 previously found no `.modules`/`.target` manifests and no separately named server executable.
+- The filtered output captures likely relevant settings but is not a complete dump of every INI entry.
+
+**Next step:** Target the main CL2870186 PE images and module directories for `FortniteServer`, `FortGameModeZone`, `FortGameModeEmptyDedicated`, and OnlineSubsystemMcp identifiers. Record both positive hits and bounded negative results. Keep client binary/runtime identity separate from the nested UE4.14 layer.
+
+**Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [complete FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [first FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); [FCB-002 module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
