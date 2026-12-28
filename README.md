@@ -34,6 +34,7 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - Client launch and startup behavior: **not tested**.
 - Main game PAK index: **enumerated**; full payload integrity and successful extraction remain unverified.
 - Game runtime configuration: **47 INI entries identified in the main PAK; not yet extracted or inspected**.
+- FCB-007: **repak 0.2.3 successfully read and listed the main PAK (V3, 42,280 entries, unencrypted index, no compression methods reported); footer/index SHA-1 check needs a corrected script rerun**.
 - Selective extraction with the installed UE4.12.5 UnrealPak: **not demonstrated; its own usage output does not list a filter option**.
 - Alternative reader candidate: **repak v0.2.3; its documented compatibility includes UE4.3–4.15 PAK version 3, subject to confirming this archive's actual version and compression**.
 - FCB-007 read-only compatibility test: **prepared; initial invocation stopped before running because the repak path variable was empty. Corrected self-contained command is documented in the FCB-007 dossier.**
@@ -52,11 +53,11 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 
 See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 module audit](docs/Client-Module-Audit-FCB-002.md), [FCB-003 build-layer audit](docs/Client-Build-Layer-Audit-FCB-003.md), the [archived scan reports](reports/), and the [chronological Scan and Build Log](docs/Scan-and-Build-Log.md).
 
-## Next milestone: FCB-007 — verify repak against the target PAK
+## Next milestone: finish FCB-007, then FCB-008
 
 Candidate: [repak v0.2.3](https://github.com/trumank/repak/releases/tag/v0.2.3). The project documents read support for PAK version 3 used by UE4.3–4.15, along with unpack include-path filters. The current x64 Windows ZIP is pinned by its published SHA-256 in the [FCB-007 dossier](docs/PAK-Reader-Evaluation-FCB-007.md).
 
-Run the read-only [PAK reader compatibility test](tools/Test-FortnitePakReader.ps1). It independently checks a legacy v1–v3 footer/index SHA-1 when that exact footer layout is present, then runs repak info and list. It does not extract or modify the PAK. Confirm the reported PAK version, mount point, compression, encryption state, and target entry paths before any extraction. The Windows repak build enables Oodle; first Oodle decompression may download a separately hash-checked DLL next to repak.exe, so any such dependency must be explicitly recorded before FCB-008. The FCB-005 nonzero UnrealPak exit code remains unexplained.
+FCB-007 metadata/index enumeration has succeeded: repak_cli 0.2.3 read the main PAK as V3, mount point ../../../, unencrypted index, no compression methods reported, and listed all 42,280 entries (exit code 0). The run report is [here](reports/Fortnite-PAK-Reader-Test-20261228-025232.md), with the [full listing](reports/Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt). The separate footer/index SHA-1 probe hit a PowerShell Int32/Int64 overload bug; the test script has been corrected and needs one rerun before extraction. Next, FCB-008 will extract only the 317-byte DedicatedServerEngine.ini entry into a separate workbench and verify its output size and SHA-256. The Windows repak build enables Oodle, but no Oodle method was reported for this PAK.
 
 
 ## Development principles
