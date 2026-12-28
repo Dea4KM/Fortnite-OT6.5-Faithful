@@ -701,3 +701,46 @@ The owner ran the committed FCB-008 script against the main PAK. The script chec
 **Unresolved questions / next step:** Run FCB-009 to extract seven exact paths: Engine BaseEngine.ini, FortniteGame DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, Social.uplugin, and FortniteEmptyDedicated.umap. Review the text files locally; retain the map asset locally and report only its size/hash. Then identify modules, plugin dependencies, networking configuration and possible runtime class locations.
 
 **Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [FCB-009 procedure](Configuration-and-Dependency-Inspection-FCB-009.md); [FCB-009 tool](../tools/Extract-FortniteDependencies-FCB009.ps1); [PAK path listing](../reports/Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt).
+
+### 2026-12-28T04:19:41+02:00 — FCB-009: Configuration, descriptors, and dedicated map extraction passed
+
+**Type:** Verification / Selective PAK extraction  
+**Status:** Successful  
+**Goal:** Validate the main PAK footer/index identity and selectively extract seven exact configuration, project/plugin descriptor, and dedicated-map entries for local inspection.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186 only.  
+**Scope:** Footer/index verification; PAK metadata; seven allow-listed paths. No recursive extraction and no client modifications.  
+**Tools and versions:** repak_cli 0.2.3; committed tools/Extract-FortniteDependencies-FCB009.ps1. The report does not capture the exact PowerShell host version.
+
+**Procedure**
+
+The owner ran the committed FCB-009 extraction tool according to [the FCB-009 dossier](Configuration-and-Dependency-Inspection-FCB-009.md). The report records repak metadata/listing and one selective unpack operation covering the seven exact allow-listed paths.
+
+**Results**
+- Archived report: [Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md); Git blob SHA e7aeaab4cd06325e9208e8a1c6989cbcac9c50e5.
+- Run timestamp: 2026-12-28T04:19:41.2339243+02:00.
+- Main PAK size: 13,434,345,568 bytes.
+- repak executable SHA-256: FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022; matches the pinned FCB-007 value.
+- Footer version 3; stored and computed index SHA-1 both 27372249e359120174f79fc56d0ea3719a4dd938 (MATCH).
+- Index offset 13,428,379,100; index size 5,966,424 bytes.
+- PAK V3, mount point ../../../, unencrypted index, and no used compression methods reported.
+- repak list exit code 0; repak unpack exit code 0.
+- Exactly seven extracted files, total expected/output payload 301,000 bytes; every output size matched its expected size:
+  - Engine/Config/BaseEngine.ini — 189,789 bytes; SHA-256 8EDBD741D76296E5E83574EB35C4B2F2466941E4AEED2C8515E792436381F205.
+  - FortniteGame/Config/DefaultEngine.ini — 61,636 bytes; SHA-256 F2345F536903BB8CB0D8400B66589427F9534D5D15740C3F7BABED69DB012D40.
+  - FortniteGame/Config/DefaultGame.ini — 39,644 bytes; SHA-256 47D36F34B513F12F328D8CF575506DB4C394D3B4F793D92A39B7176C7453DAC8.
+  - FortniteGame/FortniteGame.uproject — 3,041 bytes; SHA-256 50A9831D76E0D2792FA3FBBE378098DBCF9780DCD4AF38FB78CA221D82B3A067.
+  - FortniteGame/Plugins/OnlineGameplayFramework/OnlineGameplayFramework.uplugin — 512 bytes; SHA-256 D895771894CBABE1BCEB6650BAA31F69B49EE628F61D2B94C4340B39895C6E29.
+  - FortniteGame/Plugins/Social/Social.uplugin — 440 bytes; SHA-256 B769DB52A53C00D30839254B0E26736E5AD6F76BCE415BF82CB975156A621B22.
+  - FortniteGame/Content/Maps/FortniteEmptyDedicated.umap — 5,938 bytes; SHA-256 E44358F91CDDFDF883C2686FB6B55A97BA417549089349653E3AE3B40D1939C0.
+- The extracted text content was not included in the report and has not yet been reviewed. The map is a binary cooked asset and was not uploaded.
+- The report states that the original PAK was opened read-only; the extraction did not patch or rewrite client files.
+
+**Interpretation**
+- This verifies successful reading and extraction of these seven indexed payloads and confirms their reported sizes. The file SHA-256 values identify the extracted outputs; they are not independent reference hashes from an external source.
+- The PAK footer/index digest verifies the archive index, not every payload in the archive.
+- Presence of the dedicated-map asset and a game-mode class reference in configuration still does not establish that the main client contains a runnable dedicated-server target or the implementation of FortGameModeEmptyDedicated.
+- Plugin descriptor presence does not establish that plugin binaries/modules are present or loadable.
+
+**Unresolved questions / next step:** Review the extracted text files locally: BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin. Extract declared project/plugin modules, enabled-plugin dependencies, network driver definitions, OnlineSubsystem settings, relevant game/server defaults, and any MCP/service endpoint references. Then perform a bounded module/class investigation for FortGameModeEmptyDedicated and the required plugin implementations. Keep API/profile service work separate from the gameplay/mission server.
+
+**Related files:** [FCB-009 dossier](Configuration-and-Dependency-Inspection-FCB-009.md); [FCB-009 report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md); [FCB-009 extraction tool](../tools/Extract-FortniteDependencies-FCB009.ps1).
