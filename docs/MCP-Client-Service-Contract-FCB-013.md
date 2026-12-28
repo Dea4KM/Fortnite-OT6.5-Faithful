@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-013  
 **Operation:** Read-only inspection of the main client executable's printable MCP/service strings and hash-verified network/profile configuration  
-**Status:** Tool and procedure prepared; local execution pending  
+**Status:** Tool and procedure prepared; local execution pending. The FCB-009 workbench is optional after the missing-folder correction.  
 **Target:** Main root UE 4.12.0 / CL 2870186 only  
 **Purpose:** Determine how the client resolves MCP service hosts and what identity, profile, session, catalog, matchmaking, notification, and XMPP contracts are visible from the shipped client/configuration.
 
@@ -44,7 +44,7 @@ The committed tool validates:
 
 - Engine/Build/Build.version is UE 4.12.0 / CL 2870186.
 - FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe is exactly 50,140,608 bytes with SHA-256 FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6.
-- The FCB-009 extracted BaseEngine.ini, DefaultEngine.ini, and DefaultGame.ini match the recorded file sizes and SHA-256 values before they are read.
+- When the FCB-009 workbench is available, BaseEngine.ini, DefaultEngine.ini, and DefaultGame.ini must match the recorded file sizes and SHA-256 values before they are read. Their absence does not block the client PE string scan.
 
 It then:
 - Scans the shipping client PE for printable ASCII and UTF-16LE string runs related to HTTP(S), /api/, MCP, service hosts/base URLs, auth/login/identity, profile/account, session/matchmaking, catalog/store, XMPP, and notifications.
@@ -63,7 +63,7 @@ It then:
 
 ## 5. Run procedure
 
-Use Windows PowerShell 5.1. The FCB-009 workbench must still exist in Documents at the path recorded below. Run the following in one PowerShell window:
+Use Windows PowerShell 5.1. The FCB-009 workbench is optional. Run the following in one PowerShell window. When the default FCB-009 folder exists, the tool checks all three source hashes and scans the INIs. When it does not exist, the tool skips the INI re-read and still completes the pinned executable string scan; the previous configuration findings remain in FCB-010.
 
     $ErrorActionPreference = 'Stop'
     $script = Join-Path $env:USERPROFILE 'Downloads\Inspect-MCPClientServiceContract-FCB013.ps1'
@@ -73,7 +73,9 @@ Use Windows PowerShell 5.1. The FCB-009 workbench must still exist in Documents 
     $clientRoot = 'C:\Fortnite OT6.5 Faithful\Fortnite (2252016-3240987)'
     & $script -ClientRoot $clientRoot
 
-If the FCB-009 workbench is in a different location, add -WorkbenchRoot 'D:\Path\To\FCB-009-20261228-041941'. Do not select the nested .lysEB installation.
+If the FCB-009 workbench exists in a different location, optionally add -WorkbenchRoot 'D:\Path\To\FCB-009-20261228-041941'. If that explicitly supplied folder is wrong or its three files are missing/modified, the tool stops rather than silently using unverified configuration. Do not select the nested .lysEB installation.
+
+When the workbench is unavailable, the report records that the INI re-read was skipped and points back to the archived FCB-010 report. No PAK re-extraction is required for the client PE string scan.
 
 The report is written under Documents\Fortnite-Research-Reports with a name beginning Fortnite-MCP-Service-Contract-FCB-013-. Review it for private content before uploading only that Markdown report into the repository's reports/ folder. Do not upload the shipping executable or extracted INIs.
 

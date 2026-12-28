@@ -1004,3 +1004,15 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 **Next step:** Run the documented command against the main CL2870186 root and the original FCB-009 workbench. Review the generated Markdown locally and upload only that sanitized report under reports/. Keep API/profile work separate from mission/gameplay server implementation.
 
 **Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-013 scan tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [FCB-012 full-main-root report](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md).
+
+
+### 2026-12-28 — FCB-013 tool correction: optional FCB-009 workbench
+
+**Type:** Tool correction / execution-path resilience  
+**Status:** Completed and committed; no local scan result claimed  
+**Trigger:** First owner execution stopped before scanning because the default FCB-009 workbench folder did not exist at the expected Documents path.  
+**Correction:** FCB-013 now treats the FCB-009 workbench as optional. When the default folder is present, all three INIs still undergo exact size/SHA-256 checks before reading. An explicitly supplied alternate path must exist and pass the same checks. When no default folder exists and no alternate path is supplied, the tool records the INI inspection as skipped and proceeds with the hash-pinned main client PE string scan. FCB-010 remains the source for previously verified INI findings.  
+**Safety:** The tool does not silently substitute loose INIs or read unverified configuration. No PAK re-extraction is required for the client executable scan.  
+**Tool update:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); blob SHA `d79c0a8259a8733421135cdd201a6217cfa5755b`.  
+**Dossier update:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md).  
+**Next step:** Download the updated tool and rerun the documented command. Only upload the generated Markdown report after checking it for private content.

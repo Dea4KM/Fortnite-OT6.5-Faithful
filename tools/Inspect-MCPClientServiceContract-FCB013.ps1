@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$ClientRoot,
-    [string]$WorkbenchRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Fortnite-OT6.5-Workbench\FCB-009-20261228-041941'),
+    [string]$WorkbenchRoot,
     [string]$ReportDirectory = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Fortnite-Research-Reports'),
     [ValidateRange(32,256)][int]$MaxStringScanMiB = 96,
     [ValidateRange(50,1000)][int]$MaxConfigLines = 350,
@@ -9,7 +9,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $ClientRoot = (Resolve-Path -LiteralPath $ClientRoot).Path.TrimEnd('\')
-$WorkbenchRoot = (Resolve-Path -LiteralPath $WorkbenchRoot).Path.TrimEnd('\')
 $versionPath = Join-Path $ClientRoot 'Engine\Build\Build.version'
 if (!(Test-Path -LiteralPath $versionPath -PathType Leaf)) { throw 'Build.version not found. ClientRoot must be the main client root.' }
 $build = Get-Content -LiteralPath $versionPath -Raw | ConvertFrom-Json
@@ -31,13 +30,27 @@ $expectedInputs = @(
     [pscustomobject]@{ Path='FortniteGame\Config\DefaultGame.ini'; Length=39644; Hash='47D36F34B513F12F328D8CF575506DB4C394D3B4F793D92A39B7176C7453DAC8' }
 )
 $configFiles = @()
-foreach ($expected in $expectedInputs) {
-    $path = Join-Path $WorkbenchRoot $expected.Path
-    if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw ('Missing FCB-009 input: ' + $expected.Path) }
-    $item = Get-Item -LiteralPath $path
-    $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-    if ($item.Length -ne [int64]$expected.Length -or $hash -ne $expected.Hash) { throw ('FCB-009 input identity mismatch: ' + $expected.Path) }
-    $configFiles += [pscustomobject]@{ RelativePath=$expected.Path.Replace('\','/'); FullPath=$path; Length=$item.Length; Hash=$hash }
+$configStatus = 'Not scanned: original FCB-009 workbench was not found or was not supplied.'
+if ([string]::IsNullOrWhiteSpace($WorkbenchRoot)) {
+    $defaultWorkbench = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Fortnite-OT6.5-Workbench\FCB-009-20261228-041941'
+    if (Test-Path -LiteralPath $defaultWorkbench -PathType Container) { $WorkbenchRoot = $defaultWorkbench }
+}
+if (![string]::IsNullOrWhiteSpace($WorkbenchRoot)) {
+    if (!(Test-Path -LiteralPath $WorkbenchRoot -PathType Container)) {
+        throw ('The explicitly supplied WorkbenchRoot does not exist: ' + $WorkbenchRoot)
+    }
+    $WorkbenchRoot = (Resolve-Path -LiteralPath $WorkbenchRoot).Path.TrimEnd('\')
+    foreach ($expected in $expectedInputs) {
+        $path = Join-Path $WorkbenchRoot $expected.Path
+        if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw ('Missing FCB-009 input: ' + $expected.Path) }
+        $item = Get-Item -LiteralPath $path
+        $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+        if ($item.Length -ne [int64]$expected.Length -or $hash -ne $expected.Hash) {
+            throw ('FCB-009 input identity mismatch: ' + $expected.Path)
+        }
+        $configFiles += [pscustomobject]@{ RelativePath=$expected.Path.Replace('\','/'); FullPath=$path; Length=$item.Length; Hash=$hash }
+    }
+    $configStatus = 'Scanned: all three FCB-009 INI inputs passed their recorded size and SHA-256 identity checks.'
 }
 
 $report = New-Object 'System.Collections.Generic.List[string]'
@@ -49,12 +62,14 @@ $report.Add('- Timestamp (local, ISO 8601): ' + (Get-Date).ToString('o'))
 $report.Add('- PowerShell: ' + $PSVersionTable.PSVersion.ToString())
 $report.Add('- Verified build: UE 4.12.0 / CL 2870186 / ' + $build.BranchName)
 $report.Add('- Client PE: ' + $binaryRelative.Replace('\','/') + ' | ' + $binaryItem.Length + ' bytes | SHA-256 ' + $binaryHash)
-$report.Add('- Scope: pinned client PE and three hash-verified FCB-009 INI inputs.')
+$report.Add('- Scope: pinned client PE; FCB-009 INI inputs are optional and are scanned only when the original workbench is available.')
 $report.Add('- Read-only. No executable launched, no network request, no PAK opened, no file modified.')
 $report.Add('')
 $report.Add('## Configuration input identity')
 $report.Add('')
+$report.Add('- FCB-009 config status: ' + $configStatus)
 foreach ($file in $configFiles) { $report.Add(('- {0} | {1} bytes | SHA-256 {2}' -f $file.RelativePath,$file.Length,$file.Hash)) }
+if ($configFiles.Count -eq 0) { $report.Add('- No config files were re-read in this run; refer to the archived FCB-010 report for previously verified settings.') }
 $report.Add('')
 
 function Protect-ConfigLine([string]$Value) {
@@ -70,6 +85,7 @@ $sectionPattern = '(?i)(OnlineSubsystem|Mcp|HTTP|URL|Analytics|PurchaseFlow|Game
 $keyPattern = '(?i)(Mcp|OnlineSubsystem|Url|Uri|Host|Domain|Server|Service|Endpoint|Auth|Login|Identity|Session|Profile|Account|Matchmaking|Xmpp|Notification|Catalog|Store|Http|BuildId|Version|Redirect|Beacon|Listen|Port|Travel|Command|Backend|Platform|APIServer|WebURL|(?:^|\s)(?:CI|GameDev|Stage|Prod)=)'
 $report.Add('## Relevant configuration lines')
 $report.Add('')
+if ($configFiles.Count -eq 0) { $report.Add('- Skipped because the FCB-009 workbench was unavailable. Existing configuration evidence remains in reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md.') }
 $configCount = 0
 $configTruncated = $false
 foreach ($file in $configFiles) {
@@ -148,7 +164,7 @@ $report.Add('## Interpretation limits')
 $report.Add('')
 $report.Add('- PE strings are printable ASCII/UTF-16LE runs only; no disassembly, call-site resolution, reflection lookup, or runtime tracing is performed.')
 $report.Add('- An absolute URL string may belong to analytics, purchasing, platform integrations, diagnostics, or another unrelated subsystem. It is not labelled as the MCP base without code-path evidence.')
-$report.Add('- Config inputs were checked against FCB-009 sizes and SHA-256 values. The report uses relative paths and does not print the absolute client/workbench roots.')
+$report.Add('- Config status: ' + $configStatus + ' The report uses relative paths and does not print the absolute client/workbench roots.')
 $report.Add('- The tool does not inspect process command lines, registry, environment variables, launcher state, local saves, logs, credentials, tokens, PAKs, or cooked assets.')
 $report.Add('- No executable is launched, no service is contacted, and no API implementation is performed.')
 $report.Add('')
@@ -161,5 +177,6 @@ Write-Output ('Report: ' + $reportPath)
 Write-Output ('Report size: ' + (Get-Item -LiteralPath $reportPath).Length + ' bytes')
 Write-Output ('Report SHA-256: ' + $reportHash)
 Write-Output ('Unique matching binary strings: ' + $records.Count)
+Write-Output ('Configuration inputs: ' + $configStatus)
 Write-Output ('Configuration candidate lines: ' + $configCount + $(if ($configTruncated) { ' (truncated)' } else { '' }))
 Write-Output 'No executable was launched and no network request was made.'
