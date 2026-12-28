@@ -609,3 +609,25 @@ Added `tools/Extract-FortnitePakFile.ps1`. Its command line uses repak v0.2.3's 
 **Unresolved questions / next step:** Run the documented command in [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md). Upload only its generated Markdown report to `reports/`. Review the extracted INI locally; do not upload the game payload.
 
 **Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [selective extraction tool](../tools/Extract-FortnitePakFile.ps1); [repak v0.2.3 CLI source](https://github.com/trumank/repak/blob/v0.2.3/repak_cli/src/main.rs).
+
+
+### 2026-12-28T03:35:02+02:00 — FCB-008 execution-policy invocation note
+
+**Type:** Operator-invocation correction (not a PAK test)  
+**Status:** Guidance corrected; extraction not yet run  
+**Goal:** Resolve a Windows PowerShell script-launch block without changing persistent machine or user policy.  
+**Environment:** User reported Windows PowerShell refusing to load `Downloads\\Extract-FortnitePakFile.ps1` because script execution was disabled. The error occurred at the invocation line, before the extraction script body ran.
+
+**Correction**
+- In the same PowerShell process, use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`, then rerun the existing `& $script -RepakPath $repakItem.FullName -PakPath $pak` command.
+- Process scope is temporary and disappears when that PowerShell process closes. Do not lower LocalMachine or CurrentUser policy for this test.
+- If an enforced Group Policy overrides the process setting, stop and report the effective policy rather than attempting to bypass organizational controls.
+
+**Results and limitations**
+- The reported error is a local script execution-policy block, not evidence of a PAK, repak, footer, or extraction failure.
+- The script did not execute, so no FCB-008 preflight or extraction result exists from this attempt.
+- No client file or PAK was opened or modified by this failed invocation.
+
+**Next step:** Apply the process-scope setting in the existing PowerShell window and rerun the FCB-008 command. Upload the generated report whether the test succeeds or its internal preflight fails.
+
+**Related file:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md).
