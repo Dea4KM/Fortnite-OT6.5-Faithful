@@ -57,7 +57,9 @@ foreach ($input in ($inputs | Where-Object { $_.Kind -eq 'JSON' })) {
     $report.Add('')
     try {
         $raw = [System.IO.File]::ReadAllText($fullPath)
-        $parsed = ConvertFrom-Json -InputObject $raw
+        $safeRaw = [regex]::Replace($raw, '(?i)("(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|authorization)"\s*:\s*)("(?:\\\\.|[^"\\\\])*"|[^,\r\n}\\]]+)', '$1"[REDACTED]"')
+        $safeRaw = [regex]::Replace($safeRaw, '(?i)([?&](?:access_token|token|api_key|key|secret|password)=)[^&"\\s]+', '$1[REDACTED]')
+        $parsed = ConvertFrom-Json -InputObject $safeRaw
         $json = ConvertTo-Json -InputObject $parsed -Depth 20
         $report.Add('```json')
         foreach ($line in ($json -split "`r?`n")) { $report.Add($line) }
