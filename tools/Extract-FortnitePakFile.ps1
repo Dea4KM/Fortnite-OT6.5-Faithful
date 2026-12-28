@@ -16,6 +16,7 @@ $timestamp = [DateTimeOffset]::Now.ToString('o')
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $entryPath = 'FortniteGame/Config/DedicatedServerEngine.ini'
 $expectedSize = [Int64]317
+$expectedPakSize = [Int64]13434345568
 $footerStatus = 'Not checked'
 $footerVersion = ''
 $indexOffset = ''
@@ -163,6 +164,24 @@ try {
     $pakItem = Get-Item -LiteralPath $resolvedPak
     $pakSize = [string]$pakItem.Length
     $pakName = [System.IO.Path]::GetFileName($resolvedPak)
+    if ($pakName -ine 'FortniteGame-WindowsClient.pak') {
+        throw ('Unexpected PAK filename: ' + $pakName)
+    }
+    if ($pakItem.Length -ne $expectedPakSize) {
+        throw ('Expected the main CL2870186 PAK size of ' + $expectedPakSize + ' bytes; found ' + $pakItem.Length + '. This may be the nested CL3240987 PAK or a changed file.')
+    }
+
+    $pakDirectory = Split-Path -Parent $resolvedPak
+    $contentDirectory = Split-Path -Parent $pakDirectory
+    $gameDirectory = Split-Path -Parent $contentDirectory
+    if (
+        [System.IO.Path]::GetFileName($pakDirectory) -ine 'Paks' -or
+        [System.IO.Path]::GetFileName($contentDirectory) -ine 'Content' -or
+        [System.IO.Path]::GetFileName($gameDirectory) -ine 'FortniteGame'
+    ) {
+        throw 'PAK is not in the expected FortniteGame/Content/Paks directory structure.'
+    }
+    $clientRootGuess = Split-Path -Parent $gameDirectory
 
     $versionResult = Invoke-RepakText -Arguments @('--version')
     if ($versionResult.ExitCode -ne 0) {
@@ -219,10 +238,19 @@ try {
         throw ('Required entry was not present in the PAK index: ' + $entryPath)
     }
 
-    if (!(Test-Path -LiteralPath $OutputRoot)) {
-        New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
+    $outputRootFull = [System.IO.Path]::GetFullPath($OutputRoot).TrimEnd([char[]]@('\', '/'))
+    $clientRootFull = [System.IO.Path]::GetFullPath($clientRootGuess).TrimEnd([char[]]@('\', '/'))
+    $clientRootPrefix = $clientRootFull + [System.IO.Path]::DirectorySeparatorChar
+    if (
+        $outputRootFull.Equals($clientRootFull, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $outputRootFull.StartsWith($clientRootPrefix, [System.StringComparison]::OrdinalIgnoreCase)
+    ) {
+        throw 'OutputRoot must be outside the Fortnite client directory. Use the default Documents workbench location.'
     }
-    $resolvedOutputRoot = (Resolve-Path -LiteralPath $OutputRoot -ErrorAction Stop).Path
+    if (!(Test-Path -LiteralPath $outputRootFull)) {
+        New-Item -ItemType Directory -Path $outputRootFull -Force | Out-Null
+    }
+    $resolvedOutputRoot = (Resolve-Path -LiteralPath $outputRootFull -ErrorAction Stop).Path
     $runDirectory = Join-Path $resolvedOutputRoot ('FCB-008-' + $stamp)
     if (Test-Path -LiteralPath $runDirectory) {
         throw ('Output directory already exists; refusing to reuse or overwrite it: FCB-008-' + $stamp)
@@ -280,6 +308,7 @@ $report = New-Object System.Collections.Generic.List[string]
 [void]$report.Add('- Target: main Fortnite UE 4.12.0 / CL 2870186 PAK only.')
 [void]$report.Add(('- PAK filename: ' + $pakName))
 [void]$report.Add(('- PAK size: ' + $pakSize + ' bytes'))
+[void]$report.Add(('- Required main-client PAK size: ' + $expectedPakSize + ' bytes'))
 [void]$report.Add(('- repak: ' + $repakVersion))
 [void]$report.Add('')
 [void]$report.Add('## Footer and index preflight')
