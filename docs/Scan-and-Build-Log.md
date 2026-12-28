@@ -670,3 +670,34 @@ The owner ran the committed FCB-008 script against the main PAK. The script chec
 **Unresolved questions / next step:** Inspect the extracted INI locally. Its contents were intentionally not uploaded to GitHub. Use its sections and referenced settings to guide the next small, evidence-driven configuration and descriptor inspection. Keep API/profile emulation and actual mission/gameplay server research separate.
 
 **Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [FCB-008 extraction tool](../tools/Extract-FortnitePakFile.ps1); [FCB-008 report](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md).
+
+
+### 2026-12-28T03:56:07+02:00 — FCB-008 configuration content reviewed
+
+**Type:** Configuration inspection / evidence correlation  
+**Status:** Partial; dedicated map path corroborated, game-mode implementation and custom MCP option unresolved  
+**Goal:** Interpret the owner-supplied contents of the extracted DedicatedServerEngine.ini and correlate its map reference against the main PAK path inventory.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; FCB-008 extraction passed.  
+**Scope:** Complete 317-byte `FortniteGame/Config/DedicatedServerEngine.ini` content as pasted by the owner; full main PAK path list; exact map asset size from the UnrealPak listing.
+
+**Observed configuration**
+- `ServerDefaultMap=/Game/Maps/FortniteEmptyDedicated`.
+- `GlobalDefaultServerGameMode="/Script/FortniteGame.FortGameModeEmptyDedicated"`.
+- `LogBeacon=verbose`, `LogNet=verbose`, `LogOnline=log`, and `LogOnlineGame=log`.
+- Under `[OnlineSubsystemMcp]`, `bEnableDefaultServiceTracker=false`.
+
+**Correlated archive evidence**
+- The repak full listing contains `FortniteGame/Content/Maps/FortniteEmptyDedicated.umap`.
+- The earlier UnrealPak full listing reports that map asset as 5,938 bytes.
+- The game-mode class reference identifies the `FortniteGame` script package and class name, but no class implementation has yet been confirmed.
+- No path named OnlineSubsystemMcp or MCP plugin appeared in the narrow 18-result path-name filter; this is only a filename observation, not proof that its code is absent or not embedded in another module.
+
+**Interpretation**
+- The client package contains both the dedicated-server configuration and the map asset it names. This is evidence of a configured dedicated-server startup path.
+- The script-class reference still needs module/binary verification.
+- Epic's [Online Beacons documentation](https://dev.epicgames.com/documentation/unreal-engine/using-online-beacons-in-unreal-engine) explains that `LogBeacon` logs beacon network traffic and `LogNet` is useful for network diagnostics. This is general Unreal behavior and does not prove which Fortnite runtime objects use beacons.
+- The precise meaning of the custom `bEnableDefaultServiceTracker=false` property remains unknown without its implementation or further configuration context.
+
+**Unresolved questions / next step:** Run FCB-009 to extract seven exact paths: Engine BaseEngine.ini, FortniteGame DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, Social.uplugin, and FortniteEmptyDedicated.umap. Review the text files locally; retain the map asset locally and report only its size/hash. Then identify modules, plugin dependencies, networking configuration and possible runtime class locations.
+
+**Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [FCB-009 procedure](Configuration-and-Dependency-Inspection-FCB-009.md); [FCB-009 tool](../tools/Extract-FortniteDependencies-FCB009.ps1); [PAK path listing](../reports/Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt).
