@@ -33,10 +33,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-006 | [UnrealPak usage capture](Fortnite-UnrealPak-Discovery-20261228-014543.md) |
 | FCB-007 | [repak compatibility test summary](Fortnite-PAK-Reader-Test-20261228-025232.md) and [full 42,280-entry listing](Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt) |
 | FCB-008 | [Footer/index verification and one-file selective extraction](Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md) |
+| FCB-009 | [Seven-file configuration, project/plugin descriptor, and dedicated-map extraction](Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
 ## Next report
 
-FCB-008 is complete and its report is archived above. FCB-009 tooling is prepared to extract seven exact configuration, descriptor, and dedicated-map paths. After running it, upload only the generated Markdown report. Do not upload extracted INIs, project/plugin descriptors, the map asset, PAK, or other game payloads.
+FCB-009 is complete and its report is archived above. The seven exact configuration, descriptor, and dedicated-map payloads were extracted successfully and their sizes and SHA-256 values are recorded in the report. The extracted content remains in the local workbench; do not upload INIs, project/plugin descriptors, the map asset, PAK, or other game payload. The next step is local text review and module/network configuration analysis.
