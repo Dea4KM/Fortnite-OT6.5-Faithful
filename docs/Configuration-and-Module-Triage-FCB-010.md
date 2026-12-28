@@ -66,9 +66,10 @@ If the tool reports missing input files, check the FCB-009 workbench path and pa
 
 ## 4. Complete second run
 
-**Run timestamp:** 2026-12-28T04:32:18+02:00 (from report filename; the report itself records its precise ISO timestamp).  
+**Run timestamp:** 2026-12-28T04:32:18.6081804+02:00.  
 **Report:** [Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md)  
-**Git blob SHA:** `3246e0689f475193b045eb7098ca58080f06ce2e`
+**Git blob SHA:** `3246e0689f475193b045eb7098ca58080f06ce2e`  
+**Match limit:** 500; no truncation message. Match counts: BaseEngine 189; DefaultEngine 82; DefaultGame 198.
 
 The second run used `-MaxMatches 500`, emitted candidates from all three INI files, and did not hit the global truncation message. Match counts were 189 for BaseEngine.ini, 82 for DefaultEngine.ini, and 198 for DefaultGame.ini. The six input sizes and SHA-256 values match those recorded by FCB-009.
 
@@ -92,6 +93,8 @@ The second run used `-MaxMatches 500`, emitted candidates from all three INI fil
 - The next investigation is a bounded search of the main client PE images for module/class registration strings and another precise inventory of the main target binary directories. Absence of strings will be treated as evidence, not proof of absence.
 
 ## 5. First-run findings and supersession note
+
+This historical first run remains archived unchanged. Its output-cap limitation is superseded by the complete second run in Section 4; the MCP values and DefaultGame candidates are now present in that second report.
 
 **Run:** 2026-12-28T04:26:51.1108953+02:00; Windows PowerShell 5.1.26100.10248.  
 **Report:** [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md)  
