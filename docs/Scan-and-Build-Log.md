@@ -1082,3 +1082,30 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 - FCB-014 should perform offline static analysis on the hash-pinned x86 client, resolving references to `McpClientCommandUrl`, `McpDedicatedServerCommandUrl`, `FortMcpConfig.cpp`, and `OnlineIdentity.QuerySSODomains`. First verify whether Ghidra or another suitable PE disassembler is installed. Keep MCP REST, SSO/auth, and XMPP hosts distinct. Do not contact a production service.
 
 **Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [first FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md); [FCB-013 scan tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1).
+
+
+---
+
+### 2026-12-28 — FCB-014: Static-analysis tool inventory prepared
+
+**Type:** Tool preparation / read-only environment discovery  
+**Status:** Prepared; local execution pending  
+**Goal:** Identify an existing disassembler or PE inspection tool capable of opening the verified 32-bit x86 Fortnite OT6.5 shipping client before beginning targeted static analysis.  
+**Evidence basis:** FCB-013 complete string scan, including MCP URL property names, MCP configuration source-path marker, and SSO-domain query symbol.  
+**Target:** Main root UE 4.12.0 / CL 2870186 only; no game binary is read during this inventory.
+
+**Tool and scope**
+- Tool: [Test-StaticAnalysisTools-FCB014.ps1](../tools/Test-StaticAnalysisTools-FCB014.ps1).
+- Dossier: [FCB-014 static-analysis tool inventory](Static-Analysis-Tool-Inventory-FCB-014.md).
+- Checks PATH for Ghidra, Rizin/radare2, IDA, Binary Ninja, RetDec, LLVM, GNU binutils, Microsoft PE tools, and Java runtime command names.
+- Checks immediate child directory names only under Program Files, Program Files (x86), LocalAppData Programs, User Tools, C:\Tools, C:\Ghidra, and explicitly supplied additional roots. It then checks a fixed list of likely executable filenames.
+- Reads executable version metadata only; it does not launch tools to request versions. It does not recurse through drives/folders.
+
+**Safety boundaries**
+- Does not inspect, hash, open, or launch any Fortnite executable or game data.
+- Does not query registry/package managers, install software, modify PATH, access process command lines, or contact a network.
+- Writes only a timestamped tool-inventory report. User-profile path prefixes are replaced with %USERPROFILE%.
+
+**Next step:** Run the documented script in Windows PowerShell 5.1. If a disassembler is in a custom extracted folder under Downloads, pass Downloads as AdditionalSearchRoot; the script only inspects that folder's immediate subdirectories. Upload the reviewed report under reports/. Do not begin PE disassembly until the selected tool is identified and its ability to import the 32-bit target is confirmed.
+
+**Related files:** [FCB-014 dossier](Static-Analysis-Tool-Inventory-FCB-014.md); [FCB-014 tool](../tools/Test-StaticAnalysisTools-FCB014.ps1); [FCB-013 complete report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md).
