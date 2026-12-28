@@ -364,6 +364,5 @@ if ($status -eq 'SUCCESS') {
     Write-Host ('Extracted size: ' + $extractedSize + ' bytes')
     Write-Host ('Extracted SHA-256: ' + $extractedHash)
 } else {
-    Write-Error ('FCB-008 did not pass: ' + $errorText)
-    exit 1
+    throw ('FCB-008 did not pass: ' + $errorText)
 }
