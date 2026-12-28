@@ -80,16 +80,46 @@ The expected ZIP digest is pinned above. Do not run a binary if the hash check f
 
 ## 5. Run the FCB-007 read-only compatibility test
 
-Download tools/Test-FortnitePakReader.ps1 to Downloads, then run:
+Download tools/Test-FortnitePakReader.ps1 to Downloads, then run the following complete block in one PowerShell window. It re-discovers repak.exe instead of relying on a variable from an earlier PowerShell session:
 
 ~~~powershell
+$ErrorActionPreference = 'Stop'
+
+$toolRoot = Join-Path $env:USERPROFILE 'Tools\repak-0.2.3'
+$repakItem = Get-ChildItem -LiteralPath $toolRoot -Filter 'repak.exe' -File -Recurse |
+    Select-Object -First 1
+
+if (!$repakItem) {
+    throw "repak.exe was not found under $toolRoot. Complete the verified ZIP installation step first."
+}
+
+$repak = $repakItem.FullName
+& $repak --version
+if ($LASTEXITCODE -ne 0) {
+    throw 'repak --version failed.'
+}
+
+$script = Join-Path $env:USERPROFILE 'Downloads\Test-FortnitePakReader.ps1'
+if (!(Test-Path -LiteralPath $script)) {
+    $scriptUrl = 'https://raw.githubusercontent.com/Dea4KM/Fortnite-OT6.5-Faithful/main/tools/Test-FortnitePakReader.ps1'
+    Invoke-WebRequest -Uri $scriptUrl -OutFile $script
+}
+
 $clientRoot = 'C:\Fortnite OT6.5 Faithful\Fortnite (2252016-3240987)'
 $pak = Join-Path $clientRoot 'FortniteGame\Content\Paks\FortniteGame-WindowsClient.pak'
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Test-FortnitePakReader.ps1" -RepakPath $repak -PakPath $pak -ClientRoot $clientRoot
+if (!(Test-Path -LiteralPath $pak)) {
+    throw "Main CL2870186 PAK not found: $pak"
+}
+
+& $script -RepakPath $repak -PakPath $pak -ClientRoot $clientRoot
 ~~~
 
 The script performs metadata and listing operations only. Upload both generated files — the Markdown summary and -full-list.txt — to the GitHub reports/ folder. Do not upload the PAK itself or any extracted game payloads.
+
+### Invocation correction
+
+An earlier invocation used a `$repak` variable that was assigned in a separate PowerShell block/session. When that variable was empty, PowerShell reported a missing argument for `-RepakPath` before the test script body ran. This was an argument-binding issue, not a PAK-reader failure. The complete command above now re-discovers `repak.exe`, checks its version and passes the full path in the same session. No PAK read occurred during the failed invocation.
 
 ## 6. Pass criteria and next decision
 
