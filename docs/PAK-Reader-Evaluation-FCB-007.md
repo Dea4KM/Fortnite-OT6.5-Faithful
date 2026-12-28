@@ -148,6 +148,8 @@ If the reader identifies an unsupported compression method, do not attempt extra
 
 Next operation after a successful footer/index verification: FCB-008, extract only FortniteGame/Config/DedicatedServerEngine.ini (317 bytes in the UnrealPak listing) into a separate workbench, then verify its output size and SHA-256. Do not run a broad unpack, do not overwrite the client, and do not alter the original PAK.
 
+**FCB-008 integration:** The committed [FCB-008 extraction tool](../tools/Extract-FortnitePakFile.ps1) now repeats the footer/index SHA-1 check as a fail-closed precondition immediately before extraction. It also checks the exact main PAK filename and size, PAK metadata, output isolation, and one-file scope. Therefore, the owner can run FCB-008 directly; a separate rerun of the FCB-007 listing script is not required first. The original FCB-007 report remains unchanged as the historical record of the initial footer-probe script defect. A successful FCB-008 report will provide the corrected footer/index verification evidence.
+
 ## 8. Related records
 
 - [FCB-005 PAK listing dossier](PAK-Listing-FCB-005.md)
