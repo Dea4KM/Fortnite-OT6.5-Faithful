@@ -60,7 +60,7 @@ try {
     $stream = [System.IO.File]::Open($resolvedPak, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
     $reader = New-Object System.IO.BinaryReader($stream)
     $fileLength = $stream.Length
-    $tailLength = [int][Math]::Min(256, $fileLength)
+    $tailLength = if ($fileLength -ge 256) { 256 } else { [int]$fileLength }
     $tailStart = $fileLength - $tailLength
     $stream.Position = $tailStart
     $tail = $reader.ReadBytes($tailLength)
