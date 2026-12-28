@@ -871,3 +871,32 @@ The tool first validates the main root's `Engine/Build/Build.version` against UE
 **Next step:** Run the documented command against the main CL2870186 client root, upload only the sanitized FCB-011 Markdown report, and review the PE inventory and embedded identifier hits. Do not mix in `.lysEB` binaries or upload proprietary files.
 
 **Related files:** [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md); [FCB-011 tool](../tools/Scan-FortniteServerBinaries-FCB011.ps1); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [FCB-002 module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+### 2026-12-28T14:26:18.6724131+02:00 — FCB-011: Main-root FortniteServer binary scan completed
+
+**Type:** PE inventory / embedded-string search / module inventory  
+**Status:** Successful bounded scan; dedicated server not located in the selected binary scope  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`, validated from the main root's Build.version.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Scope:** Main-root `Engine/Binaries/Win32` and `FortniteGame/Binaries` EXE/DLL files; `.modules`/`.target` and relevant filenames across the main root excluding nested `.lysEB`; exact ASCII/UTF-16LE identifier search in the four PE files found under those binary roots. Engine ThirdParty binaries and the PAK were not included in the string pass.
+
+**Report**
+- [Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); Git blob SHA `08a8540f185a362090ef50b7929cc9d4a1ea3f39`.
+- Tool: [Scan-FortniteServerBinaries-FCB011.ps1](../tools/Scan-FortniteServerBinaries-FCB011.ps1); final source blob SHA `c033b2285fc251dbc59e68239e1894534102f968`.
+
+**Observed results**
+- Exactly four PE files were found in the selected main-root binary directories: `Engine/Binaries/Win32/CrashReportClient.exe`, `Engine/Binaries/Win32/UnrealCEFSubProcess.exe`, `FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe`, and `FortniteGame/Binaries/Win32/FortniteLauncher.exe`. All four are x86.
+- No `.modules` or `.target` manifests were found in the main root outside `.lysEB`.
+- No main-root filenames matched `FortniteServer`, `FortGameMode`, or `DedicatedServer` outside `.lysEB`.
+- Target identifier strings appeared only in `FortniteClient-Win64-Shipping.exe`.
+- Positive identifiers: `FortGameModeEmptyDedicated` (3 UTF-16LE); `FortGameModeFrontEnd` (3 UTF-16LE); `OnlineSubsystemMcp` (1,760 ASCII and 75 UTF-16LE); `McpDedicatedServerCommandUrl` (1 UTF-16LE); `McpClientCommandUrl` (1 UTF-16LE); `FortMcpProfileAccount` (3 UTF-16LE); `FortMcpWorlds` (42 ASCII and 5 UTF-16LE); `FortGameInstance` (16 ASCII and 7 UTF-16LE).
+- No identifier hits were reported for `FortniteServer`, `FortGameModeZone`, `FortGameModeKeep`, `FortGameModeManor`, `FortGameModeOutpost`, or `FortGamePvPBase` in the four PE files.
+
+**Interpretation**
+- The client shipping binary contains substantial MCP-related code identifiers and a dedicated-server profile command property name. This is a useful client-side lead, not proof that an MCP backend endpoint is available or that any API operates.
+- The `FortGameModeEmptyDedicated` reference appears in the client binary, but no separate server host binary or FortniteServer module was located in the searched binary directories.
+- The negative finding is bounded. The raw string scan did not include Engine ThirdParty or other PE files located outside `Engine/Binaries/Win32` and `FortniteGame/Binaries`; it therefore cannot establish that the module is absent from every file in the main root.
+
+**Next step:** FCB-012 should inventory all `.exe` and `.dll` files under the main root excluding `.lysEB`, including Engine ThirdParty and nonstandard locations, and search those PE files for the same FortniteServer/game-mode/MCP identifiers. Keep the 4.12.0 main root separate from nested UE4.14. Do not treat string matches as class registration proof.
+
+**Related files:** [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).
