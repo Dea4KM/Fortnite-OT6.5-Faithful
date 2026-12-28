@@ -773,3 +773,37 @@ The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and
 - The loop variable was renamed from PowerShell's automatic `$input` variable to `$sourceFile` to avoid automatic-variable shadowing.
 - These are source-level corrections only. The tool has not been run against the owner's workbench and no FCB-010 output or findings are claimed.
 - Final tool blob SHA: `6b3fd92ddd0bbc3e296065f7819c18ad411b6eb3`.
+### 2026-12-28T04:26:51+02:00 — FCB-010: First configuration and module triage report reviewed
+
+**Type:** Configuration inspection / descriptor analysis  
+**Status:** Partial — descriptor findings reviewed; INI candidate output truncated at the 220-line global cap  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186, inherited from FCB-009 verified extraction.  
+**Scope:** Three JSON descriptors and keyword-filtered candidates from BaseEngine.ini and DefaultEngine.ini. DefaultGame.ini was not reached because the global cap was exhausted.
+
+**Report and input identity**
+- Report: [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); Git blob SHA `c9337072ce9e8e9860cc38c4325992e8cdfcb6fd`.
+- PowerShell: 5.1.26100.10248. Run timestamp: `2026-12-28T04:26:51.1108953+02:00`.
+- The six text inputs' size and SHA-256 values match the FCB-009 extraction report, so this run analyzed the expected extracted files.
+
+**Observed descriptor findings**
+- `FortniteGame.uproject` declares six modules. Notably, `FortniteServer` is declared with module type `ServerOnly`; `FortniteGame` is `Runtime`.
+- `Social.uplugin` declares a `Social` Runtime module; the project plugin list explicitly enables Social.
+- `OnlineGameplayFramework.uplugin` is marked `EnabledByDefault: true` and describes online gameplay service code, but its descriptor declares only two Editor modules: `ExcelBridgeEditor` and `LootTables`. No Runtime module is declared in this descriptor.
+- The .uproject plugin list as extracted does not explicitly list OnlineGameplayFramework. The descriptor's EnabledByDefault field alone does not establish that a runtime module is available or loaded.
+
+**Observed INI findings**
+- BaseEngine generic default GameNetDriver and DemoNetDriver definitions were reported. Project DefaultEngine clears the inherited NetDriverDefinitions array, then declares GameNetDriver and BeaconNetDriver using `OnlineSubsystemUtils.IpNetDriver`.
+- BaseEngine defaults: OnlineSubsystemMcp bEnabled=false, Steam bEnabled=false, Null bEnabled=true. These are base defaults and may be overridden by project settings or runtime code.
+- BaseEngine generic URL ports are 7777 and 7778; BaseEngine BeaconHost ListenPort is 15000; `[Nadzorca]` records StartingEnginePort 5000 and StartingBeaconPort 15000. The custom Nadzorca section's owner and behavior are unresolved.
+- Project DefaultEngine identifies FortGameInstance, FortniteEntry, FortniteEmptyDedicated, FortniteTransition, FortniteServer.FortGameModeZone as GlobalDefaultGameMode, and FortniteGame.FortGameModeEmptyDedicated as GlobalDefaultServerGameMode.
+- Project-specific PartyBeaconHost and OnlineBeacon timeout configuration is present.
+- The FCB-010 report listed MCP-related section names in DefaultEngine.ini, including McpProfile, FortMcpProfileAccount, OnlineIdentityMcp, OnlineSessionMcp, OnlineGameAccessMcp, OnlineStoreMcp, and Xmpp, but the cap prevented the setting lines from being recorded.
+
+**Interpretation and limitations**
+- `FortniteServer` ServerOnly is a strong project-metadata lead for a server target, not evidence that a compatible server executable or module is included in the installed main client.
+- FCB-002 previously found no `.modules` or `.target` manifests and no separately named dedicated/server executable; the main root shipping executable was the client target. No FortniteServer implementation or either configured game-mode class has yet been located.
+- The 220-line output cap was reached during DefaultEngine.ini; DefaultGame.ini was not scanned in the report. This is a report-generation limitation, not evidence that DefaultGame.ini lacks relevant settings.
+
+**Next step:** Rerun the committed inspection tool with `-MaxMatches 500` to capture all remaining DefaultEngine MCP settings and the DefaultGame candidates. Then conduct a targeted, read-only module/binary inventory for the declared FortniteServer module and the configured game-mode classes. Keep any ServerOnly code discovery separate from runtime confirmation.
+
+**Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-002 binary/module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
