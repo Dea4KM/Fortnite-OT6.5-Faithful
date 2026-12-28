@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-010  
 **Operation:** Read-only, filtered inspection of the FCB-009 extracted INI files and Unreal project/plugin descriptors  
-**Status:** Tool prepared; local execution pending  
+**Status:** Partial results reviewed; report cap reached before DefaultGame.ini. See [FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md).  
 **Target:** Main root UE 4.12.0 / CL 2870186 only  
 **Inputs:** FCB-009 workbench output; three JSON descriptors and three INI files
 
@@ -64,11 +64,38 @@ If the report says the match limit was reached, rerun with a higher cap, for exa
 
 If the tool reports missing input files, check the FCB-009 workbench path and pass the correct `-WorkbenchRoot`. Do not re-extract or modify the client just to fix a path typo.
 
-## 4. Interpretation limits and next step
+## 4. Reviewed findings from the first run
+
+**Run:** 2026-12-28T04:26:51.1108953+02:00; Windows PowerShell 5.1.26100.10248.  
+**Report:** [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md)  
+**Git blob SHA:** `c9337072ce9e8e9860cc38c4325992e8cdfcb6fd`
+
+### Project and plugin descriptors
+- `FortniteGame.uproject` declares six modules: `GameplayTagsEditor` (Editor), `FortniteGame` (Runtime), `FortniteGameplayDebugger` (Developer), `FortniteLoadingScreen` (Runtime), `FortniteEditor` (Developer), and **`FortniteServer` (ServerOnly)**.
+- The project explicitly lists `Social` as enabled. The `Social.uplugin` descriptor declares a `Social` Runtime module and describes friends, chat, parties, and game invites.
+- `OnlineGameplayFramework.uplugin` has `EnabledByDefault: true` and describes shared code for online gameplay services, but its extracted `Modules` array declares only `ExcelBridgeEditor` and `LootTables`, both Editor modules. The descriptor does not declare a Runtime module.
+- The `.uproject` plugin list in this report does not explicitly list `OnlineGameplayFramework`; its descriptor's `EnabledByDefault` flag is separate metadata and does not by itself prove a runtime module was packaged.
+
+### Engine and project configuration
+- Generic `BaseEngine.ini` defaults include `GameNetDriver` using `OnlineSubsystemUtils.IpNetDriver`; it also declares `DemoNetDriver`.
+- Generic BaseEngine defaults set `OnlineSubsystemMcp` `bEnabled=false`, `OnlineSubsystemSteam` `bEnabled=false`, and `OnlineSubsystemNull` `bEnabled=true`. The generic URL section lists ports 7777 and 7778; these are defaults, not yet verified Fortnite runtime listeners.
+- The BaseEngine Beacon host default listen port is 15000. `[Nadzorca]` records `StartingEnginePort=5000` and `StartingBeaconPort=15000`. The owner-specific meaning and consumer of Nadzorca remain unverified.
+- `DefaultEngine.ini` overrides the game instance to `/Script/FortniteGame.FortGameInstance`, game map to `/Game/Maps/FortniteEntry`, server map to `/Game/Maps/FortniteEmptyDedicated`, transition map to `/Game/Maps/FortniteTransition`, and game mode to `/Script/FortniteServer.FortGameModeZone`.
+- `DefaultEngine.ini` separately assigns `GlobalDefaultServerGameMode` to `/Script/FortniteGame.FortGameModeEmptyDedicated`, matching the dedicated-server configuration inspected in FCB-008.
+- `DefaultEngine.ini` clears the inherited net-driver array and declares both `GameNetDriver` and `BeaconNetDriver` as `OnlineSubsystemUtils.IpNetDriver`.
+- Fortnite-specific party/lobby beacon timeout settings are present. This supports that Beacon networking is part of the configured client/server architecture, but does not establish a running server.
+
+### What remains unverified
+- The earlier FCB-002 recursive audit found no `.modules` or `.target` manifests and no obvious separately named server executable. It reported the main shipping executable as `FortniteClient-Win64-Shipping.exe`; the project descriptor's `FortniteServer` ServerOnly declaration is not proof that its server target binary is present.
+- No implementation or binary containing `FortGameModeZone` or `FortGameModeEmptyDedicated` has yet been confirmed.
+- The `DefaultEngine.ini` report identified MCP sections (`McpProfile`, `FortMcpProfileAccount`, `OnlineIdentityMcp`, `OnlineSessionMcp`, `OnlineGameAccessMcp`, `OnlineStoreMcp`, and `Xmpp`), but the global 220-line INI output cap was reached before their settings were emitted.
+- `DefaultGame.ini` was not reached. Its absence from this report is caused by the output cap and must not be interpreted as having no relevant settings.
+
+## 5. Interpretation limits and next step
 
 This is a keyword/section triage report, not a complete semantic interpretation of every configuration setting. A missing match does not prove a feature or module is absent. The project/plugin descriptors are recorded as parsed JSON, but descriptor declarations do not prove that the declared native modules exist or can load.
 
-After the report is reviewed:
+The first report has been reviewed but is truncated. Rerun the same tool with `-MaxMatches 500` to include the rest of DefaultEngine.ini and DefaultGame.ini. After that report is reviewed:
 1. Establish the project's declared modules and enabled plugins.
 2. Identify network driver definitions and OnlineSubsystem configuration.
 3. Identify relevant MCP/service endpoints and server/game-mode defaults.
@@ -76,7 +103,7 @@ After the report is reviewed:
 
 Keep API/profile emulation separate from authoritative mission/gameplay server work. Do not infer server readiness from configuration alone.
 
-## 5. Related records
+## 6. Related records
 
 - [FCB-009 extraction dossier](Configuration-and-Dependency-Inspection-FCB-009.md)
 - [FCB-009 report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md)
