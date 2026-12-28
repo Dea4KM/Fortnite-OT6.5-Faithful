@@ -38,10 +38,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-011 | [Main-root FortniteServer binary inventory and identifier scan](Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md) |
 | FCB-012 | [Complete main-root PE inventory and identifier scan](Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md) |
 | FCB-013 | [First 300-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete 346-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md) |
+| FCB-014 | [Static-analysis tool inventory](Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
 ## Next investigation
 
-FCB-013's complete second report is archived with all 346 matches reviewed; no literal or standalone host identifies the Fortnite MCP REST base. FCB-014 is prepared as a read-only inventory of available PE disassemblers. Run tools/Test-StaticAnalysisTools-FCB014.ps1, review the report, and upload it here. Do not begin static analysis until the selected tool's support for the x86 target is confirmed. Do not infer a live endpoint or server implementation from string names, and do not upload extracted game payloads.
+FCB-014's read-only tool inventory report is archived. No disassembler or Java command was found in the bounded locations. The selected setup is Ghidra 12.2 with JDK 25 x64; package filenames, source links, and SHA-256 values are recorded in the FCB-014 dossier. Install and verify those tools before beginning offline analysis of the x86 client. Do not infer a live endpoint or server implementation from string names, and do not upload extracted game payloads.

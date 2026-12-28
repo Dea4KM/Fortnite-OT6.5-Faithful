@@ -1109,3 +1109,34 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 **Next step:** Run the documented script in Windows PowerShell 5.1. If a disassembler is in a custom extracted folder under Downloads, pass Downloads as AdditionalSearchRoot; the script only inspects that folder's immediate subdirectories. Upload the reviewed report under reports/. Do not begin PE disassembly until the selected tool is identified and its ability to import the 32-bit target is confirmed.
 
 **Related files:** [FCB-014 dossier](Static-Analysis-Tool-Inventory-FCB-014.md); [FCB-014 tool](../tools/Test-StaticAnalysisTools-FCB014.ps1); [FCB-013 complete report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md).
+
+
+---
+
+### 2026-12-28T20:46:09.5535660+02:00 — FCB-014: Static-analysis tool inventory completed
+
+**Type:** Read-only environment discovery  
+**Status:** Successful bounded inventory; no matching disassembler or Java command found in checked locations  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Test-StaticAnalysisTools-FCB014.ps1](../tools/Test-StaticAnalysisTools-FCB014.ps1); source blob SHA `fc88d631b7020fa993bcb3032dfc845611cfce88`.  
+**Report:** [Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md](../reports/Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md); Git blob SHA `d6a26ee154ee38d8e4daf1e3df3977db55d1b055`.
+
+**Observed results**
+- PATH checks included Ghidra, Rizin/radare2, IDA, Binary Ninja, RetDec, LLVM, GNU binutils, Microsoft PE tools, and Java.
+- Bounded folder checks included Program Files, Program Files (x86), User Tools, and Downloads (explicit additional root).
+- No matching command or candidate executable was found. Java was not found as an application command on PATH.
+- This is not a full-drive audit and does not prove the absence of tools in unsearched custom locations.
+
+**Safety**
+- No discovered executable was launched.
+- No Fortnite executable, DLL, PAK, cooked asset, configuration, save, or log was opened.
+- No registry, package manager, network, or environment-value collection was performed.
+
+**Selected static-analysis environment**
+- Official Ghidra release page lists Ghidra 12.2 as latest. Windows ZIP: `ghidra_12.2_PUBLIC_20261016.zip`, size 569,712,708 bytes, SHA-256 `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`. Release: https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.2_build.
+- Ghidra 12.2 requires JDK 25 64-bit. Selected Windows x64 JDK: Amazon Corretto 25.0.5.1.2 MSI; SHA-256 `ded32dedfc8a2e3d15017700e29ecb08edb29b3a852c82ee3d6443dc9c354b61`. Official install guide: https://docs.aws.amazon.com/corretto/latest/corretto-25-ug/windows-install.html.
+- Neither package has been installed on the user's PC. These are pinned recommendations; verify the downloaded hashes before installing/extracting.
+
+**Next step:** Install the verified JDK 25 x64 MSI, extract the official Ghidra 12.2 ZIP to a new folder, confirm Java and Ghidra launch, and then prepare the separate offline static pass against the pinned x86 shipping client. Target MCP URL-property and SSO-query references only; no production endpoint requests.
+
+**Related files:** [FCB-014 dossier](Static-Analysis-Tool-Inventory-FCB-014.md); [FCB-014 inventory report](../reports/Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md); [FCB-014 inventory tool](../tools/Test-StaticAnalysisTools-FCB014.ps1).
