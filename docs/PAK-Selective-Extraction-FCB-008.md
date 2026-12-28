@@ -1,0 +1,115 @@
+# Selective PAK Extraction — FCB-008
+
+**Record ID:** FCB-008  
+**Operation:** Extract and validate one configuration payload from the main UE4.12 PAK  
+**Status:** Tool prepared; local execution pending  
+**Target:** Main root UE 4.12.0 / CL 2870186 only  
+**Extraction scope:** `FortniteGame/Config/DedicatedServerEngine.ini` only
+
+## 1. Objective
+
+Perform the first controlled payload read from the 13,434,345,568-byte main Fortnite PAK. The earlier UnrealPak listing reported `FortniteGame/Config/DedicatedServerEngine.ini` as 317 bytes. FCB-008 tests whether the independently evaluated repak reader can extract that one file into a separate workbench and produce a reproducible SHA-256.
+
+This is not a server test. The presence of a configuration file does not establish that a dedicated-server implementation is present or functional.
+
+## 2. Reader and command syntax verification
+
+Pinned reader: [repak v0.2.3](https://github.com/trumank/repak/tree/v0.2.3).
+
+The CLI source at that exact tag defines:
+- `unpack` with `--output` and repeatable `--include` arguments.
+- Include filters applied to the path after stripping the PAK mount prefix.
+- A safety check that prevents output paths escaping the selected output directory.
+- `info`, `list`, and `get` commands.
+
+Source references:
+- [CLI argument definitions and unpack filter implementation](https://github.com/trumank/repak/blob/v0.2.3/repak_cli/src/main.rs)
+- [v0.2.3 usage and PAK-version compatibility table](https://github.com/trumank/repak/blob/v0.2.3/README.md)
+
+The target PAK was reported by FCB-007 as V3, mount point `../../../`, unencrypted index, and no used compression methods. These observations are used as preconditions, but the extraction tool rechecks them locally before it writes anything.
+
+## 3. Safety gates
+
+The committed tool `tools/Extract-FortnitePakFile.ps1` refuses to extract unless all of the following pass:
+
+1. The supplied executable identifies itself as repak 0.2.3.
+2. A legacy PAK V1-V3 footer is present exactly 44 bytes before end-of-file.
+3. The index bounds are valid, the index is no larger than 256 MiB, and the computed SHA-1 of the index matches the SHA-1 stored in the footer.
+4. repak `info` reports PAK V3, mount point `../../../`, an unencrypted index, and no used compression methods.
+5. repak `list` contains the exact required entry.
+6. The destination directory for this run does not already exist.
+
+Only then does the tool invoke the equivalent of:
+
+```text
+repak unpack --include FortniteGame/Config/DedicatedServerEngine.ini --output <new-workbench-folder> --quiet <main-client-pak>
+```
+
+The exact path filter is evaluated relative to the PAK mount point. The output folder is newly created by repak; it is not the client directory. The script verifies that exactly one file was created and that its size is 317 bytes, then calculates its SHA-256.
+
+The script opens the PAK for reading only. It does not patch, rewrite, or replace client files. It does not upload the extracted INI.
+
+## 4. Run procedure
+
+Use Windows PowerShell 5.1. Complete all steps in one PowerShell window:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+
+$toolRoot = Join-Path $env:USERPROFILE 'Tools\repak-0.2.3'
+$repakItem = Get-ChildItem -LiteralPath $toolRoot -Filter 'repak.exe' -File -Recurse |
+    Select-Object -First 1
+
+if (!$repakItem) {
+    throw "repak.exe was not found under $toolRoot. Complete the verified FCB-007 installation first."
+}
+
+$script = Join-Path $env:USERPROFILE 'Downloads\Extract-FortnitePakFile.ps1'
+$scriptUrl = 'https://raw.githubusercontent.com/Dea4KM/Fortnite-OT6.5-Faithful/main/tools/Extract-FortnitePakFile.ps1'
+Invoke-WebRequest -Uri $scriptUrl -OutFile $script
+
+# Set this to the main CL2870186 PAK, not the nested CL3240987 PAK.
+$pak = 'D:\Path\To\Fortnite\FortniteGame\Content\Paks\FortniteGame-WindowsClient.pak'
+
+& $script -RepakPath $repakItem.FullName -PakPath $pak
+```
+
+The script's default destinations are:
+- Extracted file: `Documents\Fortnite-OT6.5-Workbench\FCB-008-<timestamp>\FortniteGame\Config\DedicatedServerEngine.ini`
+- Sanitized report: `Documents\Fortnite-Research-Reports\Fortnite-PAK-Selective-Extraction-FCB-008-<timestamp>.md`
+
+The timestamped output folder is intentionally unique. If it already exists, the tool stops rather than reusing or overwriting it.
+
+## 5. What to archive
+
+Upload only the generated FCB-008 Markdown report to the repository's `reports/` directory, preserving its filename.
+
+Do not upload:
+- The extracted `DedicatedServerEngine.ini`.
+- The original PAK or any other game payload.
+- The repak executable or downloaded Oodle binaries.
+
+The report records the local timestamp, repak version, PAK size, footer/index SHA-1 result, PAK metadata, selected path, extraction exit code, output count, extracted size, and SHA-256. It omits absolute local paths.
+
+## 6. Pass and failure interpretation
+
+**Pass:** footer/index SHA-1 matches; metadata gates pass; the exact entry is listed; repak exits 0; exactly one output file exists; its size is 317 bytes; SHA-256 is recorded.
+
+**Fail:** the tool writes a report and exits nonzero. Do not bypass a failed precondition or broaden the extraction. Review the error and report first.
+
+A matching footer/index SHA-1 validates the PAK index only. It does not validate all PAK payloads. A successful one-file extraction establishes that this particular payload can be read; it does not establish that all assets are readable or that a gameplay server exists.
+
+## 7. Next work after FCB-008
+
+After reviewing the extracted configuration locally, identify the configuration sections and referenced runtime systems. Then selectively extract the relevant archived project/plugin descriptors and additional configuration files. Keep the two engineering tracks distinct:
+- Local API/profile emulation and persistent player progression.
+- Actual mission/gameplay server behavior.
+
+Do not start either implementation solely because a dedicated-server configuration file exists.
+
+## 8. Related records
+
+- [FCB-007 PAK reader evaluation](PAK-Reader-Evaluation-FCB-007.md)
+- [FCB-005 PAK listing](PAK-Listing-FCB-005.md)
+- [Chronological scan/build log](Scan-and-Build-Log.md)
+- [FCB-008 extraction tool](../tools/Extract-FortnitePakFile.ps1)
