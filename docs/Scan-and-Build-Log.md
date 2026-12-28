@@ -597,7 +597,7 @@ Source: https://github.com/trumank/repak/blob/master/oodle_loader/src/lib.rs and
 Added `tools/Extract-FortnitePakFile.ps1`. Its command line uses repak v0.2.3's `unpack --include <path> --output <directory>` syntax. Source review of the pinned v0.2.3 CLI confirms that include filters are applied to paths after stripping the mount prefix, and that unpack checks output paths do not escape the destination.
 
 **Results**
-- The tool repeats the corrected legacy footer check and requires the stored index SHA-1 to match the computed index SHA-1 before extraction.
+- The tool verifies the repak executable's SHA-256 against the binary recorded by FCB-007, then repeats the corrected legacy footer check and requires the stored index SHA-1 to match the computed index SHA-1 before extraction.
 - It requires repak 0.2.3, PAK V3, mount point `../../../`, unencrypted index, no used compression methods, and the exact target entry in the PAK listing.
 - It checks the input filename, expected main-PAK byte size, and `FortniteGame/Content/Paks` hierarchy to reject the known nested build.
 - It writes to a new timestamped workbench directory and refuses an output root inside the inferred client directory.
