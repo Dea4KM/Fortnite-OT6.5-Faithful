@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-008  
 **Operation:** Extract and validate one configuration payload from the main UE4.12 PAK  
-**Status:** Tool prepared; local execution pending  
+**Status:** Passed — corrected footer/index verification and one-file extraction completed  
 **Target:** Main root UE 4.12.0 / CL 2870186 only  
 **Extraction scope:** `FortniteGame/Config/DedicatedServerEngine.ini` only
 
@@ -86,6 +86,24 @@ The script's default destinations are:
 - Sanitized report: `Documents\Fortnite-Research-Reports\Fortnite-PAK-Selective-Extraction-FCB-008-<timestamp>.md`
 
 The timestamped output folder is intentionally unique. If it already exists, the tool stops rather than reusing or overwriting it.
+
+## 4A. Execution result — 2026-12-28 03:36:16 +02:00
+
+The owner ran the committed tool against the main CL2870186 PAK. The generated report is [FCB-008 execution report](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md).
+
+Verified results:
+- PAK filename: `FortniteGame-WindowsClient.pak`.
+- PAK size: 13,434,345,568 bytes, matching the required main-client size.
+- repak CLI: 0.2.3; executable SHA-256 matched the pinned FCB-007 binary: `FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022`.
+- Footer version: 3.
+- Index offset: 13,428,379,100; index size: 5,966,424 bytes.
+- Stored and computed index SHA-1 both equal `27372249e359120174f79fc56d0ea3719a4dd938`.
+- repak metadata: V3, mount point `../../../`, encrypted index false, used compression methods None.
+- Required path was listed and the selective unpack exited 0.
+- Exactly one file was extracted; size 317 bytes.
+- Extracted file SHA-256: `527EEE35A59F7FCDFFB8BADD27A5CA2CB445346EB3A44E22F863362FDF0E1A2D`.
+
+**Interpretation:** FCB-008 passes. The PAK footer's stored index digest matches the independently computed digest, and repak successfully extracted this specific payload at the expected size. This validates the index and this one payload only; it is not a full PAK payload-integrity test, and it does not prove that the configuration describes an available or functional dedicated server.
 
 ## 5. What to archive
 
