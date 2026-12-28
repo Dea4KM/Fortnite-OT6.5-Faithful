@@ -127,6 +127,7 @@ $report.Add('')
 $report.Add('Search targets are the EXE/DLL files listed in the main-root binary inventory above. Each file is read as raw bytes and decoded as ASCII and UTF-16LE for exact case-insensitive identifier matching.')
 $report.Add('Offsets are zero-based byte offsets in the original file. At most ' + $MaxOffsetsPerTerm + ' offsets per term and encoding are recorded.')
 $report.Add('')
+$totalHitFiles = 0
 
 foreach ($binary in $binaryFiles) {
     $relative = Get-RelativeClientPath $binary.FullName $ClientRoot
@@ -152,6 +153,7 @@ foreach ($binary in $binaryFiles) {
         }
     }
     if ($fileHits.Count -gt 0) {
+        $totalHitFiles++
         $report.Add('### ' + $relative.Replace('`',''))
         $report.Add('')
         foreach ($hit in $fileHits) { $report.Add($hit) }
@@ -162,6 +164,8 @@ foreach ($binary in $binaryFiles) {
     $wide = $null
 }
 if ($binaryFiles.Count -eq 0) { $report.Add('- String search skipped because no target binaries were found.') }
+elseif ($totalHitFiles -eq 0) { $report.Add('- No target identifiers were found in any scanned PE image.') }
+else { $report.Add('- Target identifiers were found in ' + $totalHitFiles + ' scanned PE image(s).') }
 
 $report.Add('## Interpretation limits')
 $report.Add('')
