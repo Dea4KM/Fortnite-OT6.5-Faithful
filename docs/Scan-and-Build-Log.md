@@ -766,3 +766,10 @@ The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and
 **Unresolved questions / next step:** Owner runs the tool, manually checks the generated report for any private values, uploads only the Markdown report to `reports/`, and asks for review. Then inspect declared modules, plugins, network driver definitions and online/MCP service settings. Do not upload extracted game files.
 
 **Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-009 extraction report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md).
+
+**Post-commit implementation review (tool corrections; still not a local execution):**
+- The report writer uses UTF-8 without a BOM for Windows PowerShell 5.1 compatibility.
+- Credential redaction covers matching key names in JSON descriptors and INI settings, plus common URL query-secret parameters. Manual review is still required before upload.
+- The loop variable was renamed from PowerShell's automatic `$input` variable to `$sourceFile` to avoid automatic-variable shadowing.
+- These are source-level corrections only. The tool has not been run against the owner's workbench and no FCB-010 output or findings are claimed.
+- Final tool blob SHA: `6b3fd92ddd0bbc3e296065f7819c18ad411b6eb3`.
