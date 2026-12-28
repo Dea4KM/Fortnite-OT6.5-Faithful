@@ -33,9 +33,9 @@ $report.Add('- Match limit: ' + $MaxMatches + ' configuration lines across all I
 $report.Add('')
 
 $missing = @()
-foreach ($input in $inputs) {
-    $fullPath = Join-Path $WorkbenchRoot $input.RelativePath
-    if (!(Test-Path -LiteralPath $fullPath -PathType Leaf)) { $missing += $input.RelativePath }
+foreach ($sourceFile in $inputs) {
+    $fullPath = Join-Path $WorkbenchRoot $sourceFile.RelativePath
+    if (!(Test-Path -LiteralPath $fullPath -PathType Leaf)) { $missing += $sourceFile.RelativePath }
 }
 if ($missing.Count -gt 0) {
     throw ('Missing expected FCB-009 extracted file(s): ' + ($missing -join ', ') + '. Check -WorkbenchRoot.')
@@ -43,17 +43,17 @@ if ($missing.Count -gt 0) {
 
 $report.Add('## Input file identity')
 $report.Add('')
-foreach ($input in $inputs) {
-    $fullPath = Join-Path $WorkbenchRoot $input.RelativePath
+foreach ($sourceFile in $inputs) {
+    $fullPath = Join-Path $WorkbenchRoot $sourceFile.RelativePath
     $item = Get-Item -LiteralPath $fullPath
     $hash = (Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash
-    $report.Add(('- {0} | {1} bytes | SHA-256 `{2}`' -f $input.RelativePath.Replace('\','/'), $item.Length, $hash))
+    $report.Add(('- {0} | {1} bytes | SHA-256 `{2}`' -f $sourceFile.RelativePath.Replace('\','/'), $item.Length, $hash))
 }
 $report.Add('')
 
-foreach ($input in ($inputs | Where-Object { $_.Kind -eq 'JSON' })) {
-    $fullPath = Join-Path $WorkbenchRoot $input.RelativePath
-    $report.Add('## Descriptor: ' + $input.RelativePath.Replace('\','/'))
+foreach ($sourceFile in ($inputs | Where-Object { $_.Kind -eq 'JSON' })) {
+    $fullPath = Join-Path $WorkbenchRoot $sourceFile.RelativePath
+    $report.Add('## Descriptor: ' + $sourceFile.RelativePath.Replace('\','/'))
     $report.Add('')
     try {
         $raw = [System.IO.File]::ReadAllText($fullPath)
@@ -73,12 +73,12 @@ foreach ($input in ($inputs | Where-Object { $_.Kind -eq 'JSON' })) {
 $matchCount = 0
 $matchCounts = @()
 $truncated = $false
-foreach ($input in ($inputs | Where-Object { $_.Kind -eq 'INI' })) {
-    $fullPath = Join-Path $WorkbenchRoot $input.RelativePath
+foreach ($sourceFile in ($inputs | Where-Object { $_.Kind -eq 'INI' })) {
+    $fullPath = Join-Path $WorkbenchRoot $sourceFile.RelativePath
     $lines = [System.IO.File]::ReadAllLines($fullPath)
     $section = ''
     $fileMatches = 0
-    $report.Add('## INI candidates: ' + $input.RelativePath.Replace('\','/'))
+    $report.Add('## INI candidates: ' + $sourceFile.RelativePath.Replace('\','/'))
     $report.Add('')
     $report.Add('Relevant section headers:')
     $sections = New-Object 'System.Collections.Generic.List[string]'
@@ -111,7 +111,7 @@ foreach ($input in ($inputs | Where-Object { $_.Kind -eq 'INI' })) {
             $fileMatches++
         }
     }
-    $matchCounts += ('- {0}: {1} matching line(s)' -f $input.RelativePath.Replace('\','/'), $fileMatches)
+    $matchCounts += ('- {0}: {1} matching line(s)' -f $sourceFile.RelativePath.Replace('\','/'), $fileMatches)
     $report.Add('')
     if ($truncated) { $report.Add('Global line limit reached; remaining INI candidates were not emitted. Increase -MaxMatches and rerun if this truncation matters.'); $report.Add(''); break }
 }
