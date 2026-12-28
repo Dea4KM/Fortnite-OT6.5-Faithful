@@ -41,4 +41,4 @@ Use the corresponding FCB dossier in `docs/` for interpretation and limitations;
 
 ## Next report
 
-FCB-009 extraction and the complete FCB-010 triage are archived above. FCB-010 identifies a ServerOnly FortniteServer module declaration, server game-mode aliases, MCP profile/matchmaking route templates, and IP/Beacon driver configuration. The first 220-line report is preserved; the second run at 500 captured candidate lines from all three INIs. Continue to treat code availability and runtime behavior as unverified. Keep extracted game payloads out of this repository.
+FCB-009 extraction and the complete FCB-010 triage are archived above. FCB-010 identifies a ServerOnly FortniteServer module declaration, server game-mode aliases, MCP profile/matchmaking route templates, and IP/Beacon driver configuration. The first 220-line report is preserved; the second run at 500 captured candidate lines from all three INIs. Continue to treat code availability and runtime behavior as unverified. FCB-011 is the next bounded PE/module scan. Keep extracted game payloads out of this repository.
