@@ -526,3 +526,16 @@ The selected repak CLI Windows build declares Oodle in its default feature set. 
 Before any selected-file extraction, inspect the reported used-compression methods. If Oodle is present, record the external DLL behavior as a separate dependency and make an explicit decision before allowing the first decompression. Do not treat the DLL download as part of the read-only FCB-007 scan.
 
 Source: https://github.com/trumank/repak/blob/master/oodle_loader/src/lib.rs and https://github.com/trumank/repak/blob/master/repak_cli/Cargo.toml.
+
+
+---
+
+### 2026-12-28 — FCB-007 invocation correction
+
+**Type:** Procedure correction / user-run blocker diagnosis  
+**Status:** Corrected; no scan result produced by the failed invocation  
+**Observed error:** PowerShell reported a missing argument for mandatory parameter `RepakPath`.  
+**Cause:** The invocation supplied `$repak` from an earlier installation block/session. PowerShell variables do not persist into a separate PowerShell session; in the run that produced the error, `$repak` was empty. Argument binding stopped before Test-FortnitePakReader.ps1 inspected the PAK.  
+**Impact:** No repak metadata/list command was run and no PAK content was read, extracted, or modified by this failed attempt. This is not a PAK-format or repak compatibility failure.  
+**Correction:** Updated the FCB-007 dossier to include a single self-contained PowerShell block that locates repak.exe under `%USERPROFILE%\Tools\repak-0.2.3`, checks `repak --version`, verifies the test script and PAK paths, and invokes the script directly in the same PowerShell session.  
+**Next step:** Rerun the corrected command in [FCB-007 dossier](PAK-Reader-Evaluation-FCB-007.md). Only upload a generated report if the script actually reaches its report-writing stage.
