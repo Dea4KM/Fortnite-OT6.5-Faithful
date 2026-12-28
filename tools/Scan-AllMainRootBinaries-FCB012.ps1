@@ -4,7 +4,7 @@ param(
     [string]$ClientRoot,
     [string]$ReportDirectory = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Fortnite-Research-Reports'),
     [ValidateRange(1,20)][int]$MaxOffsetsPerTerm = 5,
-    [ValidateRange(16,2048)][int]$MaxStringScanMiB = 256
+    [ValidateRange(16,1024)][int]$MaxStringScanMiB = 96
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,19 +54,32 @@ function Get-RelativeClientPath([string]$FullName, [string]$Root) {
     return $FullName.Substring($Root.Length).TrimStart('\').Replace('\','/')
 }
 
-function Get-PeMachineFromBytes([byte[]]$Data) {
-    if ($Data.Length -lt 64) { return 'TooSmall' }
-    if ($Data[0] -ne 0x4D -or $Data[1] -ne 0x5A) { return 'NotPE' }
-    $peOffset = [BitConverter]::ToInt32($Data,0x3C)
-    if ($peOffset -lt 0 -or $peOffset -gt ($Data.Length - 6)) { return 'InvalidPEOffset' }
-    if ($Data[$peOffset] -ne 0x50 -or $Data[$peOffset + 1] -ne 0x45 -or $Data[$peOffset + 2] -ne 0 -or $Data[$peOffset + 3] -ne 0) { return 'NoPESignature' }
-    $machine = [BitConverter]::ToUInt16($Data,$peOffset + 4)
-    switch ($machine) {
-        0x014c { return 'x86 (0x014C)' }
-        0x8664 { return 'x64 (0x8664)' }
-        0x01c0 { return 'ARM (0x01C0)' }
-        0xaa64 { return 'ARM64 (0xAA64)' }
-        default { return ('Unknown (0x{0:X4})' -f $machine) }
+function Get-PeMachineFromPath([string]$Path) {
+    $stream = $null
+    $reader = $null
+    try {
+        $stream = [System.IO.File]::OpenRead($Path)
+        $reader = New-Object System.IO.BinaryReader($stream)
+        if ($stream.Length -lt 64) { return 'TooSmall' }
+        $stream.Position = 0
+        if ($reader.ReadUInt16() -ne 0x5A4D) { return 'NotPE' }
+        $stream.Position = 0x3C
+        $peOffset = $reader.ReadInt32()
+        if ($peOffset -lt 0 -or $peOffset -gt ($stream.Length - 6)) { return 'InvalidPEOffset' }
+        $stream.Position = $peOffset
+        if ($reader.ReadUInt32() -ne 0x00004550) { return 'NoPESignature' }
+        $machine = $reader.ReadUInt16()
+        switch ($machine) {
+            0x014c { return 'x86 (0x014C)' }
+            0x8664 { return 'x64 (0x8664)' }
+            0x01c0 { return 'ARM (0x01C0)' }
+            0xaa64 { return 'ARM64 (0xAA64)' }
+            default { return ('Unknown PE machine (0x{0:X4})' -f $machine) }
+        }
+    } catch {
+        return ('PEReadError: ' + $_.Exception.Message)
+    } finally {
+        if ($reader) { $reader.Dispose() } elseif ($stream) { $stream.Dispose() }
     }
 }
 
@@ -96,13 +109,12 @@ foreach ($peFile in $peFiles) {
     $index++
     $relative = Get-RelativeClientPath $peFile.FullName $ClientRoot
     $hash = (Get-FileHash -LiteralPath $peFile.FullName -Algorithm SHA256).Hash
-    $machine = 'NotScanned'
+    $machine = Get-PeMachineFromPath $peFile.FullName
     $stringStatus = 'Skipped: exceeds configured string-scan size cap'
     $fileHits = New-Object 'System.Collections.Generic.List[string]'
     if ($peFile.Length -le $maxBytes) {
         $bytes = [System.IO.File]::ReadAllBytes($peFile.FullName)
-        $machine = Get-PeMachineFromBytes $bytes
-        if ($machine -ne 'NotPE' -and $machine -notmatch 'TooSmall|InvalidPEOffset|NoPESignature') {
+        if ($machine -notmatch '^(NotPE|TooSmall|InvalidPEOffset|NoPESignature|PEReadError)') {
             $ascii = [System.Text.Encoding]::ASCII.GetString($bytes)
             $wide = [System.Text.Encoding]::Unicode.GetString($bytes)
             foreach ($term in $terms) {
