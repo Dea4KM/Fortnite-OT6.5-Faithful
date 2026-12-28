@@ -34,11 +34,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-007 | [repak compatibility test summary](Fortnite-PAK-Reader-Test-20261228-025232.md) and [full 42,280-entry listing](Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt) |
 | FCB-008 | [Footer/index verification and one-file selective extraction](Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md) |
 | FCB-009 | [Seven-file configuration, project/plugin descriptor, and dedicated-map extraction](Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md) |
-| FCB-010 | [Filtered project/plugin descriptor and INI configuration triage (partial; 220-line cap reached)](Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md) |
+| FCB-010 | [First triage report (220-line cap)](Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md) and [complete filtered configuration report](Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
 ## Next report
 
-FCB-009 extraction and the first FCB-010 triage run are archived above. FCB-010 identifies a ServerOnly FortniteServer project module and dedicated game-mode class references, but its INI output hit the 220-line cap before the MCP settings and DefaultGame.ini were captured. Rerun FCB-010 with a higher match cap before considering the config review complete. Keep extracted game payloads out of this repository.
+FCB-009 extraction and the complete FCB-010 triage are archived above. FCB-010 identifies a ServerOnly FortniteServer module declaration, server game-mode aliases, MCP profile/matchmaking route templates, and IP/Beacon driver configuration. The first 220-line report is preserved; the second run at 500 captured candidate lines from all three INIs. Continue to treat code availability and runtime behavior as unverified. Keep extracted game payloads out of this repository.
