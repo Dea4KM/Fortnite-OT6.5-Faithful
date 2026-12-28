@@ -36,7 +36,7 @@ $binaryRoots = @(
 $binaryFiles = New-Object 'System.Collections.Generic.List[System.IO.FileInfo]'
 foreach ($binaryRoot in $binaryRoots) {
     if (Test-Path -LiteralPath $binaryRoot -PathType Container) {
-        foreach ($item in (Get-ChildItem -LiteralPath $binaryRoot -File -Recurse -ErrorAction Stop | Where-Object { $_.Extension -in @('.exe','.dll') })) {
+        foreach ($item in (Get-ChildItem -LiteralPath $binaryRoot -File -Recurse -Force -ErrorAction Stop | Where-Object { $_.Extension -in @('.exe','.dll') })) {
             $binaryFiles.Add($item)
         }
     }
@@ -89,7 +89,7 @@ if ($binaryFiles.Count -eq 0) {
 }
 $report.Add('')
 
-$allFiles = Get-ChildItem -LiteralPath $ClientRoot -File -Recurse -ErrorAction Stop | Where-Object {
+$allFiles = Get-ChildItem -LiteralPath $ClientRoot -File -Recurse -Force -ErrorAction Stop | Where-Object {
     $relative = Get-RelativeClientPath $_.FullName $ClientRoot
     !$relative.StartsWith('.lysEB/', [System.StringComparison]::OrdinalIgnoreCase)
 }
