@@ -38,4 +38,4 @@ Use the corresponding FCB dossier in `docs/` for interpretation and limitations;
 
 ## Next report
 
-FCB-007 report pair is archived above. After rerunning the corrected footer/index check, upload its new Markdown report and full listing if generated. Do not upload the PAK or extracted game content.
+FCB-008 has a prepared local tool and dossier, but no extraction report has been generated yet. Run `tools/Extract-FortnitePakFile.ps1` using the procedure in `docs/PAK-Selective-Extraction-FCB-008.md`, then upload only the generated `Fortnite-PAK-Selective-Extraction-FCB-008-*.md` report. The tool rechecks the footer/index SHA-1 before extracting the one approved INI. Do not upload the PAK or extracted game content.
