@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-010  
 **Operation:** Read-only, filtered inspection of the FCB-009 extracted INI files and Unreal project/plugin descriptors  
-**Status:** Partial results reviewed; report cap reached before DefaultGame.ini. See [FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md).  
+**Status:** Reviewed — second run completed all three INI files at a 500-match cap. See [first report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md) and [complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).  
 **Target:** Main root UE 4.12.0 / CL 2870186 only  
 **Inputs:** FCB-009 workbench output; three JSON descriptors and three INI files
 
@@ -64,7 +64,34 @@ If the report says the match limit was reached, rerun with a higher cap, for exa
 
 If the tool reports missing input files, check the FCB-009 workbench path and pass the correct `-WorkbenchRoot`. Do not re-extract or modify the client just to fix a path typo.
 
-## 4. Reviewed findings from the first run
+## 4. Complete second run
+
+**Run timestamp:** 2026-12-28T04:32:18+02:00 (from report filename; the report itself records its precise ISO timestamp).  
+**Report:** [Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md)  
+**Git blob SHA:** `3246e0689f475193b045eb7098ca58080f06ce2e`
+
+The second run used `-MaxMatches 500`, emitted candidates from all three INI files, and did not hit the global truncation message. Match counts were 189 for BaseEngine.ini, 82 for DefaultEngine.ini, and 198 for DefaultGame.ini. The six input sizes and SHA-256 values match those recorded by FCB-009.
+
+### Additional findings from complete DefaultEngine.ini
+- The project explicitly sets `[OnlineSubsystem] DefaultPlatformService=MCP` and `bHasVoiceEnabled=false`.
+- Project MCP settings enable the subsystem, XMPP, notification handler, notification transport manager, and XMPP notification transport; `bEnableDefaultServiceTracker=true`.
+- MCP profile routes are relative paths: `/api/game/v2/profile/{accountId}/client/{fname}?profileId={profileId}`, `/dedicated_server/...`, and `/cheat/...`. The account config also defines catalog, Homebase, and Outpost routes. The report retains Unreal's backtick parameter placeholders.
+- `OnlineIdentityMcp` enables XMPP reconnect; `OnlineSessionMcp` and `OnlineGameAccessMcp` carry HTTP retry settings; `OnlineStoreMcp` uses namespace `fn`; the XMPP configuration limits private chat to friends.
+- The configuration supplies API route templates but the inspected candidates do not identify a base hostname for those relative routes. A service host/base URL still needs to be discovered from other configuration, command-line inputs, code, or runtime behavior.
+- `DefaultEngine.ini` sets `bEnableDefaultServiceTracker=true`, while the separately inspected `DedicatedServerEngine.ini` sets it to `false`. The effective value depends on which config set is loaded for the runtime; do not assume one value globally.
+
+### Additional findings from DefaultGame.ini
+- Game-mode aliases map `ded` to `FortniteGame.FortGameModeEmptyDedicated`, `zone` to `FortniteServer.FortGameModeZone`, and also reference `FortGameModeKeep`, `FortGameModeManor`, and `FortGameModeOutpost` in the `FortniteServer` package.
+- `FortGameModeZone` is marked `bCriticalMissionEligible=true`; `FortGamePvPBase` and `FortGameModeOutpost` are marked false.
+- The configuration sets lobby wait time, `FortMcpWorlds.EnumerateWorldsUrl=/api/matchmaking/session/search`, `FortGameInstance` UI manager path, game session max players 4, and default party size 5.
+- The remaining many `CheatScript` entries include QA/playtest grant commands. They are configuration entries, not a basis for the intended normal-progression behavior; the project should not invoke or reproduce those grant commands as defaults.
+
+### Updated interpretation
+- The project has a clearly declared server-only module and multiple server game-mode class references in the `FortniteServer` script package. This is stronger evidence of a separate server code boundary than the earlier `FortGameModeEmptyDedicated` reference alone.
+- It still does not prove a server implementation is installed in the supplied client directory. FCB-002 found no `.modules` or `.target` manifests, and its main-root native-binary inventory listed the client executable but no separately named server target.
+- The next investigation is a bounded search of the main client PE images for module/class registration strings and another precise inventory of the main target binary directories. Absence of strings will be treated as evidence, not proof of absence.
+
+## 5. First-run findings and supersession note
 
 **Run:** 2026-12-28T04:26:51.1108953+02:00; Windows PowerShell 5.1.26100.10248.  
 **Report:** [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md)  
@@ -91,11 +118,11 @@ If the tool reports missing input files, check the FCB-009 workbench path and pa
 - The `DefaultEngine.ini` report identified MCP sections (`McpProfile`, `FortMcpProfileAccount`, `OnlineIdentityMcp`, `OnlineSessionMcp`, `OnlineGameAccessMcp`, `OnlineStoreMcp`, and `Xmpp`), but the global 220-line INI output cap was reached before their settings were emitted.
 - `DefaultGame.ini` was not reached. Its absence from this report is caused by the output cap and must not be interpreted as having no relevant settings.
 
-## 5. Interpretation limits and next step
+## 6. Interpretation limits and next step
 
 This is a keyword/section triage report, not a complete semantic interpretation of every configuration setting. A missing match does not prove a feature or module is absent. The project/plugin descriptors are recorded as parsed JSON, but descriptor declarations do not prove that the declared native modules exist or can load.
 
-The first report has been reviewed but is truncated. Rerun the same tool with `-MaxMatches 500` to include the rest of DefaultEngine.ini and DefaultGame.ini. After that report is reviewed:
+The complete second report has now been reviewed. Next:
 1. Establish the project's declared modules and enabled plugins.
 2. Identify network driver definitions and OnlineSubsystem configuration.
 3. Identify relevant MCP/service endpoints and server/game-mode defaults.
@@ -103,7 +130,7 @@ The first report has been reviewed but is truncated. Rerun the same tool with `-
 
 Keep API/profile emulation separate from authoritative mission/gameplay server work. Do not infer server readiness from configuration alone.
 
-## 6. Related records
+## 7. Related records
 
 - [FCB-009 extraction dossier](Configuration-and-Dependency-Inspection-FCB-009.md)
 - [FCB-009 report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md)
