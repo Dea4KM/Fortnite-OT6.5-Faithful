@@ -57,6 +57,9 @@ See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 mod
 
 ## Next milestone: FCB-010 configuration and module analysis
 
+FCB-010's filtered inspection tool and procedure are now committed: [FCB-010 dossier](docs/Configuration-and-Module-Triage-FCB-010.md) and [PowerShell tool](tools/Inspect-FortniteConfig-FCB010.ps1). The tool writes a compact Markdown report to Documents rather than dumping the configuration into the console. Local execution is pending; no FCB-010 result is claimed yet.
+
+
 FCB-009 is complete. Its [archived report](reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md) records successful extraction of seven exact paths from the main CL2870186 PAK, including the three INI files, the .uproject, both plugin descriptors, and the FortniteEmptyDedicated.umap map asset. The footer/index SHA-1 matched the FCB-008 identity, repak exited 0, and all seven output sizes matched.
 
 The extraction report deliberately contains metadata and hashes, not the extracted text. The next task is to inspect the local text files for declared project modules, enabled plugins, plugin module names, network driver definitions, OnlineSubsystem configuration, and relevant gameplay/server defaults. The binary .umap stays in the workbench and must not be treated as text.
