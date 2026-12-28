@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-011  
 **Operation:** Read-only PE inventory and embedded identifier search for the main UE 4.12.0 / CL 2870186 client  
-**Status:** Tool prepared; local execution pending  
+**Status:** Executed and reviewed — no dedicated-server executable or module manifest identified in the scanned main-root scope; positive MCP/client class strings found. See [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md).  
 **Question:** Does the supplied main client root contain a separate FortniteServer binary/module, or do its shipped PE images contain registration strings for the configured server-only module/classes?
 
 ## 1. Evidence prompting this scan
@@ -57,15 +57,47 @@ The script prints only the report path, report size, report SHA-256, number of P
 
 Review the generated Markdown for accidental private information before uploading it. Upload only the report to the repository `reports/` folder. Do not upload executable files, DLLs, PAKs, map assets, or other game payload.
 
-## 5. Decision after FCB-011
+## 5. Recorded execution result
 
-If a dedicated server binary or module manifest is found, verify its build identity, architecture, and module dependencies before considering any execution test. Do not mix it with the nested UE4.14 build.
+**Run timestamp:** 2026-12-28T14:26:18.6724131+02:00  
+**Environment:** Windows PowerShell 5.1.26100.10248  
+**Report:** [Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md)  
+**Report Git blob SHA:** `08a8540f185a362090ef50b7929cc9d4a1ea3f39`
 
-If only client-side PE files are present, use the embedded-string findings to guide a more specific Unreal package/asset registry or binary metadata investigation. Do not conclude that the server-only module is unavailable solely because its identifiers are not found in client binaries.
+### Binary inventory
+- Four PE files found under the selected main-root directories: Engine CrashReportClient.exe, Engine UnrealCEFSubProcess.exe, FortniteClient-Win64-Shipping.exe, and FortniteLauncher.exe. All four report x86 PE architecture.
+- No `.modules` or `.target` manifests were found outside the nested `.lysEB` layer.
+- No main-root file names matched FortniteServer, FortGameMode, or DedicatedServer outside `.lysEB`.
+
+### Embedded identifiers in the main shipping client
+- `FortGameModeEmptyDedicated`: 3 UTF-16LE occurrences.
+- `FortGameModeFrontEnd`: 3 UTF-16LE occurrences.
+- `OnlineSubsystemMcp`: 1,760 ASCII and 75 UTF-16LE occurrences.
+- `McpDedicatedServerCommandUrl`: 1 UTF-16LE occurrence.
+- `McpClientCommandUrl`: 1 UTF-16LE occurrence.
+- `FortMcpProfileAccount`: 3 UTF-16LE occurrences.
+- `FortMcpWorlds`: 42 ASCII and 5 UTF-16LE occurrences.
+- `FortGameInstance`: 16 ASCII and 7 UTF-16LE occurrences.
+- The only PE image with any target identifier hits was `FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe`.
+- No hit was reported for `FortniteServer`, `FortGameModeZone`, `FortGameModeKeep`, `FortGameModeManor`, `FortGameModeOutpost`, or `FortGamePvPBase` in the four scanned PE images.
+
+### Interpretation
+- The main shipping client contains substantial MCP-related identifiers, including both client and dedicated-server profile command URL property names. This is consistent with the MCP implementation being part of the client binary; it does not reveal the service base hostname or prove any API is operational.
+- The client binary contains a reference string for `FortGameModeEmptyDedicated`, but that alone does not establish that it is registered for an actual server target or that the client executable can host a dedicated gameplay session.
+- The project declares a `FortniteServer` ServerOnly module and server game modes, but this run did not locate a separately named server binary, module manifest, or embedded FortniteServer/server-mode class strings in the selected main PE set.
+- This is bounded evidence, not proof that the server implementation is absent from every file, another distribution, a nonstandard module location, or another build.
+
+**Important scope limitation:** The embedded-string pass covered PE files under `Engine/Binaries/Win32` and `FortniteGame/Binaries`, not every PE file elsewhere in the main root. Engine ThirdParty binaries were explicitly excluded. A full main-root PE inventory/string pass is the appropriate next bounded check before a stronger absence conclusion.
+
+## 6. Decision after FCB-011
+
+No dedicated server binary or module manifest was identified in the FCB-011 scope. Before concluding that the supplied main root lacks a server implementation, perform FCB-012: enumerate every PE image in the main root outside `.lysEB`, including Engine ThirdParty, and search those images for the server/module identifiers. Do not mix the nested UE4.14 build.
+
+If FCB-012 finds only client-side code and no separate server PE/module, treat the server module as not present in the supplied main root within the scanned formats and locations; keep the limitation explicit. The positive MCP and `FortGameModeEmptyDedicated` strings still identify useful client-side implementation leads.
 
 Keep API/profile service emulation separate from authoritative mission/gameplay server implementation. No backend implementation should be based solely on project metadata or configuration references.
 
-## 6. Related records
+## 7. Related records
 
 - [FCB-010 complete configuration triage](Configuration-and-Module-Triage-FCB-010.md)
 - [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md)
