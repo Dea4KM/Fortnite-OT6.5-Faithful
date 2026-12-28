@@ -631,3 +631,42 @@ Added `tools/Extract-FortnitePakFile.ps1`. Its command line uses repak v0.2.3's 
 **Next step:** Apply the process-scope setting in the existing PowerShell window and rerun the FCB-008 command. Upload the generated report whether the test succeeds or its internal preflight fails.
 
 **Related file:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md).
+
+
+### 2026-12-28 — FCB-008: Selective PAK payload extraction passed
+
+**Type:** Verification / Selective extraction  
+**Status:** Successful  
+**Goal:** Verify the main PAK's legacy footer/index checksum, then extract one exact configuration payload to an isolated workbench and hash it.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186. Input PAK filename and size matched the main-client preconditions.  
+**Scope:** Footer and index verification plus only `FortniteGame/Config/DedicatedServerEngine.ini`.  
+**Tools and versions:** Windows PowerShell 5.1; repak_cli 0.2.3; committed `tools/Extract-FortnitePakFile.ps1`.  
+**Run timestamp:** 2026-12-28T03:36:16.6346618+02:00.
+
+**Procedure**
+
+The owner ran the committed FCB-008 script against the main PAK. The script checked the repak executable hash, PAK identity, footer/index bounds and digest, repak metadata, exact indexed path, isolated output directory, and exact one-file extraction before reporting success.
+
+**Results**
+- repak version: `repak_cli 0.2.3`.
+- repak executable SHA-256: `FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022`; matched the FCB-007 pinned value.
+- PAK size: 13,434,345,568 bytes.
+- Footer version: 3.
+- Index offset: 13,428,379,100.
+- Index size: 5,966,424 bytes.
+- Stored footer index SHA-1: `27372249e359120174f79fc56d0ea3719a4dd938`.
+- Computed index SHA-1: `27372249e359120174f79fc56d0ea3719a4dd938`.
+- Footer/index SHA-1 result: **MATCH**.
+- repak metadata: V3, mount point `../../../`, encrypted index false, used compression methods None.
+- The exact target path was listed; repak selective unpack exit code 0.
+- Extracted output count: 1 file.
+- Extracted payload size: 317 bytes, matching the earlier UnrealPak listing.
+- Extracted payload SHA-256: `527EEE35A59F7FCDFFB8BADD27A5CA2CB445346EB3A44E22F863362FDF0E1A2D`.
+- Sanitized report: [`reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md`](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md).
+- No extracted game payload was uploaded. The report states that the original PAK was opened read-only and not rewritten.
+
+**Interpretation:** The legacy footer/index digest verifies against the actual index bytes, and this one selected payload can be extracted by repak. This is stronger evidence than listing alone, but it does not certify every PAK payload or establish server availability.
+
+**Unresolved questions / next step:** Inspect the extracted INI locally. Its contents were intentionally not uploaded to GitHub. Use its sections and referenced settings to guide the next small, evidence-driven configuration and descriptor inspection. Keep API/profile emulation and actual mission/gameplay server research separate.
+
+**Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [FCB-008 extraction tool](../tools/Extract-FortnitePakFile.ps1); [FCB-008 report](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md).
