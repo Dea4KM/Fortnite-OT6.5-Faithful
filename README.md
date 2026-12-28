@@ -36,7 +36,7 @@ The main executable is named `FortniteClient-Win64-Shipping.exe`, but its PE hea
 - Game runtime configuration: **47 INI entries identified in the main PAK; not yet extracted or inspected**.
 - Selective extraction with the installed UE4.12.5 UnrealPak: **not demonstrated; its own usage output does not list a filter option**.
 - Alternative reader candidate: **repak v0.2.3; its documented compatibility includes UE4.3–4.15 PAK version 3, subject to confirming this archive's actual version and compression**.
-- Selective extraction with the installed UE4.12.5 UnrealPak: **not demonstrated; its own usage output does not list a filter option**.
+- FCB-007 read-only compatibility test: **prepared; initial invocation stopped before running because the repak path variable was empty. Corrected self-contained command is documented in the FCB-007 dossier.**
 - Local API backend: **not started**.
 - Local gameplay/zone server: **not implemented**.
 - End-to-end single-player playability: **not established**.
