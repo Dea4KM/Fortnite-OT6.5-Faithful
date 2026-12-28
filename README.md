@@ -58,7 +58,7 @@ See [FCB-001 baseline dossier](docs/Client-Baseline-2026-12-27.md), [FCB-002 mod
 
 The next operation is [FCB-008](docs/PAK-Selective-Extraction-FCB-008.md): extract only `FortniteGame/Config/DedicatedServerEngine.ini` (317 bytes according to the earlier UnrealPak listing) into a separate workbench and record its SHA-256.
 
-The new [FCB-008 tool](tools/Extract-FortnitePakFile.ps1) uses repak v0.2.3's verified `unpack --include` syntax. Before writing, it rechecks the PAK footer/index SHA-1, requires PAK V3, mount point ../../../, an unencrypted index, no used compression methods, and the exact entry path. It also checks the expected main PAK filename and size (13,434,345,568 bytes), rejects the nested PAK, and refuses an output directory inside the client tree. This integrates the corrected footer check into the extraction preflight; a separate FCB-007 rerun is not required before trying FCB-008.
+The new [FCB-008 tool](tools/Extract-FortnitePakFile.ps1) uses repak v0.2.3's verified `unpack --include` syntax. Before writing, it verifies the previously recorded repak executable SHA-256, rechecks the PAK footer/index SHA-1, requires PAK V3, mount point ../../../, an unencrypted index, no used compression methods, and the exact entry path. It also checks the expected main PAK filename and size (13,434,345,568 bytes), rejects the nested PAK, and refuses an output directory inside the client tree. This integrates the corrected footer check into the extraction preflight; a separate FCB-007 rerun is not required before trying FCB-008.
 
 No FCB-008 extraction has been run yet. The user must run the tool locally and upload only its generated Markdown report. Do not upload the extracted INI or any game payload.
 
