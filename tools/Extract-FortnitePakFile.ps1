@@ -17,6 +17,8 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $entryPath = 'FortniteGame/Config/DedicatedServerEngine.ini'
 $expectedSize = [Int64]317
 $expectedPakSize = [Int64]13434345568
+$expectedRepakExeHash = 'FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022'
+$repakExeHash = ''
 $footerStatus = 'Not checked'
 $footerVersion = ''
 $indexOffset = ''
@@ -153,6 +155,10 @@ try {
     }
     if ([System.IO.Path]::GetFileName($resolvedRepak) -ine 'repak.exe') {
         throw 'RepakPath must point to repak.exe.'
+    }
+    $repakExeHash = (Get-FileHash -LiteralPath $resolvedRepak -Algorithm SHA256).Hash.ToUpperInvariant()
+    if ($repakExeHash -ne $expectedRepakExeHash) {
+        throw ('repak.exe SHA-256 mismatch. Expected the previously verified v0.2.3 binary: ' + $expectedRepakExeHash)
     }
     if (!(Test-Path -LiteralPath $resolvedPak -PathType Leaf)) {
         throw 'PakPath must point to an existing file.'
@@ -310,6 +316,8 @@ $report = New-Object System.Collections.Generic.List[string]
 [void]$report.Add(('- PAK size: ' + $pakSize + ' bytes'))
 [void]$report.Add(('- Required main-client PAK size: ' + $expectedPakSize + ' bytes'))
 [void]$report.Add(('- repak: ' + $repakVersion))
+[void]$report.Add(('- repak.exe SHA-256: ' + $repakExeHash))
+[void]$report.Add(('- Expected repak.exe SHA-256: ' + $expectedRepakExeHash))
 [void]$report.Add('')
 [void]$report.Add('## Footer and index preflight')
 [void]$report.Add('')
