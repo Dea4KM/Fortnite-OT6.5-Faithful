@@ -112,6 +112,7 @@ $script:FCB013Pattern = '(?i)(https?://|/api/|\bmcp|onlineidentity|onlinesession
 $script:FCB013Records = @{}
 function Add-FCB013String([string]$Value,[long]$Offset,[string]$EncodingName) {
     $safe = $Value -replace '[\x00-\x1F]+',' '
+    $safe = [regex]::Replace($safe,'(?i)\b[A-Z]:\\(?:[^\\\s]+\\)+([^\\\s]+)','[REDACTED_PATH]\$1')
     $safe = [regex]::Replace($safe,'(?i)(https?://)[^/@\s]+@','$1[REDACTED]@')
     $safe = [regex]::Replace($safe,'(?i)(https?://[^\s?#]+)\?[^\s#]*','$1?[QUERY REDACTED]')
     $safe = [regex]::Replace($safe,'(?i)(\?)[^\s]*','$1[QUERY REDACTED]')

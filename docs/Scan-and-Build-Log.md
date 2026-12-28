@@ -1016,3 +1016,36 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 **Tool update:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); blob SHA `d79c0a8259a8733421135cdd201a6217cfa5755b`.  
 **Dossier update:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md).  
 **Next step:** Download the updated tool and rerun the documented command. Only upload the generated Markdown report after checking it for private content.
+
+
+---
+
+### 2026-12-28T19:50:43.2318503+02:00 — FCB-013: First MCP client service-contract scan completed
+
+**Type:** Read-only PE string inventory / client service-contract reconnaissance  
+**Status:** Successful bounded client scan; optional configuration re-read skipped; output listing capped at 300 of 346 matches  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`; shipping client size 50,140,608 bytes; SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); archived updated source includes absolute build-path redaction.  
+**Report:** [Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); sanitized Git blob SHA `3cc88cb407a00ee837be6b0ed538fd50c434c28b`.
+
+**Scope and procedure**
+- The scanner verified the main client build descriptor and exact shipping PE size/hash before reading printable ASCII and UTF-16LE string runs.
+- The original FCB-009 workbench was not present at the expected location. Per the corrected tool design, it skipped the optional INI re-read and continued with the pinned executable. No configuration inputs were read or substituted; FCB-010 remains the source for those findings.
+- No executable was launched, no network request was made, no PAK/cooked asset was opened, and no client file was modified.
+
+**Observed results**
+- 346 unique strings matched; the report emitted the first 300 and recorded that 46 additional matches were omitted.
+- The emitted URL-like strings were references associated with certificates/OCSP/CRL, cURL documentation, W3C and Jabber/XMPP namespaces, and Google Talk/Jingle protocol integration. No evident Fortnite MCP absolute URL appeared in the emitted URL records.
+- Relevant markers identify client code areas named `OnlineIdentityMcp`, `OnlineSessionAsyncMcp`, `OnlineSessionInterfaceMcp`, `OnlineAccountMappingMcp`, `OnlineCatalogServiceMcp`, `OnlineGameAccessMcp`, `McpProfile`, `McpProfileGroup`, `FortMcpWorlds`, and `FortMcpContext`. Other visible service strings include identity/login/authentication operations, catalog queries, and backend-version queries.
+- These remain string/source-path observations; they do not prove call-site relationships, request ordering, required startup services, a working backend, or a live hostname.
+
+**Interpretation and limitations**
+- The output is not sufficient to rule out an MCP hostname. The scanner sorts standalone domain-like matches below explicit URLs and endpoint/auth property strings; the 46 omitted records may contain a relevant hostname.
+- No MCP base URL, required startup sequence, or service implementation is claimed.
+- The GitHub archival report was sanitized to replace embedded absolute Windows source/build paths with `[REDACTED_PATH]\\<filename>`. The original local generated report remains unchanged. The scanner was updated to apply this redaction to future outputs.
+- The scanner's maximum supported output is 600, sufficient to emit the current 346 matches.
+
+**Next step:** Rerun the same pinned client scan with `-MaxBinaryStrings 600`, upload the full report, and inspect all matches before a targeted static code-reference investigation. Do not start an API backend or contact a production service based on these string names alone.
+
+**Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-013 tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); [FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [FCB-010 complete config report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).

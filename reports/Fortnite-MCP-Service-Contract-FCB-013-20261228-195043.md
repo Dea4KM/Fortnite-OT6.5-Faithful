@@ -52,7 +52,7 @@
 - https://d.symcb.com/rpa0 | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:50137630
 - xml=http://www.w3.org/XML/1998/namespace | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:47059748
 - xmlns:stream="http://etherx.jabber.org/streams" | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46926856
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteUI\Private\FortLoginRewardItem.cpp | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:45649016, ASCII:45649136, ASCII:45650904
+- [REDACTED_PATH]\FortLoginRewardItem.cpp | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:45649016, ASCII:45649136, ASCII:45650904
 - AuthorizeAccounts | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:43735784, ASCII:44306004
 - ClientLoginComplete | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:45239828, ASCII:45240764
 - GetAnalogInputModifier | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:43388844, ASCII:43847472
@@ -104,55 +104,55 @@
 - QuestLogin | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:37984296
 - START_XMPP_LOGIN | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46922908
 - XOAUTH2 | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46843576
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineIdentityMcp.cpp | occurrences: 134 | encoding(s): ASCII | offsets: ASCII:44511952, ASCII:44513080, ASCII:44514152, ASCII:44515320, ASCII:44515464
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineSessionAsyncMcp.cpp | occurrences: 116 | encoding(s): ASCII | offsets: ASCII:44736704, ASCII:44738112, ASCII:44738528, ASCII:44739344, ASCII:44740512
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineSessionInterfaceMcp.cpp | occurrences: 102 | encoding(s): ASCII | offsets: ASCII:44731392, ASCII:44731848, ASCII:44733296, ASCII:44733872, ASCII:44738832
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Plugins\OnlineGameplayFramework\Source\McpProfileSys\Private\McpProfile.cpp | occurrences: 90 | encoding(s): ASCII | offsets: ASCII:45071720, ASCII:45072272, ASCII:45072464, ASCII:45072864, ASCII:45073472
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingContext.cpp | occurrences: 82 | encoding(s): ASCII | offsets: ASCII:37053048, ASCII:37053232, ASCII:37054248, ASCII:37054624, ASCII:37055160
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppJingle\XmppMultiUserChatJingle.cpp | occurrences: 75 | encoding(s): ASCII | offsets: ASCII:44456904, ASCII:44457144, ASCII:44458792, ASCII:44459432, ASCII:44459592
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppModule.cpp | occurrences: 68 | encoding(s): ASCII | offsets: ASCII:44456448, ASCII:44456768, ASCII:44457472, ASCII:44457744, ASCII:44458240
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmaking.cpp | occurrences: 66 | encoding(s): ASCII | offsets: ASCII:37049992, ASCII:37050504, ASCII:37059088, ASCII:37059488, ASCII:37061616
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortOnlineAccount.cpp | occurrences: 64 | encoding(s): ASCII | offsets: ASCII:37052440, ASCII:37052672, ASCII:37062328, ASCII:37062864, ASCII:37080624
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\OnlineSubsystem\Private\OnlineSessionSettings.cpp | occurrences: 60 | encoding(s): ASCII | offsets: ASCII:41543152, ASCII:41543416, ASCII:41545992, ASCII:41546696, ASCII:41550288
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineAccountMappingMcp.cpp | occurrences: 44 | encoding(s): ASCII | offsets: ASCII:44514832, ASCII:44517864, ASCII:44542640, ASCII:44545000, ASCII:44553000
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\OnlineSubsystemNull\Private\OnlineSessionInterfaceNull.cpp | occurrences: 44 | encoding(s): ASCII | offsets: ASCII:46043096, ASCII:46043368, ASCII:46043640, ASCII:46043904, ASCII:46044184
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Plugins\OnlineGameplayFramework\Source\McpProfileSys\Private\McpProfileGroup.cpp | occurrences: 42 | encoding(s): ASCII | offsets: ASCII:45072128, ASCII:45072720, ASCII:45073056, ASCII:45073200, ASCII:45074728
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMcpWorlds.cpp | occurrences: 42 | encoding(s): ASCII | offsets: ASCII:37051104, ASCII:37051848, ASCII:37065960, ASCII:37066552, ASCII:37067176
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineSessionJsonMcp.cpp | occurrences: 41 | encoding(s): ASCII | offsets: ASCII:44980728, ASCII:44981712, ASCII:44985536, ASCII:44986024, ASCII:44987496
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineCatalogServiceMcp.cpp | occurrences: 40 | encoding(s): ASCII | offsets: ASCII:44509496, ASCII:44510824, ASCII:44525808, ASCII:44527288, ASCII:44530464
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingGather.cpp | occurrences: 26 | encoding(s): ASCII | offsets: ASCII:37132304, ASCII:37133056, ASCII:37149656, ASCII:37149856, ASCII:37151760
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\RHI\Private\GPUProfiler.cpp | occurrences: 24 | encoding(s): ASCII | offsets: ASCII:40280560, ASCII:40280776, ASCII:40280984, ASCII:40281160, ASCII:40281640
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\OnlineGameAccessMcp.cpp | occurrences: 22 | encoding(s): ASCII | offsets: ASCII:44621304, ASCII:44622848, ASCII:44627488, ASCII:44629552, ASCII:44633528
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingCriticalMission.cpp | occurrences: 22 | encoding(s): ASCII | offsets: ASCII:37085168, ASCII:37085840, ASCII:37098120, ASCII:37098272, ASCII:37100768
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppJingle\XmppConnectionJingle.cpp | occurrences: 21 | encoding(s): ASCII | offsets: ASCII:44487200, ASCII:44487440, ASCII:44487936, ASCII:44488112, ASCII:44489264
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\OnlineSubsystemUtils\Private\OnlineSessionClient.cpp | occurrences: 20 | encoding(s): ASCII | offsets: ASCII:41603768, ASCII:41604744, ASCII:41608856, ASCII:41610704, ASCII:41619464
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingSingleSession.cpp | occurrences: 20 | encoding(s): ASCII | offsets: ASCII:37112752, ASCII:37113208, ASCII:37114808, ASCII:37115760, ASCII:37120440
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Engine\Private\Collision\CollisionProfile.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:42050528, ASCII:42050776, ASCII:42051952, ASCII:42052384, ASCII:42053776
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\Tests\TestCatalogMcp.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:44974160, ASCII:44975192, ASCII:44988824, ASCII:44989312, ASCII:44992328
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppJingle\XmppPresenceJingle.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:44493528, ASCII:44493984, ASCII:44494272, ASCII:44494560, ASCII:44495328
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMcpContext.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:37067760, ASCII:37068848, ASCII:37070464, ASCII:37070672, ASCII:37082568
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\FortGameInstance.cpp | occurrences: 16 | encoding(s): ASCII | offsets: ASCII:36642792, ASCII:36644168, ASCII:36652680, ASCII:36653312, ASCII:36661312
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingCommon.cpp | occurrences: 16 | encoding(s): ASCII | offsets: ASCII:37050192, ASCII:37050680, ASCII:37051664, ASCII:37052256, ASCII:37092712
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Plugins\OnlineGameplayFramework\Source\GameSubCatalog\Private\McpCatalogHelper.cpp | occurrences: 14 | encoding(s): ASCII | offsets: ASCII:45116496, ASCII:45116776, ASCII:45117224, ASCII:45117504, ASCII:45120120
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMcpProfileWorld.cpp | occurrences: 12 | encoding(s): ASCII | offsets: ASCII:37137648, ASCII:37138200, ASCII:37138360, ASCII:37138760, ASCII:37144384
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\NotForLicensees\OnlineSubsystemMcp\Private\Tests\TestAccountMappingMcp.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:45038664, ASCII:45039320, ASCII:45041376, ASCII:45042376, ASCII:45045520
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\OnlineSubsystem\Private\OnlineNotificationHandler.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:41540752, ASCII:41541160, ASCII:41565920, ASCII:41566304, ASCII:41569752
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\OnlineSubsystemNull\Private\OnlineIdentityNull.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:46056408, ASCII:46056560, ASCII:46056808, ASCII:46057056, ASCII:46057336
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppJingle\XmppMessagesJingle.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:44472032, ASCII:44472352, ASCII:44472944, ASCII:44473320, ASCII:44473728
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Abilities\Tasks\FortAbilityTask_CommitAccountCosts.cpp | occurrences: 9 | encoding(s): ASCII | offsets: ASCII:36038808, ASCII:36039432, ASCII:36040568, ASCII:36041008, ASCII:36042160
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\UI\SFortContextualNotificationWidget.cpp | occurrences: 9 | encoding(s): ASCII | offsets: ASCII:37621624, ASCII:37621760, ASCII:37621904, ASCII:37622040, ASCII:37622176
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\UI\FortNotificationQueue.cpp | occurrences: 8 | encoding(s): ASCII | offsets: ASCII:37604088, ASCII:37604208, ASCII:37606320, ASCII:37606568, ASCII:37607712
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Analytics\AnalyticsET\Private\HttpServiceTracker.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:41472368, ASCII:41472696, ASCII:41473000, ASCII:41473304, ASCII:41473616
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Core\Private\ProfilingDebugging\ExternalProfiler.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:39183600, ASCII:39183784, ASCII:39183968, ASCII:39184152, ASCII:39184672
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Engine\Private\DeviceProfiles\DeviceProfileManager.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:42320504, ASCII:42320712, ASCII:42320960, ASCII:42321208, ASCII:42345136
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppJingle\XmppChatJingle.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:44490328, ASCII:44490456, ASCII:44490840, ASCII:44491040, ASCII:44491600
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Serialization\Private\Backends\JsonStructDeserializerBackend.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:44350960, ASCII:44351256, ASCII:44356088, ASCII:44356384, ASCII:44356680
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Plugins\OnlineGameplayFramework\Source\GameSubCatalog\Private\CatalogTypes.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:45118344, ASCII:45118640, ASCII:45118976, ASCII:45119312, ASCII:45119592
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Items\FortAccountItem.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:36865608, ASCII:36865872, ASCII:36867288, ASCII:36868024, ASCII:36870016
+- [REDACTED_PATH]\OnlineIdentityMcp.cpp | occurrences: 134 | encoding(s): ASCII | offsets: ASCII:44511952, ASCII:44513080, ASCII:44514152, ASCII:44515320, ASCII:44515464
+- [REDACTED_PATH]\OnlineSessionAsyncMcp.cpp | occurrences: 116 | encoding(s): ASCII | offsets: ASCII:44736704, ASCII:44738112, ASCII:44738528, ASCII:44739344, ASCII:44740512
+- [REDACTED_PATH]\OnlineSessionInterfaceMcp.cpp | occurrences: 102 | encoding(s): ASCII | offsets: ASCII:44731392, ASCII:44731848, ASCII:44733296, ASCII:44733872, ASCII:44738832
+- [REDACTED_PATH]\McpProfile.cpp | occurrences: 90 | encoding(s): ASCII | offsets: ASCII:45071720, ASCII:45072272, ASCII:45072464, ASCII:45072864, ASCII:45073472
+- [REDACTED_PATH]\FortMatchmakingContext.cpp | occurrences: 82 | encoding(s): ASCII | offsets: ASCII:37053048, ASCII:37053232, ASCII:37054248, ASCII:37054624, ASCII:37055160
+- [REDACTED_PATH]\XmppMultiUserChatJingle.cpp | occurrences: 75 | encoding(s): ASCII | offsets: ASCII:44456904, ASCII:44457144, ASCII:44458792, ASCII:44459432, ASCII:44459592
+- [REDACTED_PATH]\XmppModule.cpp | occurrences: 68 | encoding(s): ASCII | offsets: ASCII:44456448, ASCII:44456768, ASCII:44457472, ASCII:44457744, ASCII:44458240
+- [REDACTED_PATH]\FortMatchmaking.cpp | occurrences: 66 | encoding(s): ASCII | offsets: ASCII:37049992, ASCII:37050504, ASCII:37059088, ASCII:37059488, ASCII:37061616
+- [REDACTED_PATH]\FortOnlineAccount.cpp | occurrences: 64 | encoding(s): ASCII | offsets: ASCII:37052440, ASCII:37052672, ASCII:37062328, ASCII:37062864, ASCII:37080624
+- [REDACTED_PATH]\OnlineSessionSettings.cpp | occurrences: 60 | encoding(s): ASCII | offsets: ASCII:41543152, ASCII:41543416, ASCII:41545992, ASCII:41546696, ASCII:41550288
+- [REDACTED_PATH]\OnlineAccountMappingMcp.cpp | occurrences: 44 | encoding(s): ASCII | offsets: ASCII:44514832, ASCII:44517864, ASCII:44542640, ASCII:44545000, ASCII:44553000
+- [REDACTED_PATH]\OnlineSessionInterfaceNull.cpp | occurrences: 44 | encoding(s): ASCII | offsets: ASCII:46043096, ASCII:46043368, ASCII:46043640, ASCII:46043904, ASCII:46044184
+- [REDACTED_PATH]\McpProfileGroup.cpp | occurrences: 42 | encoding(s): ASCII | offsets: ASCII:45072128, ASCII:45072720, ASCII:45073056, ASCII:45073200, ASCII:45074728
+- [REDACTED_PATH]\FortMcpWorlds.cpp | occurrences: 42 | encoding(s): ASCII | offsets: ASCII:37051104, ASCII:37051848, ASCII:37065960, ASCII:37066552, ASCII:37067176
+- [REDACTED_PATH]\OnlineSessionJsonMcp.cpp | occurrences: 41 | encoding(s): ASCII | offsets: ASCII:44980728, ASCII:44981712, ASCII:44985536, ASCII:44986024, ASCII:44987496
+- [REDACTED_PATH]\OnlineCatalogServiceMcp.cpp | occurrences: 40 | encoding(s): ASCII | offsets: ASCII:44509496, ASCII:44510824, ASCII:44525808, ASCII:44527288, ASCII:44530464
+- [REDACTED_PATH]\FortMatchmakingGather.cpp | occurrences: 26 | encoding(s): ASCII | offsets: ASCII:37132304, ASCII:37133056, ASCII:37149656, ASCII:37149856, ASCII:37151760
+- [REDACTED_PATH]\GPUProfiler.cpp | occurrences: 24 | encoding(s): ASCII | offsets: ASCII:40280560, ASCII:40280776, ASCII:40280984, ASCII:40281160, ASCII:40281640
+- [REDACTED_PATH]\OnlineGameAccessMcp.cpp | occurrences: 22 | encoding(s): ASCII | offsets: ASCII:44621304, ASCII:44622848, ASCII:44627488, ASCII:44629552, ASCII:44633528
+- [REDACTED_PATH]\FortMatchmakingCriticalMission.cpp | occurrences: 22 | encoding(s): ASCII | offsets: ASCII:37085168, ASCII:37085840, ASCII:37098120, ASCII:37098272, ASCII:37100768
+- [REDACTED_PATH]\XmppConnectionJingle.cpp | occurrences: 21 | encoding(s): ASCII | offsets: ASCII:44487200, ASCII:44487440, ASCII:44487936, ASCII:44488112, ASCII:44489264
+- [REDACTED_PATH]\OnlineSessionClient.cpp | occurrences: 20 | encoding(s): ASCII | offsets: ASCII:41603768, ASCII:41604744, ASCII:41608856, ASCII:41610704, ASCII:41619464
+- [REDACTED_PATH]\FortMatchmakingSingleSession.cpp | occurrences: 20 | encoding(s): ASCII | offsets: ASCII:37112752, ASCII:37113208, ASCII:37114808, ASCII:37115760, ASCII:37120440
+- [REDACTED_PATH]\CollisionProfile.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:42050528, ASCII:42050776, ASCII:42051952, ASCII:42052384, ASCII:42053776
+- [REDACTED_PATH]\TestCatalogMcp.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:44974160, ASCII:44975192, ASCII:44988824, ASCII:44989312, ASCII:44992328
+- [REDACTED_PATH]\XmppPresenceJingle.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:44493528, ASCII:44493984, ASCII:44494272, ASCII:44494560, ASCII:44495328
+- [REDACTED_PATH]\FortMcpContext.cpp | occurrences: 18 | encoding(s): ASCII | offsets: ASCII:37067760, ASCII:37068848, ASCII:37070464, ASCII:37070672, ASCII:37082568
+- [REDACTED_PATH]\FortGameInstance.cpp | occurrences: 16 | encoding(s): ASCII | offsets: ASCII:36642792, ASCII:36644168, ASCII:36652680, ASCII:36653312, ASCII:36661312
+- [REDACTED_PATH]\FortMatchmakingCommon.cpp | occurrences: 16 | encoding(s): ASCII | offsets: ASCII:37050192, ASCII:37050680, ASCII:37051664, ASCII:37052256, ASCII:37092712
+- [REDACTED_PATH]\McpCatalogHelper.cpp | occurrences: 14 | encoding(s): ASCII | offsets: ASCII:45116496, ASCII:45116776, ASCII:45117224, ASCII:45117504, ASCII:45120120
+- [REDACTED_PATH]\FortMcpProfileWorld.cpp | occurrences: 12 | encoding(s): ASCII | offsets: ASCII:37137648, ASCII:37138200, ASCII:37138360, ASCII:37138760, ASCII:37144384
+- [REDACTED_PATH]\TestAccountMappingMcp.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:45038664, ASCII:45039320, ASCII:45041376, ASCII:45042376, ASCII:45045520
+- [REDACTED_PATH]\OnlineNotificationHandler.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:41540752, ASCII:41541160, ASCII:41565920, ASCII:41566304, ASCII:41569752
+- [REDACTED_PATH]\OnlineIdentityNull.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:46056408, ASCII:46056560, ASCII:46056808, ASCII:46057056, ASCII:46057336
+- [REDACTED_PATH]\XmppMessagesJingle.cpp | occurrences: 10 | encoding(s): ASCII | offsets: ASCII:44472032, ASCII:44472352, ASCII:44472944, ASCII:44473320, ASCII:44473728
+- [REDACTED_PATH]\FortAbilityTask_CommitAccountCosts.cpp | occurrences: 9 | encoding(s): ASCII | offsets: ASCII:36038808, ASCII:36039432, ASCII:36040568, ASCII:36041008, ASCII:36042160
+- [REDACTED_PATH]\SFortContextualNotificationWidget.cpp | occurrences: 9 | encoding(s): ASCII | offsets: ASCII:37621624, ASCII:37621760, ASCII:37621904, ASCII:37622040, ASCII:37622176
+- [REDACTED_PATH]\FortNotificationQueue.cpp | occurrences: 8 | encoding(s): ASCII | offsets: ASCII:37604088, ASCII:37604208, ASCII:37606320, ASCII:37606568, ASCII:37607712
+- [REDACTED_PATH]\HttpServiceTracker.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:41472368, ASCII:41472696, ASCII:41473000, ASCII:41473304, ASCII:41473616
+- [REDACTED_PATH]\ExternalProfiler.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:39183600, ASCII:39183784, ASCII:39183968, ASCII:39184152, ASCII:39184672
+- [REDACTED_PATH]\DeviceProfileManager.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:42320504, ASCII:42320712, ASCII:42320960, ASCII:42321208, ASCII:42345136
+- [REDACTED_PATH]\XmppChatJingle.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:44490328, ASCII:44490456, ASCII:44490840, ASCII:44491040, ASCII:44491600
+- [REDACTED_PATH]\JsonStructDeserializerBackend.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:44350960, ASCII:44351256, ASCII:44356088, ASCII:44356384, ASCII:44356680
+- [REDACTED_PATH]\CatalogTypes.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:45118344, ASCII:45118640, ASCII:45118976, ASCII:45119312, ASCII:45119592
+- [REDACTED_PATH]\FortAccountItem.cpp | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:36865608, ASCII:36865872, ASCII:36867288, ASCII:36868024, ASCII:36870016
 - SFortContextualNotificationWidget | occurrences: 6 | encoding(s): ASCII | offsets: ASCII:36276508, ASCII:36352028, ASCII:36359460, ASCII:36497900, ASCII:36535340
 - ClientNotificationUpdated | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:35985420, ASCII:37470512, ASCII:45590660, ASCII:45728292
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppTests.cpp | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:44458120, ASCII:44459080, ASCII:44460648, ASCII:44460928
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\UI\FortNotificationMessage.cpp | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:37571760, ASCII:37572192, ASCII:37574856, ASCII:37575144
+- [REDACTED_PATH]\XmppTests.cpp | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:44458120, ASCII:44459080, ASCII:44460648, ASCII:44460928
+- [REDACTED_PATH]\FortNotificationMessage.cpp | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:37571760, ASCII:37572192, ASCII:37574856, ASCII:37575144
 - GetAccountLevel | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:37870676, ASCII:38171764, ASCII:38472968, ASCII:38845932
 - NewClientNotificationSound | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:35985220, ASCII:37470204, ASCII:45590132, ASCII:45728240
 - SetTutorialNotificationActive | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:37899572, ASCII:37983508, ASCII:45921008, ASCII:45949252
@@ -160,7 +160,7 @@
 - ZoneResultAccountLevelUpRewardsGranted | occurrences: 4 | encoding(s): ASCII | offsets: ASCII:35991932, ASCII:37482724, ASCII:45596920, ASCII:45853520
 - 2www.entrust.net/CPS incorp. by ref. (limits liab.)1%0# | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:46872554, ASCII:46872784, ASCII:46873198
 - ClientNotificationFinished | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:35985620, ASCII:37470908, ASCII:45591196
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteUI\Private\SFortClientNotificationWidget.cpp | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:45762912, ASCII:45796432, ASCII:45811928
+- [REDACTED_PATH]\SFortClientNotificationWidget.cpp | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:45762912, ASCII:45796432, ASCII:45811928
 - TexturedLightProfiles | occurrences: 3 | encoding(s): ASCII | offsets: ASCII:43078928, ASCII:43101276, ASCII:43103548
 - 0www.entrust.net/CPS is incorporated by reference1 | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:46873804, ASCII:46874015
 - 7www.entrust.net/CPS_2048 incorp. by ref. (limits liab.)1%0# | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:46871421, ASCII:46871636
@@ -176,18 +176,18 @@
 - ClientSendTutorialNotification | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:38148396, ASCII:38840632
 - ClientStartOnlineSession | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:43709724, ASCII:43728024
 - CommitAccountCosts | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:38180188, ASCII:38362416
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppJingle\XmppPubSubJingle.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:44472576, ASCII:44472808
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Online\XMPP\Private\XmppNull.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:44500808, ASCII:44501024
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Serialization\Private\Backends\JsonStructSerializerBackend.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:44352928, ASCII:44353408
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Slate\Private\Widgets\Notifications\SNotificationList.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:39871848, ASCII:39875648
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Slate\Private\Widgets\Notifications\SPopUpErrorText.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:39866312, ASCII:39866488
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Items\FortAccountItemDefinition.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:36881176, ASCII:36881432
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Missions\FortNotificationManager.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:36927680, ASCII:36928024
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingPvE.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37096832, ASCII:37097520
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMatchmakingStats.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37130928, ASCII:37131440
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortMcpProfile.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37143096, ASCII:37143992
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\FortOnlineSessionClient.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37271208, ASCII:37271760
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\UI\FortTutorialNotification.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37606792, ASCII:37607248
+- [REDACTED_PATH]\XmppPubSubJingle.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:44472576, ASCII:44472808
+- [REDACTED_PATH]\XmppNull.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:44500808, ASCII:44501024
+- [REDACTED_PATH]\JsonStructSerializerBackend.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:44352928, ASCII:44353408
+- [REDACTED_PATH]\SNotificationList.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:39871848, ASCII:39875648
+- [REDACTED_PATH]\SPopUpErrorText.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:39866312, ASCII:39866488
+- [REDACTED_PATH]\FortAccountItemDefinition.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:36881176, ASCII:36881432
+- [REDACTED_PATH]\FortNotificationManager.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:36927680, ASCII:36928024
+- [REDACTED_PATH]\FortMatchmakingPvE.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37096832, ASCII:37097520
+- [REDACTED_PATH]\FortMatchmakingStats.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37130928, ASCII:37131440
+- [REDACTED_PATH]\FortMcpProfile.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37143096, ASCII:37143992
+- [REDACTED_PATH]\FortOnlineSessionClient.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37271208, ASCII:37271760
+- [REDACTED_PATH]\FortTutorialNotification.cpp | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:37606792, ASCII:37607248
 - DumpOnlineSessionState | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:43507696, ASCII:44147984
 - Fortnite.NotificationWidget.Row.Style | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:45784296, ASCII:45816100
 - GetAccountItems | occurrences: 2 | encoding(s): ASCII | offsets: ASCII:45959668, ASCII:45992852
@@ -281,22 +281,22 @@
 - APEX_LegacyPROFILE_x86.dll | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:42928756
 - BAD_SRTP_PROTECTION_PROFILE_LIST | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:47002365
 - BaseServiceMcp.QueryBackendVersion | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:44579056
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Slate\Private\Framework\Notifications\NotificationManager.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39814896
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Slate\Private\Widgets\Notifications\SErrorHint.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39867256
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Slate\Private\Widgets\Notifications\SErrorText.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39870000
-- D:\BuildFarm\buildmachine_++Fortnite+Release-Live\FortniteGame\Source\FortniteGame\Private\Online\NotForLicensees\FortMcpConfig.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:37306256
-- d:\ori.cohen_g6217_framework\engine\source\thirdparty\physx\physx-3.3\source\physxprofilesdk\PxProfileMemoryBuffer.h | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46807400
-- d:\ori.cohen_g6217_framework\engine\source\thirdparty\physx\physx-3.3\source\physxprofilesdk\PxProfileMemoryEventParser.h | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46807656
-- d:\webrtc\scripts\win\src\webrtc\libjingle\xmpp\pingtask.cc | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46923600
-- d:\webrtc\scripts\win\src\webrtc\libjingle\xmpp\xmppclient.cc | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46923076
-- d:\webrtc\scripts\win\src\webrtc\libjingle\xmpp\xmppsocket.cc | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46923380
+- [REDACTED_PATH]\NotificationManager.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39814896
+- [REDACTED_PATH]\SErrorHint.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39867256
+- [REDACTED_PATH]\SErrorText.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39870000
+- [REDACTED_PATH]\FortMcpConfig.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:37306256
+- [REDACTED_PATH]\PxProfileMemoryBuffer.h | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46807400
+- [REDACTED_PATH]\PxProfileMemoryEventParser.h | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46807656
+- [REDACTED_PATH]\pingtask.cc | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46923600
+- [REDACTED_PATH]\xmppclient.cc | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46923076
+- [REDACTED_PATH]\xmppsocket.cc | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46923380
 - DeleteAllProfiles | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:45110504
 - DeleteProfile | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:45110524
 - Embedded profile length in iCCP chunk is negative | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46503956
 - Embedded profile length too large in iCCP chunk | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:46504008
 - EMPTY_SRTP_PROTECTION_PROFILE_LIST | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:47003069
 - errors.com.epicgames.modules.matchmaking.too_few_players | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:44846500
-- fff>D:\BuildFarm\buildmachine_++Fortnite+Release-Live\Engine\Source\Runtime\Slate\Private\Widgets\Notifications\SNotificationList.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39869812
+- fff>[REDACTED_PATH]\SNotificationList.cpp | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39869812
 - GameSubCatalog | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:45123380
 - Icons/notificationlist_fail | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39740456
 - Icons/notificationlist_success | occurrences: 1 | encoding(s): ASCII | offsets: ASCII:39740196

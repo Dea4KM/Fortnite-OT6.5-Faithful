@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-013  
 **Operation:** Read-only inspection of the main client executable's printable MCP/service strings and hash-verified network/profile configuration  
-**Status:** Tool and procedure prepared; local execution pending. The FCB-009 workbench is optional after the missing-folder correction.  
+**Status:** Initial local execution completed successfully for the pinned client PE scan. FCB-009 INI re-read was skipped because the workbench was unavailable; the 300-entry result listing is capped (346 total matches). A complete listing is required before ruling out standalone hostname candidates.  
 **Target:** Main root UE 4.12.0 / CL 2870186 only  
 **Purpose:** Determine how the client resolves MCP service hosts and what identity, profile, session, catalog, matchmaking, notification, and XMPP contracts are visible from the shipped client/configuration.
 
@@ -81,16 +81,46 @@ The report is written under Documents\Fortnite-Research-Reports with a name begi
 
 If the report reaches its output caps, rerun with a larger cap only for the affected section, for example:
 
-    & $script -ClientRoot $clientRoot -MaxBinaryStrings 500 -MaxConfigLines 500
+    & $script -ClientRoot $clientRoot -MaxBinaryStrings 600 -MaxConfigLines 500
 
-## 6. Decision after execution
+## 6. Executed result — 2026-12-28
+
+**Run:** 2026-12-28T19:50:43.2318503+02:00; Windows PowerShell 5.1.26100.10248.  
+**Status:** Successful bounded PE scan; configuration re-read skipped; candidate output capped.  
+**Report:** [FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); sanitized GitHub blob SHA `3cc88cb407a00ee837be6b0ed538fd50c434c28b`.  
+**Tool:** [FCB-013 scanner](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); updated source blob includes embedded absolute-path redaction.
+
+### Identity and scope
+
+- The report confirms UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`.
+- The shipping client PE matches the pinned 50,140,608-byte file and SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`.
+- The FCB-009 workbench was unavailable. No INI files were re-read; FCB-010 remains the source for previously verified configuration.
+- The scan was read-only: no executable launched, no network request made, no PAK opened, and no client file modified.
+
+### Observed binary strings
+
+- 346 unique strings matched the scanner patterns; 300 were emitted and 46 were omitted by the output cap.
+- The emitted absolute URL-like candidates point to certificate/OCSP/CRL and certificate-policy resources, cURL documentation, W3C and Jabber/XMPP protocol namespaces, and Google Talk/Jingle-related protocol references. None is an evident Fortnite MCP base URL.
+- MCP-relevant names and embedded source-file markers identify client code areas for `OnlineIdentityMcp`, `OnlineSessionAsyncMcp`, `OnlineSessionInterfaceMcp`, `OnlineAccountMappingMcp`, `OnlineCatalogServiceMcp`, `OnlineGameAccessMcp`, `McpProfile`, `McpProfileGroup`, `FortMcpWorlds`, and `FortMcpContext`.
+- Additional visible API/service markers include `OnlineIdentity.Login`, `OnlineIdentity.ClientAuth`, `OnlineIdentity.RefreshAuth`, `OnlineIdentity.VerifyAuth`, `OnlineIdentity.GenerateExchangeCode`, `OnlineCatalogService.QueryCategories`, `QueryCurrencies`, `QueryItems`, `QueryOffers`, `BaseServiceMcp.QueryBackendVersion`, and `QueryGameBackendVersion`.
+- These are printable string and compiled source-path observations, not resolved call sites. They do not establish which requests run at startup, which services are mandatory, or whether any endpoint is live.
+
+### Interpretation and caveat
+
+The current emitted list does **not** identify an MCP hostname or complete MCP service URL. However, the scanner sorts bare domain-like strings into its lowest-priority group. Because 46 of 346 matches were omitted, a standalone hostname could be among those omitted records. Therefore the host lookup remains unresolved; this report cannot support a definitive negative hostname conclusion.
+
+The GitHub archival copy was sanitized after review: embedded absolute Windows source/build paths were replaced with `[REDACTED_PATH]\\<filename>`. The original local report is unchanged. The scanner was updated to apply the same redaction to future reports.
+
+**Next action:** Rerun the same pinned client scan with `-MaxBinaryStrings 600` (maximum supported by the tool), upload the new report, and review all 346 candidates before proceeding to targeted static analysis. Do not start a backend or contact a production service based on these strings.
+
+## 7. Decision after execution
 
 - If the client PE reveals an absolute URL literal, correlate it with MCP/service-related class/property strings and INI consumers before treating it as a base URL.
 - If only relative routes and service class names are found, the hostname remains unresolved. The next step is a narrower static inspection of the code references around the relevant URL properties or a controlled runtime trace of the client's outbound requests. No request should be sent to a retired production service merely to test it.
 - Identify the minimum startup contracts separately: identity/account acquisition, client profile query/update, catalog, Homebase/Outpost, matchmaking/session search, and notification/XMPP are distinct service concerns. Do not assume every configured route is required for offline startup.
 - Keep local profile/API emulation separate from authoritative mission simulation. Do not activate QA CheatScript grant commands or inject inventory/resources.
 
-## 7. Related records
+## 8. Related records
 
 - FCB-010 configuration/module triage: docs/Configuration-and-Module-Triage-FCB-010.md
 - FCB-010 complete report: reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md
