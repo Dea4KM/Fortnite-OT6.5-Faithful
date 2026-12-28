@@ -744,3 +744,25 @@ The owner ran the committed FCB-009 extraction tool according to [the FCB-009 do
 **Unresolved questions / next step:** Review the extracted text files locally: BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin. Extract declared project/plugin modules, enabled-plugin dependencies, network driver definitions, OnlineSubsystem settings, relevant game/server defaults, and any MCP/service endpoint references. Then perform a bounded module/class investigation for FortGameModeEmptyDedicated and the required plugin implementations. Keep API/profile service work separate from the gameplay/mission server.
 
 **Related files:** [FCB-009 dossier](Configuration-and-Dependency-Inspection-FCB-009.md); [FCB-009 report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md); [FCB-009 extraction tool](../tools/Extract-FortniteDependencies-FCB009.ps1).
+
+### 2026-12-28 — FCB-010: Filtered configuration inspection tool prepared
+
+**Type:** Tool preparation / workflow correction  
+**Status:** Prepared; local execution pending  
+**Goal:** Replace an excessively long PowerShell console dump with a bounded Markdown report for FCB-009 configuration and Unreal descriptors.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; inputs are the seven-file FCB-009 workbench extraction.  
+**Scope:** Three JSON descriptors and three INI files. The binary dedicated map is excluded. No game launch, network access, or client modification.
+
+**Procedure prepared**
+
+The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and two .uplugin descriptors, filters INI sections/settings for network, Beacon, OnlineSubsystem, MCP, server, map, game-mode and related keys, records line numbers and source file hashes, redacts common credential-like key names and URL query secrets, and writes a timestamped Markdown report under Documents\\Fortnite-Research-Reports. The combined INI match limit defaults to 220 and can be raised with `-MaxMatches`.
+
+**Results**
+- Tool committed: [Inspect-FortniteConfig-FCB010.ps1](../tools/Inspect-FortniteConfig-FCB010.ps1).
+- Procedure: [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md).
+- The tool prints only the report path, byte size, SHA-256, and match count; it does not dump configuration contents to the console.
+- The tool has not yet been run against the owner's local FCB-009 workbench. No FCB-010 findings are claimed.
+
+**Unresolved questions / next step:** Owner runs the tool, manually checks the generated report for any private values, uploads only the Markdown report to `reports/`, and asks for review. Then inspect declared modules, plugins, network driver definitions and online/MCP service settings. Do not upload extracted game files.
+
+**Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-009 extraction report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md).
