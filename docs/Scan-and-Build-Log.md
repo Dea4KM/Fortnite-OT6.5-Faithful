@@ -808,7 +808,7 @@ The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and
 
 **Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-002 binary/module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
 
-### 2026-12-28T04:32:18+02:00 — FCB-010: Complete filtered configuration and module triage reviewed
+### 2026-12-28T04:32:18.6081804+02:00 — FCB-010: Complete filtered configuration and module triage reviewed
 
 **Type:** Configuration inspection / project and module dependency analysis  
 **Status:** Complete for the defined six text inputs; candidate filter is not a full semantic dump  
@@ -865,7 +865,7 @@ The tool first validates the main root's `Engine/Build/Build.version` against UE
 **Results**
 - Tool: [Scan-FortniteServerBinaries-FCB011.ps1](../tools/Scan-FortniteServerBinaries-FCB011.ps1).
 - Procedure: [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md).
-- Final source blob SHA: `23635460a47a7fc92ef2d8f2fc6c5ea240b96794`.
+- Final source blob SHA after zero-hit summary correction: `c033b2285fc251dbc59e68239e1894534102f968`.
 - No local FCB-011 scan has run yet; no binary-string findings are claimed.
 
 **Next step:** Run the documented command against the main CL2870186 client root, upload only the sanitized FCB-011 Markdown report, and review the PE inventory and embedded identifier hits. Do not mix in `.lysEB` binaries or upload proprietary files.
