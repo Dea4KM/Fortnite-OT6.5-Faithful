@@ -22,7 +22,7 @@ The tool:
 - Records zero-based byte offsets, with at most five offsets per term/encoding by default.
 - Writes a Markdown report to Documents; it does not dump all results to the console.
 
-Default maximum size for PE string scanning is 256 MiB per file. A larger PE is still inventoried and hashed, but its string scan is skipped with an explicit reason. Use `-MaxStringScanMiB` to raise the cap when needed.
+Default maximum size for PE string scanning is 96 MiB per file. A larger PE is still inventoried, its PE architecture is read from the small PE header, and its SHA-256 is calculated, but its string scan is skipped with an explicit reason. Raise `-MaxStringScanMiB` only when the report shows a relevant skipped PE and sufficient memory is available; the tool loads each eligible PE into memory and creates decoded strings during the scan.
 
 ## 3. Safety limits
 
@@ -52,10 +52,10 @@ $clientRoot = 'C:\Fortnite OT6.5 Faithful\Fortnite (2252016-3240987)'
 
 The tool prints the report location, size, SHA-256, total PE count, number string-scanned, number skipped, and manifest count. The report itself is saved under `Documents\Fortnite-Research-Reports`.
 
-To increase the per-file scan limit to 512 MiB:
+To increase the per-file scan limit to 128 MiB (only if a relevant PE was skipped and sufficient memory is available):
 
 ```powershell
-& $script -ClientRoot $clientRoot -MaxStringScanMiB 512
+& $script -ClientRoot $clientRoot -MaxStringScanMiB 128
 ```
 
 Review the generated Markdown for accidental private information before uploading it. Upload only the report to `reports/`. Do not upload executables, DLLs, PAKs, map assets, or other game payload.
