@@ -52,7 +52,13 @@ The script opens the PAK for reading only. It does not patch, rewrite, or replac
 
 ## 4. Run procedure
 
-Use Windows PowerShell 5.1. Complete all steps in one PowerShell window:
+Use Windows PowerShell 5.1. Complete all steps in one PowerShell window. If your policy blocks the final script invocation, set a temporary process-scope bypass in that same window; this does not change the persistent LocalMachine or CurrentUser policy and is discarded when the PowerShell process closes:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+```
+
+Then run the following in that same window:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -114,3 +120,15 @@ Do not start either implementation solely because a dedicated-server configurati
 - [FCB-005 PAK listing](PAK-Listing-FCB-005.md)
 - [Chronological scan/build log](Scan-and-Build-Log.md)
 - [FCB-008 extraction tool](../tools/Extract-FortnitePakFile.ps1)
+
+
+### PowerShell execution-policy note
+
+An execution-policy error at the final `& $script ...` invocation is a local PowerShell policy block, not a PAK or repak failure. In the same PowerShell window, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+& $script -RepakPath $repakItem.FullName -PakPath $pak
+```
+
+The `Process` scope applies only to that PowerShell process and goes away when it closes. Do not change the machine-wide or user-wide execution policy for this test. If a Group Policy setting enforces the policy, a process-scope change may not override it; record the effective policy and stop rather than trying to bypass organization policy.
