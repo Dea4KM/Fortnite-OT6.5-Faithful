@@ -581,3 +581,31 @@ Source: https://github.com/trumank/repak/blob/master/oodle_loader/src/lib.rs and
 - Earlier UnrealPak listing reports stored size 317 bytes.
 - Next: after footer/index SHA-1 matches, extract only this entry to a separate workbench and independently hash the output.
 
+
+
+### 2026-12-28T03:21:04+02:00 — FCB-008 selective extraction tool prepared
+
+**Type:** Tool preparation / source review (not a completed client extraction)  
+**Status:** Prepared; local execution pending  
+**Goal:** Prepare a fail-closed, one-file payload extraction test for the main UE4.12 / CL2870186 PAK.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; main PAK is expected to be 13,434,345,568 bytes. The nested UE4.14 / CL3240987 PAK is not a valid input.  
+**Scope:** One path only: `FortniteGame/Config/DedicatedServerEngine.ini`.  
+**Tools and versions:** Windows PowerShell 5.1 target; repak_cli 0.2.3 source at tag v0.2.3 reviewed. The new script has not yet been executed on the owner's Windows machine.
+
+**Procedure prepared**
+
+Added `tools/Extract-FortnitePakFile.ps1`. Its command line uses repak v0.2.3's `unpack --include <path> --output <directory>` syntax. Source review of the pinned v0.2.3 CLI confirms that include filters are applied to paths after stripping the mount prefix, and that unpack checks output paths do not escape the destination.
+
+**Results**
+- The tool repeats the corrected legacy footer check and requires the stored index SHA-1 to match the computed index SHA-1 before extraction.
+- It requires repak 0.2.3, PAK V3, mount point `../../../`, unencrypted index, no used compression methods, and the exact target entry in the PAK listing.
+- It checks the input filename, expected main-PAK byte size, and `FortniteGame/Content/Paks` hierarchy to reject the known nested build.
+- It writes to a new timestamped workbench directory and refuses an output root inside the inferred client directory.
+- It verifies exactly one output file and the expected 317-byte size, then records the extracted file's SHA-256 in a sanitized Markdown report.
+- No local client PAK was opened or extracted during this tool-preparation step. No client file or payload was modified. No FCB-008 run report exists yet.
+
+**Interpretation:** FCB-008 now integrates the corrected footer/index verification as a precondition, so a separate FCB-007 footer rerun is not required before attempting the controlled extraction. The script's actual behavior still needs to be established by the owner's local run.
+
+**Unresolved questions / next step:** Run the documented command in [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md). Upload only its generated Markdown report to `reports/`. Review the extracted INI locally; do not upload the game payload.
+
+**Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [selective extraction tool](../tools/Extract-FortnitePakFile.ps1); [repak v0.2.3 CLI source](https://github.com/trumank/repak/blob/v0.2.3/repak_cli/src/main.rs).
