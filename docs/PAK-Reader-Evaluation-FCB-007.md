@@ -117,10 +117,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $script = Join-Path $env:USERPROFILE 'Downloads\Test-FortnitePakReader.ps1'
-if (!(Test-Path -LiteralPath $script)) {
-    $scriptUrl = 'https://raw.githubusercontent.com/Dea4KM/Fortnite-OT6.5-Faithful/main/tools/Test-FortnitePakReader.ps1'
-    Invoke-WebRequest -Uri $scriptUrl -OutFile $script
-}
+$scriptUrl = 'https://raw.githubusercontent.com/Dea4KM/Fortnite-OT6.5-Faithful/main/tools/Test-FortnitePakReader.ps1'
+Invoke-WebRequest -Uri $scriptUrl -OutFile $script
 
 $clientRoot = 'C:\Fortnite OT6.5 Faithful\Fortnite (2252016-3240987)'
 $pak = Join-Path $clientRoot 'FortniteGame\Content\Paks\FortniteGame-WindowsClient.pak'
