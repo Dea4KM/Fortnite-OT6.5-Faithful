@@ -37,11 +37,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-010 | [First triage report (220-line cap)](Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md) and [complete filtered configuration report](Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md) |
 | FCB-011 | [Main-root FortniteServer binary inventory and identifier scan](Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md) |
 | FCB-012 | [Complete main-root PE inventory and identifier scan](Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md) |
-| FCB-013 | [MCP client service-contract string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md) |
+| FCB-013 | [First 300-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete 346-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
 ## Next investigation
 
-FCB-013 is now archived. Its first pinned-client scan matched 346 strings and emitted 300; the 46 omitted lower-priority records may include standalone domain names, so the report does not rule out an MCP hostname. The visible absolute URL candidates were certificate/OCSP/CRL, cURL, W3C, Jabber/XMPP, and Google Talk/Jingle references rather than an evident Fortnite MCP base. The optional FCB-009 INI re-read was skipped because the workbench was absent; FCB-010 remains the verified configuration source. Rerun FCB-013 with `-MaxBinaryStrings 600` and review all records before choosing a targeted static analysis step. Do not infer a live endpoint or server implementation from string names, and do not upload extracted game payloads.
+FCB-013's complete second report is now archived: all 346 matches were emitted. The hostname candidates are certificate/OCSP/CRL resources and Google Talk/Jingle/XMPP integration hosts; none identifies the Fortnite MCP REST base. `OnlineIdentity.QuerySSODomains` is present, but the returned domain list and the MCP base URL remain unresolved. The optional FCB-009 INI re-read was skipped because the workbench was absent; FCB-010 remains the verified configuration source. FCB-014 should resolve the URL-property and SSO-query references through offline static PE analysis. Verify the availability of Ghidra or another suitable disassembler before proceeding. Do not infer a live endpoint or server implementation from string names, and do not upload extracted game payloads.

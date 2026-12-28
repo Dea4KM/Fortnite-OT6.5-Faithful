@@ -1049,3 +1049,36 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 **Next step:** Rerun the same pinned client scan with `-MaxBinaryStrings 600`, upload the full report, and inspect all matches before a targeted static code-reference investigation. Do not start an API backend or contact a production service based on these string names alone.
 
 **Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-013 tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); [FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [FCB-010 complete config report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).
+
+
+---
+
+### 2026-12-28T20:00:13.1560284+02:00 — FCB-013: Complete MCP client string listing and hostname-candidate review
+
+**Type:** Read-only PE string inventory / hostname-candidate triage  
+**Status:** Successful complete listing; 346 of 346 matching strings emitted; no output cap  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`; shipping client size 50,140,608 bytes; SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); the current committed tool includes absolute-path redaction.  
+**Report:** [Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md); sanitized Git blob SHA `22afdbb695680e00ce702fdaebab94ec16df83e0`.
+
+**Observed results**
+- The report emitted all 346 unique matching strings with `MaxBinaryStrings=600`; no additional records were omitted.
+- Absolute URL candidates are certificate/OCSP/CRL and certificate-policy references, cURL documentation, W3C/Jabber/XMPP namespaces, and Google Talk/Jingle protocol references.
+- Standalone host strings `talk.google.com`, `talkx.l.google.com`, `xmpp.google.com`, and `xmppx.l.google.com` correspond to the Google Talk/Jingle/XMPP integration clues. They are not identified as Fortnite MCP API hosts.
+- Other certificate-related host strings include Valicert, UserTrust, VeriSign, StartSSL, Thawte, Symantec, Entrust and related OCSP/CRL resources.
+- `errors.com.epicgames.modules.matchmaking.too_few_players` is a dotted game error/resource identifier, not a hostname.
+- `OnlineIdentity.QuerySSODomains` appears as a method-name string. Its name alone does not reveal its endpoint or returned domains.
+- No literal or standalone domain in the complete set identifies an MCP REST API base URL. FCB-010's route templates remain relative paths.
+
+**Configuration and safety**
+- The original FCB-009 workbench remained unavailable; its optional INI re-read was skipped. No unverified or loose configuration was substituted; FCB-010 remains authoritative for the previously verified settings.
+- No executable was launched, no network request was made, no PAK/cooked asset was opened, and no client file was modified.
+- The uploaded raw report contained 71 embedded absolute Windows source/build path occurrences. The GitHub archival copy now replaces these with `[REDACTED_PATH]\\<filename>`; the original local report is unchanged. The user ran an older local copy of the scanner, while the repository's current scanner already contains the path-redaction rule.
+
+**Interpretation and next step**
+- The prior caveat about 46 omitted strings is closed: all 346 candidates were reviewed. The MCP hostname remains unresolved, but it is no longer possible to attribute this uncertainty to the output cap.
+- This static scan cannot exclude a host supplied dynamically, fetched through runtime configuration, or composed by code. It does not resolve the values read by `McpClientCommandUrl`/`McpDedicatedServerCommandUrl` or the SSO-domain query result.
+- FCB-014 should perform offline static analysis on the hash-pinned x86 client, resolving references to `McpClientCommandUrl`, `McpDedicatedServerCommandUrl`, `FortMcpConfig.cpp`, and `OnlineIdentity.QuerySSODomains`. First verify whether Ghidra or another suitable PE disassembler is installed. Keep MCP REST, SSO/auth, and XMPP hosts distinct. Do not contact a production service.
+
+**Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [first FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md); [FCB-013 scan tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1).
