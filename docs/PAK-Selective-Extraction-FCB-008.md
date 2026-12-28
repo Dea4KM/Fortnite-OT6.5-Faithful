@@ -32,7 +32,7 @@ The target PAK was reported by FCB-007 as V3, mount point `../../../`, unencrypt
 
 The committed tool `tools/Extract-FortnitePakFile.ps1` refuses to extract unless all of the following pass:
 
-1. The supplied executable identifies itself as repak 0.2.3.
+1. The supplied executable identifies itself as repak 0.2.3 and its SHA-256 matches the repak binary verified in FCB-007 (`FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022`).
 2. A legacy PAK V1-V3 footer is present exactly 44 bytes before end-of-file.
 3. The index bounds are valid, the index is no larger than 256 MiB, and the computed SHA-1 of the index matches the SHA-1 stored in the footer.
 4. repak `info` reports PAK V3, mount point `../../../`, an unencrypted index, and no used compression methods.
@@ -90,7 +90,7 @@ Do not upload:
 - The original PAK or any other game payload.
 - The repak executable or downloaded Oodle binaries.
 
-The report records the local timestamp, repak version, PAK size, footer/index SHA-1 result, PAK metadata, selected path, extraction exit code, output count, extracted size, and SHA-256. It omits absolute local paths.
+The report records the local timestamp, repak version and executable SHA-256, PAK size, footer/index SHA-1 result, PAK metadata, selected path, extraction exit code, output count, extracted size, and SHA-256. It omits absolute local paths.
 
 ## 6. Pass and failure interpretation
 
