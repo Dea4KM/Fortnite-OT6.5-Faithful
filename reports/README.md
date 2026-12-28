@@ -36,10 +36,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-009 | [Seven-file configuration, project/plugin descriptor, and dedicated-map extraction](Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md) |
 | FCB-010 | [First triage report (220-line cap)](Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md) and [complete filtered configuration report](Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md) |
 | FCB-011 | [Main-root FortniteServer binary inventory and identifier scan](Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md) |
+| FCB-012 | [Complete main-root PE inventory and identifier scan](Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
-## Next report
+## Next investigation
 
-FCB-009 extraction, complete FCB-010 triage, and FCB-011's bounded main-root binary scan are archived above. FCB-011 found MCP and FortGameModeEmptyDedicated identifiers in the x86 client executable, but no server-named files, target manifests, or FortniteServer/Zone/Keep/Manor/Outpost strings in the four scanned PE images. FCB-012 tooling is prepared to inventory and search every main-root PE image outside `.lysEB`, including Engine ThirdParty. Runtime server availability remains unverified. Keep extracted game payloads out of this repository.
+FCB-012 is now archived. It expands FCB-011's four-file binary scope to all 64 main-root EXE/DLL files outside `.lysEB`, including Engine ThirdParty; all 64 were string-scanned and none were skipped. No server/game-mode-named files or `.modules`/`.target` manifests were found, and the server-specific identifiers searched for were absent from the PE files. The client shipping EXE contains extensive MCP identifiers and a dedicated-server command URL property name, but server runtime availability remains unverified. The next research record should examine the client's MCP service contract and relative-route base URL/profile/session behavior. Do not infer server implementation from string matches or upload extracted game payloads.

@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-012  
 **Operation:** Enumerate every EXE/DLL in the verified main client root outside `.lysEB`, inventory PE architecture and SHA-256, and search all eligible PE images for FortniteServer, game-mode, and MCP identifiers  
-**Status:** Tool prepared; local execution pending  
+**Status:** Completed — full main-root inventory and bounded PE string scan succeeded; no dedicated-server PE was located in the scanned main root  
 **Target:** UE 4.12.0 / CL 2870186 only
 
 ## 1. Why FCB-012 follows FCB-011
@@ -62,13 +62,28 @@ Review the generated Markdown for accidental private information before uploadin
 
 ## 5. Decision after FCB-012
 
-If a separate FortniteServer PE or candidate module is found, verify its Build.version relationship, architecture, and required modules. Do not mix it with the nested UE4.14 installation.
+The completed scan found no separately named FortniteServer/game-mode PE, no `.modules` or `.target` manifest, and no embedded `FortniteServer`, Zone, Keep, Manor, Outpost, or PvP-base identifier in any of the 64 main-root PE files scanned. The main root therefore contains no identifiable dedicated-server PE/module in the scanned file formats and locations. This is a bounded negative finding: it does not rule out a separate matching server distribution, server code outside the supplied client, identifiers stored in another representation, or server-related content inside the unscanned PAK/cooked assets.
 
-If the full main-root scan finds only the client binary plus third-party support DLLs and no server module/target, record that the supplied main client root does not contain a server PE in the scanned formats/locations. That still does not rule out a separate matching server distribution or server code supplied outside the client.
+The shipping client PE remains the only scanned image with meaningful Fortnite game/MCP identifiers: it contains `FortGameModeEmptyDedicated`, `FortGameModeFrontEnd`, `McpDedicatedServerCommandUrl`, `McpClientCommandUrl`, and extensive `OnlineSubsystemMcp` strings. A client-side property name referring to a dedicated-server command URL does not establish that a dedicated-server executable or implementation is present. The generic `DedicatedServer` string also occurs once in UTF-16LE in each of CrashReportClient.exe and UnrealCEFSubProcess.exe; those generic support-binary matches are not evidence of Fortnite server code.
 
-If MCP identifiers are only in the client binary, the next engineering work should focus on understanding the client's MCP HTTP/service contract and its local profile/session expectations, separately from any authoritative gameplay server. Preserve ordinary progression; do not enable QA CheatScript grant commands.
+The next research task should focus on the client's MCP service contract: identify how its relative API routes obtain a base URL, how local profile/account/session state is represented, and which requests are required for normal client startup. Keep that API/profile work separate from the authoritative mission/gameplay server question. Preserve normal progression and do not activate QA CheatScript grant commands.
 
-## 6. Related records
+## 6. Executed results — 2026-12-28
+
+- **Report:** [Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md); Git blob SHA `723282ec2e948b5e6c66811da8731b3a7bad101a`.
+- **Run timestamp:** `2026-12-28T16:54:46.4389463+02:00`.
+- **Environment/build:** Windows PowerShell 5.1.26100.10248; UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`.
+- **File scope:** 1,484 total files under the supplied root; 224 files belonging to nested `.lysEB` excluded; 1,260 main-root files considered.
+- **PE inventory:** 64 EXE/DLL files (5 EXE and 59 DLL); 63 x86 and one x64. The x64 item is `Engine/Binaries/ThirdParty/CEF3/Win32/wow_helper.exe`.
+- **String scan:** all 64 PE files scanned under the default 96 MiB per-file limit; zero skipped.
+- **Manifest/name search:** zero `.modules` / `.target` manifests and zero main-root filenames matching FortniteServer, FortGameMode, or DedicatedServer.
+- **Embedded hits:** 3 PE images contained at least one searched term. The client shipping EXE contained `FortGameModeEmptyDedicated` (3 UTF-16LE), `FortGameModeFrontEnd` (3 UTF-16LE), `DedicatedServer` (4 ASCII and 20 UTF-16LE), `OnlineSubsystemMcp` (1,760 ASCII and 75 UTF-16LE), `McpDedicatedServerCommandUrl` (1 UTF-16LE), `McpClientCommandUrl` (1 UTF-16LE), `FortMcpProfileAccount` (3 UTF-16LE), `FortMcpWorlds` (42 ASCII and 5 UTF-16LE), and `FortGameInstance` (16 ASCII and 7 UTF-16LE). CrashReportClient.exe and UnrealCEFSubProcess.exe each contained one UTF-16LE `DedicatedServer` occurrence only.
+- **Not found in any scanned PE:** `FortniteServer`, `FortGameModeZone`, `FortGameModeKeep`, `FortGameModeManor`, `FortGameModeOutpost`, and `FortGamePvPBase`.
+- **Tool:** [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1); blob SHA `09565adddbe7221d56a713adba164c49e4a7cf0f`.
+
+The report inventories and hashes the PE files but does not publish proprietary binaries. The scan does not execute or modify any PE and does not open the 13.4 GB PAK. Exact string matches do not establish class registration, module loadability, or runtime service behavior.
+
+## 7. Related records
 
 - [FCB-011 investigation](FortniteServer-Binary-Investigation-FCB-011.md)
 - [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md)

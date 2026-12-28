@@ -904,7 +904,7 @@ The tool first validates the main root's `Engine/Build/Build.version` against UE
 ### 2026-12-28 — FCB-012: Complete main-root PE inventory tool prepared
 
 **Type:** Tool preparation / expanded binary inventory  
-**Status:** Prepared; local execution pending  
+**Status:** Superseded by the completed FCB-012 execution recorded below.  
 **Goal:** Close the FCB-011 scope gap by inventorying and searching every EXE/DLL anywhere in the main UE 4.12.0 / CL 2870186 root outside the nested `.lysEB` UE4.14 layer.  
 **Scope:** All main-root files outside `.lysEB` for `.modules`/`.target` and server-name inventory; all main-root `.exe` and `.dll` files, including Engine ThirdParty and nonstandard locations, for PE metadata, hashes and embedded identifiers. The PAK is not opened.
 
@@ -922,8 +922,53 @@ The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main roo
 - Tool: [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1).
 - Procedure: [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md).
 - Final tool blob SHA after bounded-memory/large-file header correction: `09565adddbe7221d56a713adba164c49e4a7cf0f`.
-- No FCB-012 run report exists yet; no full-root findings are claimed.
+- This preparation entry is superseded by the completed execution recorded below.
+- Full-root findings are recorded only in the timestamped FCB-012 report.
 
-**Next step:** Run the documented command against the main CL2870186 client root, review the generated Markdown, and upload only that report under `reports/`. Do not upload game binaries, PAKs, DLLs, or cooked assets.
+**Next step (superseded):** The owner ran the documented scan and uploaded the report; see the completed FCB-012 entry below.
 
 **Related files:** [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md); [FCB-012 tool](../tools/Scan-AllMainRootBinaries-FCB012.ps1); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [chronological scan/build log](Scan-and-Build-Log.md).
+
+
+---
+
+### 2026-12-28T16:54:46.4389463+02:00 — FCB-012: Complete main-root PE inventory and identifier scan completed
+
+**Type:** PE inventory / embedded-string search / module and filename inventory  
+**Status:** Successful complete scan within the defined main-root scope; no dedicated-server PE/module candidate identified  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`, verified by the scan from the main root's Build.version.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1); Git blob SHA `09565adddbe7221d56a713adba164c49e4a7cf0f`.  
+**Scope:** All files under the supplied root except the nested `.lysEB` UE4.14 installation. All main-root EXE/DLL files, including Engine ThirdParty and nonstandard locations, received PE metadata/hash inventory and the configured ASCII/UTF-16LE identifier scan. The PAK was not opened.
+
+**Report**
+- [Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md); Git blob SHA `723282ec2e948b5e6c66811da8731b3a7bad101a`.
+- Report records the exact run timestamp, PowerShell version, build identity, relative file paths, PE machine architecture, file sizes, SHA-256 values, string offsets, and bounded interpretation notes.
+
+**Observed results**
+- 1,484 files were observed under the supplied root; 224 nested `.lysEB` files were excluded and 1,260 main-root files were considered.
+- 64 main-root PE files were inventoried: 5 EXE and 59 DLL. 63 reported x86 architecture and one reported x64: `Engine/Binaries/ThirdParty/CEF3/Win32/wow_helper.exe`.
+- All 64 PE files were string-scanned under the default 96 MiB per-file ceiling; zero were skipped.
+- No `.modules` or `.target` manifests were found. No main-root filename matched `FortniteServer`, `FortGameMode`, or `DedicatedServer`.
+- Only three PE images contained any searched term. The client shipping image contained:
+  - `FortGameModeEmptyDedicated`: 3 UTF-16LE occurrences.
+  - `FortGameModeFrontEnd`: 3 UTF-16LE occurrences.
+  - `DedicatedServer`: 4 ASCII and 20 UTF-16LE occurrences.
+  - `OnlineSubsystemMcp`: 1,760 ASCII and 75 UTF-16LE occurrences.
+  - `McpDedicatedServerCommandUrl`: 1 UTF-16LE occurrence.
+  - `McpClientCommandUrl`: 1 UTF-16LE occurrence.
+  - `FortMcpProfileAccount`: 3 UTF-16LE occurrences.
+  - `FortMcpWorlds`: 42 ASCII and 5 UTF-16LE occurrences.
+  - `FortGameInstance`: 16 ASCII and 7 UTF-16LE occurrences.
+- CrashReportClient.exe and UnrealCEFSubProcess.exe each contained one UTF-16LE `DedicatedServer` occurrence only. These generic support-binary string hits do not identify Fortnite server implementation code.
+- No searched PE contained `FortniteServer`, `FortGameModeZone`, `FortGameModeKeep`, `FortGameModeManor`, `FortGameModeOutpost`, or `FortGamePvPBase`.
+
+**Interpretation**
+- FCB-012 closes FCB-011's explicit scope gap by scanning every main-root EXE/DLL outside `.lysEB`, including Engine ThirdParty. No identifiable dedicated-server PE or compiled FortniteServer module is present in those scanned formats/locations.
+- The client shipping executable does contain MCP implementation identifiers and client-side dedicated-server command URL metadata, but neither proves that a server host or MCP service is present or operational.
+- This remains a bounded negative finding. The script does not inspect the PAK/cooked content, disassemble code, resolve Unreal reflection/class registration, scan the nested UE4.14 build, or exclude a separate server distribution.
+- FCB-010's project descriptor still declares a `FortniteServer` ServerOnly module, but FCB-012 did not locate corresponding module/target manifests or PE string identifiers in the main root.
+
+**Next step:** Prepare FCB-013 as a read-only investigation of the client's MCP service contract: trace how relative API routes obtain their base URL, and identify the profile/account/session requests needed for ordinary client startup. Keep local API/profile emulation separate from any authoritative gameplay server implementation. Do not activate QA grant commands or assume runtime availability.
+
+**Related files:** [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md); [FCB-012 report](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md); [FCB-012 scan tool](../tools/Scan-AllMainRootBinaries-FCB012.ps1); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [chronological scan/build log](Scan-and-Build-Log.md).
