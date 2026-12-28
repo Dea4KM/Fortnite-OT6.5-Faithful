@@ -2,7 +2,7 @@
 
 **Record ID:** FCB-009  
 **Operation:** Selective extraction of engine/game configuration, project/plugin descriptors, and the configured dedicated map  
-**Status:** Tool prepared; local execution pending  
+**Status:** Passed — executed 2026-12-28T04:19:41.2339243+02:00; see [FCB-009 report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md).  
 **Target:** Main root UE 4.12.0 / CL 2870186 only  
 **Extraction scope:** Seven exact entries listed below
 
@@ -85,7 +85,24 @@ The extracted files will be under:
 The generated report will be under:
 `Documents\Fortnite-Research-Reports\Fortnite-PAK-Dependency-Extraction-FCB-009-<timestamp>.md`
 
-## 5. What to archive and inspect
+## 5. Recorded execution result
+
+**Run timestamp:** 2026-12-28T04:19:41.2339243+02:00  
+**Result:** SUCCESS  
+**Archived report:** [Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md)  
+**Report Git blob SHA:** `e7aeaab4cd06325e9208e8a1c6989cbcac9c50e5`
+
+- Main PAK size: 13,434,345,568 bytes; repak_cli 0.2.3 executable SHA-256 matched the pinned value.
+- Footer version: 3; stored and computed index SHA-1 both equal `27372249e359120174f79fc56d0ea3719a4dd938`.
+- Index offset: 13,428,379,100; index size: 5,966,424 bytes.
+- Metadata: PAK V3; mount point `../../../`; index unencrypted; repak reported no used compression methods.
+- repak list and unpack both exited 0.
+- Exactly seven allow-listed files were extracted; every output size matched its expected size. Total extracted payload was 301,000 bytes.
+- Individual SHA-256 values are recorded in the archived report for BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, both plugin descriptors, and FortniteEmptyDedicated.umap.
+- The report does not include the extracted text content. The local output remains in the owner's workbench and was not committed to GitHub.
+- The extraction result proves these seven payloads are readable and have the expected sizes. The recorded file hashes identify the extracted outputs; they are not independent reference hashes for the PAK payloads.
+
+## 6. What to archive and inspect
 
 Upload only the generated FCB-009 Markdown report to the repository's `reports/` folder. Do not upload the extracted INIs, JSON descriptors, map asset, PAK, or other game payload.
 
@@ -98,7 +115,7 @@ For content review, provide the extracted text locally in chat:
 
 The `.umap` is binary and should remain in the local workbench. Its extraction result and SHA-256 in the report are sufficient for this stage; do not attempt to open it as text.
 
-## 6. Pass and failure interpretation
+## 7. Pass and failure interpretation
 
 **Pass:** footer/index identity matches FCB-008; metadata gates pass; all seven exact paths exist; repak exits 0; exactly seven files are written; each size matches its expected size; SHA-256 values are reported.
 
@@ -106,9 +123,9 @@ The `.umap` is binary and should remain in the local workbench. Its extraction r
 
 Successful extraction verifies only that these seven payloads can be read. It does not establish that the referenced game-mode class is implemented in a runnable target, that plugins can load, or that a dedicated server starts.
 
-## 7. Next decision after FCB-009
+## 8. Next decision after FCB-009
 
-Use the extracted project and plugin descriptors to identify declared modules and plugin dependencies. Inspect `DefaultEngine.ini` and `BaseEngine.ini` for actual network-driver and online-subsystem configuration. Review `DefaultGame.ini` for gameplay defaults.
+The extraction has passed. The next analysis depends on reviewing the extracted text locally: use the extracted project and plugin descriptors to identify declared modules and plugin dependencies. Inspect `DefaultEngine.ini` and `BaseEngine.ini` for actual network-driver and online-subsystem configuration. Review `DefaultGame.ini` for gameplay defaults.
 
 Then create a bounded module/class investigation for:
 - whether `FortGameModeEmptyDedicated` is represented in the main client binary or supporting modules;
@@ -117,7 +134,7 @@ Then create a bounded module/class investigation for:
 
 Do not infer that the map or configuration alone constitutes a dedicated server. Continue to separate local API/profile emulation from authoritative mission/gameplay server implementation.
 
-## 8. Related records
+## 9. Related records
 
 - [FCB-008 extraction and verification](PAK-Selective-Extraction-FCB-008.md)
 - [FCB-008 report](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md)
