@@ -910,7 +910,7 @@ The tool first validates the main root's `Engine/Build/Build.version` against UE
 
 **Procedure prepared**
 
-The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main root's Build.version, enumerates all files outside `.lysEB`, inventories each EXE/DLL's size, PE architecture and SHA-256, searches every eligible PE for the FCB-011 FortniteServer/game-mode/MCP identifiers, and records `.modules`/`.target` manifests and Fortnite/server-named file candidates. The default embedded-string scan limit is 256 MiB per file; larger files are still inventoried and hashed but explicitly marked as skipped for string search. The report is saved under Documents and the console receives only summary information.
+The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main root's Build.version, enumerates all files outside `.lysEB`, inventories each EXE/DLL's size, PE architecture and SHA-256, searches every eligible PE for the FCB-011 FortniteServer/game-mode/MCP identifiers, and records `.modules`/`.target` manifests and Fortnite/server-named file candidates. The default embedded-string scan limit is 96 MiB per file; larger files still have PE architecture and SHA-256 inventoried but are explicitly skipped for string search. The tool reads eligible PE files into memory and decodes ASCII/UTF-16LE strings, so raise the cap only when a relevant PE was skipped and sufficient memory is available. The report is saved under Documents and the console receives only summary information.
 
 **Safety/limits**
 - No game executable is launched; no PE, PAK, or client configuration is modified.
@@ -921,7 +921,7 @@ The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main roo
 **Results**
 - Tool: [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1).
 - Procedure: [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md).
-- Tool commit: `4bfbca9bb021f455c49fe33f0a26221ea4fadb94`.
+- Final tool blob SHA after bounded-memory/large-file header correction: `09565adddbe7221d56a713adba164c49e4a7cf0f`.
 - No FCB-012 run report exists yet; no full-root findings are claimed.
 
 **Next step:** Run the documented command against the main CL2870186 client root, review the generated Markdown, and upload only that report under `reports/`. Do not upload game binaries, PAKs, DLLs, or cooked assets.
