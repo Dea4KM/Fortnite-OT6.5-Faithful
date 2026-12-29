@@ -211,3 +211,20 @@ Other inspected methods were classified conservatively:
 - `FUN_01203250` is a scalar deleting destructor that calls `FUN_01202d30` and conditionally frees the allocation.
 
 **Still unresolved:** no setter/writer for offsets `+0x0C` and `+0x10` has been identified. No MCP base hostname or direct MCP-dispatcher-to-this-WinINet-instance link has been established. The next investigation should target remaining request-interface methods and locate stores to both URL fields, then trace the request factory/caller that supplies the value. Do not infer the host from unrelated URL, XMPP, SSO, or certificate strings.
+
+
+## Follow-up — 2026-12-29: HTTP verb setter identified
+
+The next inspected virtual method, `FUN_0120cc90` (vtable entry at offset `+0x24`), is a setter for the request's HTTP verb string. It accepts a string-like structure through `param_2` and copies its UTF-16 contents into the request object:
+
+- destination pointer/member: `this + 0x94`;
+- input string pointer: `param_2[0]`;
+- input string length: `param_2[1]`;
+- destination length: `this + 0x98`;
+- destination capacity: `this + 0x9C`.
+
+When the incoming length differs from the stored capacity, and storage is required, the method resizes the destination buffer before copying. It then writes the new length to `+0x98` and capacity to `+0x9C`. This pairs with `FUN_01207760`, which reads the string at `+0x94` / length at `+0x98`; the transport path passes that member as the HTTP method to `HttpOpenRequestW`. The identification as the HTTP verb setter is therefore supported by both the setter's field writes and the transport consumer.
+
+This method does **not** write the confirmed raw URL fields at `+0x0C` / `+0x10`. The next vtable entry, `LAB_0120cb20` at offset `+0x28`, is the next candidate to inspect for URL assignment. Its role remains a hypothesis until its body or cross-references establish it.
+
+The MCP base hostname and direct link from a Fortnite MCP dispatcher to this particular WinINet request remain unresolved.
