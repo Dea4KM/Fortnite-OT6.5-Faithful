@@ -611,3 +611,26 @@ This is **not evidence that the FortniteService or IdentityService health-check 
 Inspect the two service-provider virtual calls in `FUN_006fafd0` (both use a vtable-derived slot at `+0x1C)) and trace the returned URL string values. Separately decode the four UTF-16 characters at `DAT_026efbfc`, supplied to the health-ping request's SetVerb slot. Then resume the MCP-specific search; do not treat these health-check URLs as MCP hosts unless route/config evidence supports that identification.
 
 No local client launch, PAK/config modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: health-check HTTP verb confirmed as GET
+
+The owner inspected the bytes referenced by `DAT_026efbfc`, which is passed by `FUN_0070dbd0` to the request vtable slot already identified as SetVerb. The observed bytes are:
+
+- `0x026efbfc`: `47` (`G`)
+- `0x026efbfe`: `45` (`E`)
+- `0x026efc00`: `54` (`T`)
+- `0x026efc02`: `00` (UTF-16LE null terminator)
+
+The code copies 8 bytes from this address. Interpreted as UTF-16LE, the complete value is `GET\0`. Therefore the HTTP health-check requests issued by `FUN_0070dbd0` use the GET verb.
+
+Combined with the caller `FUN_006fafd0`, the confirmed health-check categories are:
+- `Internet` → `http://www.unrealengine.com` (literal URL);
+- `FortniteService` → URL returned dynamically by a service-object virtual method at vtable offset `+0x1C`;
+- `IdentityService` → URL returned dynamically by another service-object virtual method at vtable offset `+0x1C`.
+
+Both dynamic service URL values remain unrecovered. These checks are FortniteGame health diagnostics; this finding does not identify either dynamic URL as an MCP endpoint and does not resolve the MCP-to-HTTP request edge.
+
+### Next direction
+
+The health-check verb subtask is complete. Continue the separate MCP investigation rather than assuming these diagnostic URLs are MCP hosts. A later pass may identify the concrete implementations behind the two service-object virtual methods if their endpoint values become relevant.
