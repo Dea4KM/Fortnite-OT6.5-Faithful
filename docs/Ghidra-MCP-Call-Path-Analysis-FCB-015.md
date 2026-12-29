@@ -584,3 +584,30 @@ This establishes that FortniteGame's health-ping implementation constructs and p
 **Next targeted inspection:** inspect direct references/callers to FUN_0070dbd0 and determine how its URL argument (param_2) is constructed. Also inspect the bytes at DAT_026efbfc to identify the four-character HTTP verb. The caller-supplied URL and route may establish the service being pinged, but do not assume it is MCP until route/config evidence supports that.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: health-check orchestration and service URL sources
+
+The owner supplied the decompiler output for `FUN_006fafd0`, which contains all three direct calls to `FUN_0070dbd0`. The enclosing function is a FortniteGame network-diagnostics path (source marker: `FortniteGame/Private/FortGlobals.cpp`; log strings state that network lag has been detected/ceased and diagnostics are being enabled/disabled).
+
+### Observed health checks
+
+In the network-lag detected branch (`param_2 != 0` and `param_3 == 1`), the function:
+
+1. Constructs the identifier `Internet` and the URL `http://www.unrealengine.com`, then calls `FUN_0070dbd0` with the URL structure and identifier structure.
+2. When `param_1 != 0), resolves a service-related object through `FUN_00d0ac30` / `FUN_00559360`, obtains the object at offset `+0x15C), constructs the identifier `FortniteService`, and calls an indirect virtual method through a vtable slot at `+0x1C). The returned value is passed to `FUN_0070dbd0` with the identifier.
+3. It then obtains a second service-related object at offset `+0x94`, constructs the identifier `IdentityService`, invokes another indirect method through a vtable-derived slot at `+0x1C), and passes that returned value to `FUN_0070dbd0` with the identifier.
+
+The function increments reference counts for the service-related objects before use and releases temporary strings/objects after the health-ping calls. The two provider methods' exact implementations and returned URL values have not yet been recovered.
+
+### Interpretation and boundary
+
+This establishes that `FUN_0070dbd0` is used by a Fortnite-specific health-check system for at least three categories: general Internet connectivity, a Fortnite service endpoint, and an identity-service endpoint. The general Internet URL is hard-coded; the Fortnite and identity URLs are obtained dynamically through service-object virtual calls.
+
+This is **not evidence that the FortniteService or IdentityService health-check URLs are MCP profile endpoints**. No MCP route template, MCP configuration lookup, or direct link to `McpClientCommandUrl` / `McpDedicatedServerCommandUrl` is shown in this caller. Keep the health-ping path distinct from the still-unresolved MCP request path.
+
+### Next targeted inspection
+
+Inspect the two service-provider virtual calls in `FUN_006fafd0` (both use a vtable-derived slot at `+0x1C)) and trace the returned URL string values. Separately decode the four UTF-16 characters at `DAT_026efbfc`, supplied to the health-ping request's SetVerb slot. Then resume the MCP-specific search; do not treat these health-check URLs as MCP hosts unless route/config evidence supports that identification.
+
+No local client launch, PAK/config modification, network request, or proprietary-file upload occurred during this inspection.
