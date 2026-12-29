@@ -475,3 +475,26 @@ The initial diagnostic labels param_2 as the URL and param_3 as the health-ping 
 The later calls at +0x24 and +0x38 are consistent with SetVerb and ProcessRequest; DAT_026efbfc supplies the four-character UTF-16 verb value, whose bytes are still unknown. This is a FortniteGame health-ping HTTP request, not yet an identified MCP route.
 
 Next inspect direct callers of FUN_0070dbd0 to trace the URL argument, and inspect DAT_026efbfc bytes to decode the verb. Do not label the health-ping route as MCP without evidence.
+
+
+## Follow-up — 2026-12-29: Fortnite health-check caller analysis
+
+The owner supplied the full decompiler output for `FUN_006fafd0`, the enclosing routine containing the three call sites into `FUN_0070dbd0`.
+
+### Confirmed by the caller
+
+- The routine is in `FortniteGame/Private/FortGlobals.cpp` and its log strings describe network-lag detection/cessation and enabling/disabling diagnostics.
+- In the detected branch, it builds the UTF-16 identifier `Internet` and the URL `http://www.unrealengine.com`, then calls `FUN_0070dbd0`.
+- If `param_1 != 0), it retrieves a service-related object from offset `+0x15C), constructs the identifier `FortniteService`, invokes an indirect provider method through a vtable-derived slot at `+0x1C), and passes the returned value to `FUN_0070dbd0`.
+- It retrieves a second service-related object from offset `+0x94`, constructs `IdentityService`, invokes a second indirect provider method through a vtable-derived slot at `+0x1C), and passes that returned value to `FUN_0070dbd0`.
+- The two service endpoint values are therefore dynamically supplied by service objects. The actual implementations and URL contents remain unknown.
+
+### Conclusion
+
+The three callers are health-check requests for Internet connectivity, FortniteService, and IdentityService. Only the Internet URL is directly visible as a literal. The FortniteService and IdentityService URLs are retrieved through virtual methods.
+
+This does not establish that either dynamic URL is an MCP host or MCP profile route. No MCP route/config lookup or direct MCP dispatcher edge appears in this caller. The MCP-to-HTTP transport connection remains unresolved.
+
+### Next action
+
+Resolve the two service-provider virtual methods and their returned strings, then decode `DAT_026efbfc` to identify the health-ping HTTP verb. Continue a separate search for Fortnite MCP route/config consumers.
