@@ -369,3 +369,12 @@ The owner-provided decompilation of FUN_00d03110 shows a synchronized keyed look
 This strongly supports a registry lookup returning a managed/reference-counted object pair. The exact key type, registry semantics, and lock helper identities remain unverified. The Ghidra prototype/call argument rendering should be treated cautiously until the key arguments are checked.
 
 Next inspect FUN_0137a4e0, which resolves the supplied key to a table index. This remains generic HTTP subsystem access/registration; it does not yet establish a Fortnite MCP request edge. No client launch, config or PAK change, or network activity occurred.
+
+
+## 13. Follow-up — 2026-12-29: two-part registry hash lookup
+
+The owner-provided decompilation of FUN_0137a4e0 shows a hash-table lookup over a pair of 32-bit key components. It hashes the sum of the two values, masks by bucket-count-minus-one, follows a linked chain of 0x18-byte entries, compares both key fields, and returns the matching entry index or -1. The bucket array is selected from inline storage at param_1+0x0C or an external pointer at param_1[0x0D]. The next-chain index is at entry offset +0x10.
+
+The key layout is compatible with an Unreal FName-like comparison-index/number pair, but its actual type is unconfirmed. The guard comparing param_1[1] and param_1[0x0B] also remains unexplained. This function establishes the registry's lookup mechanism, not the identity of the registered module.
+
+Next inspect the Listing data and references for DAT_02af81a8, passed by FUN_01205580 to FUN_00d0ab40 before FUN_01482670. That may reveal the HTTP subsystem's registration descriptor or key. If it is not self-describing, inspect FUN_00d0ab40. Do not label the pair as FName without confirming its construction/type.

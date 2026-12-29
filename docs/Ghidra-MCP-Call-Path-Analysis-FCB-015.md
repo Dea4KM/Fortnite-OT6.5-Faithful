@@ -321,3 +321,21 @@ The HTTP accessor chain is now:
 **Next targeted inspection:** examine FUN_0137a4e0, which resolves the supplied key to a registry slot/index. This may reveal whether the key is a name, type identifier, or another registration key. Keep the module-manager interpretation provisional until the key type and caller context are established. This is still generic subsystem registration/access, not a Fortnite MCP request call edge.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: two-part registry hash lookup
+
+The owner supplied the decompilation of FUN_0137a4e0. It performs a hash-table lookup using a two-component key:
+
+- Reads the two 32-bit key values from param_3[0] and param_3[1].
+- Computes the bucket hash from their sum.
+- Selects a bucket using a bitmask derived from the bucket count minus one.
+- Selects either an inline bucket array at param_1+0x0C or an external bucket-array pointer at param_1[0x0D].
+- Traverses a linked bucket chain. Each registry entry has a 0x18-byte stride; the first two 32-bit fields are compared against the two key components, and the next-chain index is read from entry offset +0x10.
+- Writes the matching entry index to param_2, or -1 on a miss.
+
+This establishes that the registry's direct lookup key is a pair of 32-bit values rather than a plain string. Its shape is compatible with an Unreal FName-like pair (comparison index and number), but the actual key type has **not** been proven. The function also checks param_1[1] against param_1[0x0B] before performing the lookup; the meaning of that guard remains unresolved.
+
+The registry access chain is now better characterized structurally: FUN_00d03110 calls FUN_0137a4e0 to resolve the two-part key to an entry index, then retrieves and reference-counts the stored object pair. This still does not identify the registered subsystem by name.
+
+**Next targeted inspection:** inspect the data at DAT_02af81a8, which FUN_01205580 passes to FUN_00d0ab40 immediately before calling FUN_01482670. Capture the Listing representation (bytes/defined type/string if any) and references to this address. This may identify the registration descriptor or module key associated with the HTTP subsystem. If the data is not self-describing, inspect FUN_00d0ab40 next. Do not label the two-part key as FName without confirming its construction or type.

@@ -1250,3 +1250,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** FUN_00d03110 performs a synchronized keyed-registry lookup: it calls FUN_00ca2ec0, resolves a slot/index with FUN_0137a4e0, reads an entry from a table at object offset +0x0C with 0x18-byte stride, calls FUN_00cac450, then returns either a null output pair or two fields from the stored object while incrementing the second field's reference count. Exact key type and object semantics remain unresolved; the prototype/call argument rendering should be checked. Next inspect FUN_0137a4e0. This is still generic HTTP subsystem access, not an MCP request call edge.
+
+
+**FCB-015 continuation (2026-12-29):** FUN_0137a4e0 performs a hash-table lookup using two 32-bit key components. It hashes their sum, masks by bucket-count-minus-one, follows 0x18-byte entries linked by the index at +0x10, compares both key fields, and returns the entry index or -1. Bucket storage is inline at param_1+0x0C or external via param_1[0x0D]. This is structurally compatible with an FName-like pair but the actual key type is unconfirmed; the guard param_1[1] != param_1[0x0B] is unresolved. Next inspect DAT_02af81a8 and its references, passed by FUN_01205580 to FUN_00d0ab40 immediately before FUN_01482670; inspect FUN_00d0ab40 if the data is not self-describing.
