@@ -505,3 +505,25 @@ The generic module-manager branch has now answered its main question and should 
 **Next targeted inspection:** return to the direct references to FUN_01205580 (the HTTP module accessor). Inspect the caller FUN_01480040, which calls the accessor at 0x01480622 and 0x01480C3C. Decompile the complete function and check for MCP/service route construction, request creation, SetURL, headers, verb and ProcessRequest calls. Treat it as a candidate caller only; its Fortnite MCP role is not established yet. If it is unrelated, choose another caller outside the 0x0120xxxx HTTP implementation and classify it from its own strings and dataflow.
 
 No client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: classify FUN_01480040 as AnalyticsET, not MCP
+
+The owner supplied the full decompilation of FUN_01480040. Its embedded source paths identify it as Unreal Engine's AnalyticsET implementation:
+
+- Engine/Source/Runtime/Analytics/AnalyticsET/Private/AnalyticsET.cpp, source line 0x14E (CollectData logging).
+- The same AnalyticsET.cpp source path at line 0x178 (SendEvent logging).
+
+The function builds analytics request URLs with relative paths:
+- CollectData.1?SessionID=%s&AppID=%s&AppVersion=%s&UserID=%s
+- SendEvent.1?SessionID=%s&AppID=%s&AppVersion=%s&UserID=%s&EventName=%s%s
+
+It builds payload fields including Events, EventName, DateOffset and IsEditor, plus event attributes named AttributeNameN / AttributeValueN. For CollectData it prepares Content-Type: application/json; charset=utf-8. For SendEvent it prepares Content-Type: text/plain. It uses POST and obtains the HTTP module through FUN_01205580 before making virtual HTTP-interface calls.
+
+This is a confirmed higher-level consumer of the generic HTTP module, but it is **analytics telemetry, not Fortnite MCP/profile/service traffic**. Its relative request paths and query parameters are AnalyticsET-specific. Do not treat CollectData.1 or SendEvent.1 as MCP routes, and do not use this function to infer the MCP BaseServiceMcp host.
+
+The caller inspection remains useful because it confirms the HTTP module accessor is used by a distinct engine service layer. It does not close the target MCP-to-HTTP call edge.
+
+**Next targeted inspection:** classify another direct caller of FUN_01205580 outside the AnalyticsET cluster, starting with FUN_0070dbd0 (call site 0x0070dc6b). Decompile the complete function and look for MCP-specific strings/route templates, profile operations, request URL construction, HTTP methods and headers. If it is another unrelated consumer, classify it and move to another caller rather than assuming it is MCP.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

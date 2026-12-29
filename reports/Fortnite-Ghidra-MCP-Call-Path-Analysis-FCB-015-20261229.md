@@ -446,3 +446,12 @@ This strongly matches Unreal FModuleManager's static module-loading / load-with-
 The "HTTP" name key previously constructed in FUN_01205580 is therefore being used to retrieve/load the statically linked HTTP module. The HTTP module initializer previously inspected at FUN_0120e600 installs the HTTP subsystem pointer, constructs its request factory and reads [HTTP] settings.
 
 Next pivot away from generic ModuleManager helpers: inspect FUN_01480040, which calls the HTTP module accessor FUN_01205580 at 0x01480622 and 0x01480C3C. Determine whether this caller belongs to Fortnite's service/MCP path and whether it connects route construction to request creation. Its role is not assumed until decompiled. No local execution, config/PAK change, or network activity occurred.
+
+
+## 21. Follow-up — 2026-12-29: FUN_01480040 is AnalyticsET, not MCP
+
+The owner-provided decompilation of FUN_01480040 contains source paths in Engine/Source/Runtime/Analytics/AnalyticsET/Private/AnalyticsET.cpp and diagnostic messages labelling its request URLs as AnalyticsET CollectData and SendEvent. It constructs CollectData.1 and SendEvent.1 requests with session/application/version/user identifiers and event attributes, sets Content-Type to application/json; charset=utf-8 or text/plain, and uses POST. It obtains the HTTP module through FUN_01205580 before performing virtual HTTP-interface calls.
+
+This confirms FUN_01480040 as an AnalyticsET consumer of the generic HTTP subsystem. It is not the Fortnite MCP/profile service client, and its route fragments must not be conflated with MCP route templates.
+
+Next inspect another direct caller of FUN_01205580 outside this AnalyticsET function, beginning with FUN_0070dbd0 at call site 0x0070dc6b. Look for MCP-specific strings, profile operations, route construction, HTTP verbs and headers. If it is unrelated, classify it and proceed to another caller. No local execution, config/PAK modifications or network activity occurred.
