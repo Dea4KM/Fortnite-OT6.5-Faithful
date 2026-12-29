@@ -455,3 +455,12 @@ The owner-provided decompilation of FUN_01480040 contains source paths in Engine
 This confirms FUN_01480040 as an AnalyticsET consumer of the generic HTTP subsystem. It is not the Fortnite MCP/profile service client, and its route fragments must not be conflated with MCP route templates.
 
 Next inspect another direct caller of FUN_01205580 outside this AnalyticsET function, beginning with FUN_0070dbd0 at call site 0x0070dc6b. Look for MCP-specific strings, profile operations, route construction, HTTP verbs and headers. If it is unrelated, classify it and proceed to another caller. No local execution, config/PAK modifications or network activity occurred.
+
+
+## 22. Follow-up — 2026-12-29: FUN_0070dbd0 is Fortnite health-ping HTTP consumer
+
+The owner-provided decompilation of FUN_0070dbd0 contains the source path FortniteGame/Source/FortniteGame/Private/FortGlobals.cpp and diagnostic "Starting health ping for %s. URL: %s". The function obtains the HTTP subsystem via FUN_01205580 and calls the subsystem vtable at +0x20 for an object/reference-counted pair consistent with an HTTP request. It prepares callback-related data using FUN_006fb8a0 and FUN_006d4be0, copies the supplied URL into a temporary buffer, then invokes request virtual methods at +0x3C, +0x28, +0x24 and +0x38. The +0x24 method receives a four-character UTF-16 buffer from DAT_026efbfc, consistent with a verb setter; +0x38 aligns with the previously identified ProcessRequest slot.
+
+This is a FortniteGame HTTP consumer, but the function identifies itself as a health ping and accepts the URL from its caller. It is not yet proven to be an MCP/profile service operation. The indirect call at +0x3C receives several callback/buffer/timing arguments, and the +0x28 call is rendered without explicit arguments despite the known SetURL slot. The decompiler call signatures are therefore insufficient to prove that the provided URL reaches SetURL.
+
+Next select the indirect calls at request-object offsets +0x3C, +0x28, +0x24 and +0x38 in the Decompiler and copy their Listing assembly with argument setup. Also inspect DAT_026efbfc to identify the verb string. No local execution, config/PAK modification, or network activity occurred.

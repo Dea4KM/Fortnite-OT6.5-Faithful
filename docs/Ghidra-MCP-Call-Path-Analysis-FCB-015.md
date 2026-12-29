@@ -527,3 +527,36 @@ The caller inspection remains useful because it confirms the HTTP module accesso
 **Next targeted inspection:** classify another direct caller of FUN_01205580 outside the AnalyticsET cluster, starting with FUN_0070dbd0 (call site 0x0070dc6b). Decompile the complete function and look for MCP-specific strings/route templates, profile operations, request URL construction, HTTP methods and headers. If it is another unrelated consumer, classify it and move to another caller rather than assuming it is MCP.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: Fortnite health-ping HTTP consumer
+
+The owner supplied the complete decompilation of FUN_0070dbd0. Its embedded source path and diagnostic identify it as FortniteGame code:
+
+- Source: FortniteGame/Source/FortniteGame/Private/FortGlobals.cpp
+- Diagnostic: "Starting health ping for %s. URL: %s"
+
+The function accepts two string-like structures after its this pointer. The diagnostic uses one as the health-ping identifier and the other as the URL. It obtains the HTTP subsystem through FUN_01205580 and invokes the subsystem object's virtual method at offset +0x20, which returns an object/reference-counted pair consistent with a newly created HTTP request.
+
+It then:
+- prepares a callback path involving FUN_006fb8a0 and FUN_006d4be0;
+- copies the supplied URL string into a temporary buffer and passes that buffer, its length, callback-related data and timing data through the callback/helper setup;
+- invokes additional HTTP request virtual methods at offsets +0x28, +0x24 and +0x38;
+- passes a four-character UTF-16 buffer sourced from DAT_026efbfc to the +0x24 method, consistent with configuring the HTTP verb;
+- finally invokes the +0x38 method, which aligns with the previously identified ProcessRequest slot on the WinINet request vtable.
+
+This is the first inspected consumer from FortniteGame source, rather than a generic Engine module. It confirms that FortniteGame uses the shared HTTP subsystem for a health-ping request. It is not yet evidence that this specific request is an MCP/profile operation. The function calls itself a health ping, and its URL is supplied by the caller rather than constructed from a known MCP route here.
+
+### Remaining ambiguity in this decompilation
+
+The indirect call at request vtable offset +0x3C receives several callback/buffer/timing arguments; the decompiler does not expose a reliable recovered method signature for it. The URL buffer is passed through this callback/helper sequence. A later call at offset +0x28 is rendered with no explicit arguments despite the earlier identification of that slot as SetURL. The call-site ABI/prototype therefore needs inspection in Listing before claiming that this function directly calls SetURL with the supplied URL. Likewise the exact HTTP verb string at DAT_026efbfc is not yet decoded.
+
+**Next targeted inspection:** in the Decompiler, select each of these indirect-call statements and let Ghidra synchronize the Listing cursor:
+- request vtable offset +0x3C
+- request vtable offset +0x28
+- request vtable offset +0x24
+- request vtable offset +0x38
+
+Copy the assembly around those call sites, including argument setup and the CALL instructions. This will resolve the actual request-interface method mapping and show whether the supplied health-ping URL reaches SetURL. Also inspect the bytes at DAT_026efbfc after the call ABI is understood to identify the verb. If this path turns out to be only a generic health check, move to another FortniteGame caller that references the MCP route/config properties.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
