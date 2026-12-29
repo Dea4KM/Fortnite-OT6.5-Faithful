@@ -360,3 +360,12 @@ This is consistent with a synchronized registry or module-interface lookup, but 
 FUN_01205580 calls FUN_00d0ab40(&DAT_02af81a8,1,1) before FUN_01482670 when the HTTP subsystem global is null, then returns DAT_03238e14. This suggests a registration/lookup sequence for the HTTP subsystem accessor. The identity of DAT_02af81a8 and the registry key/arguments remain unresolved.
 
 Next inspect FUN_00d03110, the helper producing the returned pointer. No local launch, config/PAK changes, or network activity occurred.
+
+
+## 12. Follow-up — 2026-12-29: registry entry lookup helper
+
+The owner-provided decompilation of FUN_00d03110 shows a synchronized keyed lookup. It calls FUN_00ca2ec0, uses FUN_0137a4e0 to resolve an index from the supplied key, accesses a registry table at object offset +0x0C with 0x18-byte entries, and calls FUN_00cac450 before returning. On a miss it zeros the output pair. On a hit it copies two fields from the stored object and increments the reference count associated with the second field.
+
+This strongly supports a registry lookup returning a managed/reference-counted object pair. The exact key type, registry semantics, and lock helper identities remain unverified. The Ghidra prototype/call argument rendering should be treated cautiously until the key arguments are checked.
+
+Next inspect FUN_0137a4e0, which resolves the supplied key to a table index. This remains generic HTTP subsystem access/registration; it does not yet establish a Fortnite MCP request edge. No client launch, config or PAK change, or network activity occurred.

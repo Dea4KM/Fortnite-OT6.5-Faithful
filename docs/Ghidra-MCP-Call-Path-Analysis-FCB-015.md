@@ -297,3 +297,27 @@ The relationship to HTTP remains indirect: FUN_01205580 invokes FUN_00d0ab40(&DA
 **Next targeted inspection:** decompile FUN_00d03110, which produces the pointer returned by FUN_01482670. After that, inspect FUN_00d040a0 if needed to understand how the managed reference is obtained. Also inspect the data/type at DAT_02af81a8 if the registry key remains unclear. Do not equate this generic registry mechanism with the Fortnite MCP request path until a concrete caller/consumer establishes that link.
 
 No client launch, config or PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: registry entry lookup helper
+
+The owner supplied the decompilation of FUN_00d03110. Its visible behavior is:
+
+- calls FUN_00ca2ec0 before examining the registry structure;
+- calls FUN_0137a4e0 with the supplied key components to obtain a slot/index;
+- addresses an entry using a base pointer at this+0x0C and a 0x18-byte entry stride;
+- obtains a stored object/reference from the entry;
+- calls FUN_00cac450 before returning;
+- on a miss, writes two null values to the output pair;
+- on a hit, copies two fields from the stored object into the output pair and increments a reference count associated with the second field.
+
+This is strong evidence for a synchronized keyed-registry lookup that returns a managed/reference-counted object pair. The exact data types, key semantics, and meanings of the lock helpers have not been independently recovered. The function's current Ghidra prototype/call mapping should also be treated cautiously because FUN_01482670's decompiler call rendering does not expose all apparent parameters cleanly.
+
+The HTTP accessor chain is now:
+- FUN_01205580 checks global DAT_03238e14 and calls FUN_00d0ab40(&DAT_02af81a8,1,1) followed by FUN_01482670 if null;
+- FUN_01482670 checks/obtains a registry entry using FUN_00d03e30 and FUN_00d040a0, then calls FUN_00d03110 and releases a temporary reference;
+- FUN_00d03110 performs the synchronized indexed lookup and returns a reference-counted object pair.
+
+**Next targeted inspection:** examine FUN_0137a4e0, which resolves the supplied key to a registry slot/index. This may reveal whether the key is a name, type identifier, or another registration key. Keep the module-manager interpretation provisional until the key type and caller context are established. This is still generic subsystem registration/access, not a Fortnite MCP request call edge.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

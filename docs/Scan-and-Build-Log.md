@@ -1247,3 +1247,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** FUN_01482670, called by the HTTP subsystem accessor when DAT_03238e14 is null, follows a keyed lookup pattern: it checks for an entry with FUN_00d03e30, conditionally obtains a managed/reference-counted object via FUN_00d040a0, obtains the returned pointer via FUN_00d03110, then releases the temporary reference. This is consistent with synchronized registry/module-interface lookup, but helper semantics are not verified. Next inspect FUN_00d03110. DAT_02af81a8 and the actual registry key remain unresolved.
+
+
+**FCB-015 continuation (2026-12-29):** FUN_00d03110 performs a synchronized keyed-registry lookup: it calls FUN_00ca2ec0, resolves a slot/index with FUN_0137a4e0, reads an entry from a table at object offset +0x0C with 0x18-byte stride, calls FUN_00cac450, then returns either a null output pair or two fields from the stored object while incrementing the second field's reference count. Exact key type and object semantics remain unresolved; the prototype/call argument rendering should be checked. Next inspect FUN_0137a4e0. This is still generic HTTP subsystem access, not an MCP request call edge.
