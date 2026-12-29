@@ -426,3 +426,10 @@ This is consistent with a registry presence/readiness predicate for the "HTTP" n
 When the check is false, FUN_01482670 calls FUN_00d040a0, then later calls FUN_00d03110 to retrieve a managed/reference-counted object pair. This resembles a module/subsystem resolution path, but the exact class and source-level symbols remain unknown.
 
 Next inspect FUN_00d040a0, the conditional helper called when the HTTP entry check returns false. Preserve the relevant Listing/caller context due to the incomplete current prototype for FUN_01482670. No client launch, config/PAK change, or network activity occurred.
+
+
+## 19. Follow-up — 2026-12-29: conditional registry-resolution wrapper
+
+The owner-provided decompilation of FUN_00d040a0 shows a thin wrapper: call FUN_00ca23e0, forward the first three arguments plus both the address and value of a local fourth argument to FUN_00d040d0, then return param_1. The meanings of FUN_00ca23e0 and the argument roles remain unresolved. The current Ghidra prototype/call mapping should be checked against Listing before assigning source-level semantics.
+
+The substantive work is in FUN_00d040d0. Next decompile that helper and inspect its entry Listing if necessary. No local execution, config/PAK modification, or network activity occurred.

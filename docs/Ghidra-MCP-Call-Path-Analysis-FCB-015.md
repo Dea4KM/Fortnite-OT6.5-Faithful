@@ -453,3 +453,25 @@ This strongly resembles a module/subsystem manager lookup with a conditional res
 **Next targeted inspection:** inspect FUN_00d040a0, the helper called by FUN_01482670 when the "HTTP" registry check returns false. Determine whether it loads, creates, registers, or retrieves the named subsystem. Preserve its caller/callee Listing context because the Ghidra prototype for FUN_01482670 is incomplete and its stack arguments were recovered from assembly.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: conditional registry-resolution wrapper
+
+The owner supplied the decompilation of FUN_00d040a0:
+
+~~~cpp
+undefined4 FUN_00d040a0(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+{
+  FUN_00ca23e0();
+  FUN_00d040d0(param_1,param_2,param_3,&param_4,param_4);
+  return param_1;
+}
+~~~
+
+This is a thin wrapper. It calls FUN_00ca23e0, delegates the substantive operation to FUN_00d040d0, and returns param_1. The inner helper receives the first three arguments, the address of the fourth local argument, and the fourth argument value. The exact meanings of FUN_00ca23e0 and the argument roles are not yet established; the current Ghidra prototype/call mapping should be checked against Listing before assigning source-level semantics.
+
+This wrapper does not itself show whether the operation loads, creates, registers, or retrieves the HTTP subsystem. The decisive work is in FUN_00d040d0.
+
+**Next targeted inspection:** decompile FUN_00d040d0 and, if its prototype obscures the arguments, inspect its entry Listing alongside the call from FUN_00d040a0. Do not infer the role of FUN_00ca23e0 from this wrapper alone.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

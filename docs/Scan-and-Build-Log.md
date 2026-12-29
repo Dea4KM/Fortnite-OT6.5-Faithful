@@ -1267,3 +1267,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** FUN_00d03e30 searches the registry for the two-word HTTP name key under a lock, obtains the entry's stored wrapper/object pointer, and tests the object's +0x1C field. Its return low byte is normalized to false when the entry is absent or the field is zero, and true when the entry exists and the field is nonzero; FUN_01482670 consumes it as a char. This is a registry presence/readiness predicate, but the +0x1C field's semantic name remains unknown. If false, FUN_01482670 calls FUN_00d040a0, then later obtains the managed interface through FUN_00d03110. Next inspect FUN_00d040a0 to establish its role in the conditional resolution path.
+
+
+**FCB-015 continuation (2026-12-29):** FUN_00d040a0 is a wrapper: it calls FUN_00ca23e0, forwards its first three parameters plus the address and value of its fourth local argument to FUN_00d040d0, and returns param_1. The argument roles and FUN_00ca23e0 semantics remain unresolved. Next inspect FUN_00d040d0 and compare its entry Listing with the call site before assigning behavior.
