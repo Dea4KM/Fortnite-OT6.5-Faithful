@@ -560,3 +560,27 @@ The indirect call at request vtable offset +0x3C receives several callback/buffe
 Copy the assembly around those call sites, including argument setup and the CALL instructions. This will resolve the actual request-interface method mapping and show whether the supplied health-ping URL reaches SetURL. Also inspect the bytes at DAT_026efbfc after the call ABI is understood to identify the verb. If this path turns out to be only a generic health check, move to another FortniteGame caller that references the MCP route/config properties.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: health-ping SetURL call confirmed in Listing
+
+The owner supplied the Listing around the request calls in FUN_0070dbd0:
+
+~~~asm
+0070dd13  MOV EAX,dword ptr [EBX]
+0070dd15  MOV ECX,EBX
+0070dd17  PUSH dword ptr [ESP + 0x2C]
+0070dd1B  CALL dword ptr [EAX + 0x28]
+~~~
+
+This confirms that the call at request vtable offset +0x28 is not parameterless: the caller pushes one explicit stack argument. EBX is the request-object receiver in this block (the decompiler's corresponding request pointer is piVar2); ECX is set to EBX as this, and the call dispatches through the request vtable's +0x28 slot previously identified as SetURL. This resolves the apparent discrepancy in the decompiler, which rendered the indirect call with no explicit arguments.
+
+The function's initial diagnostic labels param_2 as the URL ("Starting health ping for %s. URL: %s", with the URL represented by param_2), while param_3 is the health-ping name/identifier. Later it copies param_3 to a temporary buffer before the callback/helper call, then invokes SetURL with the stack argument at ESP+0x2C. This is consistent with the URL parameter being supplied to SetURL, but the exact relationship between that stack slot and the original param_2 should still be confirmed by tracing the stack slot's initialization or correcting the prototype.
+
+The subsequent call sequence in the full decompilation uses request vtable offset +0x24 with a four-character UTF-16 value sourced from DAT_026efbfc, then calls the request vtable at +0x38, consistent with SetVerb followed by ProcessRequest. The verb bytes have not yet been decoded.
+
+This establishes that FortniteGame's health-ping implementation constructs and processes an HTTP request with an explicit SetURL call. It remains a health-ping service call, not yet identified as an MCP profile/service route.
+
+**Next targeted inspection:** inspect direct references/callers to FUN_0070dbd0 and determine how its URL argument (param_2) is constructed. Also inspect the bytes at DAT_026efbfc to identify the four-character HTTP verb. The caller-supplied URL and route may establish the service being pinged, but do not assume it is MCP until route/config evidence supports that.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

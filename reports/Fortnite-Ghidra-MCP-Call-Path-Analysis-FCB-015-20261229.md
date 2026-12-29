@@ -464,3 +464,14 @@ The owner-provided decompilation of FUN_0070dbd0 contains the source path Fortni
 This is a FortniteGame HTTP consumer, but the function identifies itself as a health ping and accepts the URL from its caller. It is not yet proven to be an MCP/profile service operation. The indirect call at +0x3C receives several callback/buffer/timing arguments, and the +0x28 call is rendered without explicit arguments despite the known SetURL slot. The decompiler call signatures are therefore insufficient to prove that the provided URL reaches SetURL.
 
 Next select the indirect calls at request-object offsets +0x3C, +0x28, +0x24 and +0x38 in the Decompiler and copy their Listing assembly with argument setup. Also inspect DAT_026efbfc to identify the verb string. No local execution, config/PAK modification, or network activity occurred.
+
+
+## 23. Follow-up — 2026-12-29: health-ping SetURL call confirmed in Listing
+
+The owner-provided Listing at 0x0070dd13–0x0070dd1B shows MOV EAX,[EBX], MOV ECX,EBX, PUSH [ESP+0x2C], then CALL [EAX+0x28]. This confirms that the request-vtable +0x28 call has an explicit stack argument even though the decompiler rendered it with no arguments. EBX is the request-object receiver in this block (corresponding to request pointer piVar2), and ECX is set to that object as this. The +0x28 slot was previously identified as SetURL.
+
+The initial diagnostic labels param_2 as the URL and param_3 as the health-ping identifier. The function later copies param_3 to a temporary buffer before callback setup, then calls SetURL with the stack value at ESP+0x2C. This is consistent with param_2 being passed to SetURL, but the precise stack-slot-to-parameter mapping needs confirmation from the slot's initialization or a corrected signature.
+
+The later calls at +0x24 and +0x38 are consistent with SetVerb and ProcessRequest; DAT_026efbfc supplies the four-character UTF-16 verb value, whose bytes are still unknown. This is a FortniteGame health-ping HTTP request, not yet an identified MCP route.
+
+Next inspect direct callers of FUN_0070dbd0 to trace the URL argument, and inspect DAT_026efbfc bytes to decode the verb. Do not label the health-ping route as MCP without evidence.
