@@ -1182,3 +1182,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** Inspected vtable entry `LAB_0120cb20` (+0x28). It calls `FUN_012028e0(param_1)`, passes the result to `FUN_01203140`, then performs cleanup. No direct writes to request URL offsets `+0x0C` / `+0x10` are visible. Function role is unresolved; next inspect `FUN_012028e0` because it receives the request object. URL setter and MCP host remain unknown.
+
+
+**FCB-015 continuation (2026-12-29):** `FUN_012028e0` was inspected. It copies a UTF-16 string from a source string structure into a separate destination structure, stores pointer/length/capacity in destination members 0–2, clears member 3, zeroes a 0x3c-byte following region, and initializes additional state fields. This is consistent with a temporary string-backed parser/state object; it does not establish a write to the HTTP request URL fields at `+0x0C` / `+0x10`. Next inspect `FUN_01203140`, its immediate consumer in `LAB_0120cb20`. The URL setter and MCP host remain unknown.

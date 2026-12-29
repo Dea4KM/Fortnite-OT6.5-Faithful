@@ -133,3 +133,17 @@ The function at vtable entry `LAB_0120cb20` (object vtable offset `+0x28`) was i
 This is **not identified as the URL setter**. The purpose of this method remains unresolved because the semantics of `FUN_012028e0` and `FUN_01203140` have not yet been established, and the decompiler output includes stack locals whose initialization/ownership is not clear from this function alone.
 
 **Next targeted inspection:** examine `FUN_012028e0` first, because it receives `param_1` from this vtable method. Determine whether it reads the request URL, constructs a temporary URL-related object, or performs another operation. Do not infer the meaning from the vtable slot alone. The raw URL writer at `+0x0C` / `+0x10` remains unidentified; MCP base hostname and direct MCP-to-WinINet linkage remain unresolved.
+
+
+## Follow-up — 2026-12-29: temporary string-backed structure initializer
+
+The helper `FUN_012028e0`, called by the vtable method `LAB_0120cb20`, was inspected. Its decompiler signature is `undefined4 *__thiscall FUN_012028e0(undefined4 *param_1, undefined4 *param_2)`. The visible body:
+
+- allocates/copies a UTF-16 string from the source structure (`param_2[0]` pointer, `param_2[1]` length) into the destination structure;
+- stores the string pointer, length, and capacity in destination members `param_1[0..2]`;
+- clears `param_1[3]` and zeroes a following 0x3c-byte region beginning at `param_1 + 4`;
+- initializes additional state fields, including `param_1[0x1d] = 0xffffffff`.
+
+This is consistent with initialization of a temporary string-backed parsing/state structure. It is not evidence that the HTTP request object's raw URL fields at `+0x0C` / `+0x10` are written: the function's destination is a separate structure, and the calling method's stack temporaries/thiscall argument mapping should be resolved before assigning a stronger semantic label. No claim is made that the copied input string is the final MCP URL.
+
+**Next targeted inspection:** examine `FUN_01203140`, the immediate consumer in `LAB_0120cb20`. Determine whether it parses or transforms this temporary string-backed structure, and whether it returns/produces any request URL data. The actual writer of request-object offsets `+0x0C` / `+0x10` remains unidentified. MCP base hostname and direct MCP-to-WinINet linkage also remain unresolved.
