@@ -1185,3 +1185,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** `FUN_012028e0` was inspected. It copies a UTF-16 string from a source string structure into a separate destination structure, stores pointer/length/capacity in destination members 0–2, clears member 3, zeroes a 0x3c-byte following region, and initializes additional state fields. This is consistent with a temporary string-backed parser/state object; it does not establish a write to the HTTP request URL fields at `+0x0C` / `+0x10`. Next inspect `FUN_01203140`, its immediate consumer in `LAB_0120cb20`. The URL setter and MCP host remain unknown.
+
+
+**FCB-015 continuation (2026-12-29):** Inspected `FUN_01203140`, called in the `LAB_0120cb20` branch. It copies a UTF-16 string-backed structure, updates length/capacity, clears a member and zeroes a following 0x3c-byte region. Along with `FUN_012028e0`, this is temporary structure copy/initialization, not evidence of writes to HTTP request URL fields `+0x0C` / `+0x10`. Stop pursuing this branch absent new cross-references; inspect `FUN_0120c730` (vtable +0x2C) next. MCP host and direct dispatch-to-transport linkage remain unresolved.

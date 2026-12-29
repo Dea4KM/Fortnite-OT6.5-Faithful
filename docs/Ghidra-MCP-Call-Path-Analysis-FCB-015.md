@@ -147,3 +147,12 @@ The helper `FUN_012028e0`, called by the vtable method `LAB_0120cb20`, was inspe
 This is consistent with initialization of a temporary string-backed parsing/state structure. It is not evidence that the HTTP request object's raw URL fields at `+0x0C` / `+0x10` are written: the function's destination is a separate structure, and the calling method's stack temporaries/thiscall argument mapping should be resolved before assigning a stronger semantic label. No claim is made that the copied input string is the final MCP URL.
 
 **Next targeted inspection:** examine `FUN_01203140`, the immediate consumer in `LAB_0120cb20`. Determine whether it parses or transforms this temporary string-backed structure, and whether it returns/produces any request URL data. The actual writer of request-object offsets `+0x0C` / `+0x10` remains unidentified. MCP base hostname and direct MCP-to-WinINet linkage also remain unresolved.
+
+
+## Follow-up — 2026-12-29: temporary structure copy/reset helper
+
+The immediate consumer `FUN_01203140` from the `LAB_0120cb20` branch was inspected. It copies a string-backed structure from `param_2` to `param_1`: it resizes the destination buffer when needed, copies the UTF-16 data, updates destination length/capacity (`param_1[1]` and `param_1[2]`), clears `param_1[3]`, calls `FUN_00d060d0()`, and zeroes a following 0x3c-byte region beginning at `param_1 + 4`.
+
+Together with `FUN_012028e0`, this indicates that the inspected `LAB_0120cb20` branch is manipulating/initializing a temporary string-backed structure. Neither inspected body demonstrates a write to the HTTP request object's confirmed raw URL members at `+0x0C` / `+0x10`. The branch is therefore not presently useful for locating the request URL setter and should not be pursued further without a new cross-reference.
+
+**Next direction:** stop expanding this temporary-structure branch. Continue with the remaining HTTP request vtable methods, beginning with `FUN_0120c730` (vtable offset `+0x2C`), and classify its actual field reads/writes. The goal remains to identify a method that writes both the URL pointer and length on the request object. The MCP base hostname and direct MCP-dispatcher-to-WinINet linkage remain unresolved.
