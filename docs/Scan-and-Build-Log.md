@@ -1191,3 +1191,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** `FUN_0120c730` (vtable +0x2C) copies a variable-length buffer into members `this+0xDC` (pointer), `this+0xE0` (size), and `this+0xE4` (capacity). This pairs with `LAB_01206510` and `FUN_01206710`. The buffer's semantic role is unknown; do not identify it as request or response content until its consumers are traced. It does not write URL members `+0x0C` / `+0x10`. Next inspect `LAB_0120c8a0` (vtable +0x30). URL setter and MCP host remain unresolved.
+
+
+**FCB-015 continuation (2026-12-29):** `LAB_0120c8a0` (vtable +0x30) accepts a UTF-16 string-like input, passes it through `FUN_00ca16a0`, and copies the resulting temporary buffer into the request object's existing `this+0xDC` buffer using stored size `this+0xE0`. Together with `FUN_0120c730` (raw variable-length buffer setter), this is strongly consistent with `SetContentAsString` paired with `SetContent`; exact conversion/encoding is not confirmed. The method does not write URL fields `+0x0C` / `+0x10`. Next inspect `FUN_0120ca70` or search remaining vtable methods for writes to the URL pair. MCP host and direct MCP-to-WinINet linkage remain unresolved.

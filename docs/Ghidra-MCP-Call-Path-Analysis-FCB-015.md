@@ -165,3 +165,12 @@ Together with `FUN_012028e0`, this indicates that the inspected `LAB_0120cb20` b
 This confirms the relation to `LAB_01206510` (returns the address `this+0xDC`) and `FUN_01206710` (reads `this+0xE0`). The exact semantic role of the buffer is unknown. It should not be labelled as a request body or response body until its consumers are traced. This setter does not write the confirmed raw URL members `+0x0C` / `+0x10`.
 
 Next inspect `LAB_0120c8a0` (vtable offset `+0x30`) and classify its actual field reads/writes. The URL setter, MCP base hostname, and direct MCP-dispatcher-to-WinINet linkage remain unresolved.
+
+
+## Follow-up — 2026-12-29: string-to-buffer content path at vtable +0x30
+
+`LAB_0120c8a0` (vtable entry at offset `+0x30`) receives a string-like input, selects its UTF-16 data pointer (or an empty-string literal), determines the NUL-terminated character count, and passes the string and count to `FUN_00ca16a0`. It then copies the resulting temporary buffer into the request object's existing buffer at `this+0xDC`, using the stored byte count at `this+0xE0` as the copy size. Temporary conversion state is cleaned up afterwards.
+
+This method operates on the same `+0xDC` / `+0xE0` buffer populated by `FUN_0120c730`. Given that `FUN_0120c730` accepts a raw variable-length buffer while `LAB_0120c8a0` accepts a UTF-16 string and converts it before copying, the pair is strongly consistent with the Unreal HTTP request content APIs `SetContent` and `SetContentAsString`, respectively. The exact conversion helper behavior, output encoding, and full API naming are not independently confirmed from this function alone. Do not treat the buffer encoding as proven.
+
+No writes to the raw URL pointer/length at `this+0x0C` / `this+0x10` occur in this method. The URL setter remains unidentified. Next inspect `FUN_0120ca70` (vtable +0x34) and/or search the remaining request vtable methods for stores to the URL pair. MCP base hostname and the direct MCP-dispatcher-to-WinINet link also remain unresolved.
