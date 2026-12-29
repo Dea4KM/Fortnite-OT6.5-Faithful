@@ -498,3 +498,14 @@ This does not establish that either dynamic URL is an MCP host or MCP profile ro
 ### Next action
 
 Resolve the two service-provider virtual methods and their returned strings, then decode `DAT_026efbfc` to identify the health-ping HTTP verb. Continue a separate search for Fortnite MCP route/config consumers.
+
+
+## Follow-up — 2026-12-29: health-check HTTP verb confirmed as GET
+
+The owner inspected the bytes at `DAT_026efbfc`, the 8-byte value passed by `FUN_0070dbd0` to the request's SetVerb slot. The observed bytes at successive UTF-16 code-unit positions are `47` (`G`), `45` (`E`), `54` (`T`), and `00` (null terminator). The complete UTF-16LE string is therefore `GET\0`.
+
+This confirms that `FUN_0070dbd0` submits HTTP GET health checks. In `FUN_006fafd0`, the three health-check identifiers are `Internet`, `FortniteService`, and `IdentityService`. The Internet check uses the literal URL `http://www.unrealengine.com`; the other two URLs are returned dynamically by service-object virtual methods at vtable offset `+0x1C`.
+
+The health-check verb and the Internet endpoint are confirmed. The dynamic FortniteService and IdentityService endpoint values remain unknown. No evidence yet identifies either endpoint as an MCP host or MCP route; the direct MCP-to-HTTP request edge remains unresolved.
+
+The health-check verb subtask is complete. Continue tracing MCP-specific route/config consumers separately.
