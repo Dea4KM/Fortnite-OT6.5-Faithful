@@ -39,6 +39,7 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-012 | [Complete main-root PE inventory and identifier scan](Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md) |
 | FCB-013 | [First 300-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete 346-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md) |
 | FCB-014 | [Static-analysis tool inventory](Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md) |
+| FCB-015 | [Ghidra MCP call-path and HTTP transport analysis](Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md) |
 | FCB-016 | [External OT6.5 source research and MCP redirect](Fortnite-External-OT65-Research-FCB-016-20261229.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
@@ -46,4 +47,4 @@ Use the corresponding FCB dossier in `docs/` for interpretation and limitations;
 
 ## Next investigation
 
-FCB-016's public-source research is archived. LAB_0120cb20 is a high-confidence SetURL candidate from the matching public FHttpRequestWinInet method order, and a community OT6.5 restoration documents a [OnlineSubsystemMcp.BaseServiceMcp] _p.pak redirect to a chosen local host. Neither has yet been validated on the main-root CL2870186 target. The next controlled task is a disposable-copy redirect smoke test with a local HTTP logger; then begin the local backend foundation. Keep the final SetURL ABI check narrow and do not contact retired production endpoints.
+FCB-015's targeted Ghidra analysis now confirms LAB_0120cb20 as SetURL from its argument and destination dataflow, and traces HTTP subsystem initialization through FUN_0120e600 and its request factory. The runtime HTTP implementation selection and direct MCP-to-factory call edge remain unresolved. FCB-016's public-source research also documents a [OnlineSubsystemMcp.BaseServiceMcp] _p.pak redirect from a related OT6.5 build. The next Ghidra check is the References To list for FUN_0120e600; in parallel, validate the redirect on a disposable CL2870186 copy with a local HTTP logger. Do not contact retired production endpoints.

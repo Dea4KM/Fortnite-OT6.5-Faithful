@@ -300,3 +300,45 @@ FCB-016 compared the target vtable against a public SDK declaration of FHttpRequ
 This is cross-build third-party SDK corroboration, not an Epic source drop for the exact CL2870186 executable. The LAB_0120cb20 decompiler body and inferred prototype have not yet been resolved enough to claim direct observation of writes to this+0x0C / this+0x10. Next, correct its prototype to the equivalent of SetURL(FString*) or inspect call sites/assembly to verify its parameter and field effects. Do not continue arbitrary vtable enumeration.
 
 FCB-016 also identifies a documented OT6.5 configuration redirect: a public restoration project's patch-Pak tool adds [OnlineSubsystemMcp.BaseServiceMcp] Protocol="http" Domain="<host:port>", routing all MCP service URL templates to a chosen local endpoint. The original CL2870186 DefaultEngine.ini report does not list this section, but the client includes BaseServiceMcp.QueryBackendVersion and uses relative MCP route templates; support for an appended section is plausible and testable. This means Epic's retired production hostname is not a necessary prerequisite if the local redirect works. The published redirect procedure is from a related but different OT6.5 build, so test it on a disposable CL2870186 copy and do not transfer the external project's addresses or binaries.
+
+
+## 9. Follow-up — 2026-12-29: SetURL and HTTP subsystem initialization
+
+### SetURL direct dataflow
+
+The owner supplied the Listing excerpt for LAB_0120cb20. The key instructions are:
+
+~~~asm
+0120cb34  MOV EAX,dword ptr [ESP + 0x90]
+0120cb3c  MOV ESI,ECX
+0120cb3e  LEA ECX,[ESP + 0x4]
+0120cb42  PUSH EAX
+0120cb43  CALL FUN_012028e0
+0120cb48  PUSH EAX
+0120cb49  LEA ECX,[ESI + 0x0C]
+0120cb4c  CALL FUN_01203140
+~~~
+
+ECX is preserved as the request object's this pointer. The explicit string argument is read from the stack and copied to a temporary structure by FUN_012028e0. The returned structure is then copied into the member at this+0x0C by FUN_01203140. That helper updates the string pointer, length, and capacity.
+
+This confirms LAB_0120cb20 as SetURL. The URL member is an FString-style triplet at this+0x0C (pointer), this+0x10 (length), and this+0x14 (capacity). This supplements the already confirmed URL getter and ProcessRequest consumer.
+
+### HTTP subsystem initializer
+
+FUN_0120e600 initializes the HTTP subsystem object. The owner-provided decompilation shows it:
+- stores the object pointer in DAT_03238e14;
+- writes 0x40000 at object offset +0x24 (semantics unresolved);
+- calls FUN_012079f0 (semantics unresolved);
+- attempts an alternate allocation/initialization via FUN_01201ff0 when DAT_03166d7c is nonzero;
+- otherwise, or if the factory field at +0x08 remains null, allocates 0x2C bytes and constructs the request factory with FUN_01202360;
+- reads HTTP configuration values from the HTTP section.
+
+Observed config defaults passed into the readers: HttpTimeout=300.0, HttpConnectionTimeout=-1.0, HttpReceiveTimeout=-1.0, HttpSendTimeout=-1.0, HttpMaxConnectionsPerServer=16, bEnableHttp=true, bUseNullHttp=false, and HttpDelayTime=0. These values can be overridden by configuration; effective runtime values have not been measured.
+
+FUN_01202360 installs factory vtable 0x02b020dc. Its virtual factory method at 0x02b02118 (FUN_01203830) selects a request implementation using bUseNullHttp (param_1+0x29) and DAT_03166d7c: Null/alternate branches call FUN_01202760 or FUN_012020a0; the branch where bUseNullHttp is false and DAT_03166d7c is false constructs the WinINet implementation using FUN_012023c0. The meaning of DAT_03166d7c and the alternate implementations remains unresolved, so the active runtime implementation must not be assumed.
+
+### Next inspection
+
+Inspect References To FUN_0120e600 to identify the module owner/initializer. Then trace the Fortnite MCP/BaseServiceMcp path into this request factory. The MCP base hostname and direct MCP-to-HTTP-factory call edge remain unresolved.
+
+No local client launch, PAK/config modification, network traffic, or proprietary-file upload occurred during this step.

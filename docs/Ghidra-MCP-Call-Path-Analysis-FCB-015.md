@@ -191,3 +191,74 @@ FCB-016 compared the target vtable against a public SDK declaration of FHttpRequ
 This is cross-build third-party SDK corroboration, not an Epic source drop for the exact CL2870186 executable. The LAB_0120cb20 decompiler body and inferred prototype have not yet been resolved enough to claim direct observation of writes to this+0x0C / this+0x10. Next, correct its prototype to the equivalent of SetURL(FString*) or inspect call sites/assembly to verify its parameter and field effects. Do not continue arbitrary vtable enumeration.
 
 FCB-016 also identifies a documented OT6.5 configuration redirect: a public restoration project's patch-Pak tool adds [OnlineSubsystemMcp.BaseServiceMcp] Protocol="http" Domain="<host:port>", routing all MCP service URL templates to a chosen local endpoint. The original CL2870186 DefaultEngine.ini report does not list this section, but the client includes BaseServiceMcp.QueryBackendVersion and uses relative MCP route templates; support for an appended section is plausible and testable. This means Epic's retired production hostname is not a necessary prerequisite if the local redirect works. The published redirect procedure is from a related but different OT6.5 build, so test it on a disposable CL2870186 copy and do not transfer the external project's addresses or binaries.
+
+
+## Follow-up — 2026-12-29: SetURL body and HTTP module initialization
+
+### LAB_0120cb20 confirmed as SetURL
+
+The owner supplied the Listing instructions for the vtable method at address 0x0120cb20:
+
+~~~asm
+0120cb34  MOV EAX,dword ptr [ESP + 0x90]
+0120cb3c  MOV ESI,ECX
+0120cb3e  LEA ECX,[ESP + 0x4]
+0120cb42  PUSH EAX
+0120cb43  CALL FUN_012028e0
+0120cb48  PUSH EAX
+0120cb49  LEA ECX,[ESI + 0x0C]
+0120cb4c  CALL FUN_01203140
+~~~
+
+The function preserves the incoming object pointer from ECX in ESI, reads the explicit stack argument, builds a temporary string-backed structure using FUN_012028e0, then passes that result to FUN_01203140 with destination this+0x0C.
+
+The previously inspected FUN_01203140 copies the string-backed structure into its destination and updates its pointer, length, and capacity. This establishes that LAB_0120cb20 assigns the request URL member at this+0x0C; its FString storage tuple is:
+- this+0x0C: data pointer;
+- this+0x10: current character count;
+- this+0x14: allocated capacity.
+
+Combined with the URL getter FUN_025b06c0, ProcessRequest's consumption of this member, the vtable slot order, and the SetURL-like dataflow, LAB_0120cb20 is now **confirmed as the SetURL method** for the inspected request class. This closes the earlier uncertainty about the function's role. The exact source parameter is passed as a string-backed structure pointer; no Epic symbol/PDB name was recovered.
+
+### HTTP module initialization: FUN_0120e600
+
+The function initializes an HTTP subsystem object and its request-factory field:
+
+- Stores param_1 in global DAT_03238e14.
+- Writes 0x40000 to param_1+0x24; the meaning of this field/flag remains unresolved.
+- Calls FUN_012079f0; its role was not established.
+- If DAT_03166d7c is nonzero, it attempts to allocate 0x70 bytes and initialize an alternate object with FUN_01201ff0.
+- If the request-factory field at param_1+0x08 is still null, it attempts to allocate 0x2C bytes and initializes the factory with FUN_01202360.
+- Loads HTTP settings through the configuration helpers for section HTTP.
+
+The observed default values passed to the config readers are:
+
+| Setting | Default before config override |
+|---|---:|
+| HttpTimeout | 300.0 seconds |
+| HttpConnectionTimeout | -1.0 |
+| HttpReceiveTimeout | -1.0 |
+| HttpSendTimeout | -1.0 |
+| HttpMaxConnectionsPerServer | 16 |
+| bEnableHttp | true |
+| bUseNullHttp | false |
+| HttpDelayTime | 0 |
+
+These are constructor defaults supplied to the config-reading calls, not proof that no INI or runtime override is applied. The actual effective values on startup remain unverified.
+
+### Factory-to-request implementation selection
+
+FUN_01202360 installs vtable PTR_FUN_02b020dc on the factory object. That table contains LAB_01203830 at address 0x02b02118 (offset +0x3C from the table base). The owner-provided decompiler output for FUN_01203830 shows that this virtual method creates a reference-counted request object and selects an implementation using the bUseNullHttp member at param_1+0x29 and global DAT_03166d7c:
+
+- When bUseNullHttp is true, it allocates 0x84 bytes and calls FUN_01202760.
+- Otherwise, when DAT_03166d7c is false, it allocates 0x124 bytes and calls FUN_012023c0, the previously identified WinINet request constructor.
+- Otherwise, it allocates 0xAC bytes and calls FUN_012020a0.
+
+The meaning of DAT_03166d7c and the identity/semantics of the FUN_012020a0 and FUN_01202760 implementations have not yet been established. Therefore the code proves that WinINet is one selectable implementation, but does not by itself prove which branch the live process selects.
+
+### Interpretation and next target
+
+The generic Unreal HTTP subsystem now has a traced initialization path into its virtual request factory, and the request class's SetURL member assignment is directly established. The Fortnite MCP base-host resolver and the direct MCP-to-HTTP-factory call edge are still unresolved.
+
+**Next targeted inspection:** obtain the References To list for FUN_0120e600 to identify the code/module that initializes this HTTP subsystem. Then pivot back to the Fortnite MCP/BaseServiceMcp call path and locate where its service URL is passed to the request factory. Do not spend more time on unrelated HTTP helper methods.
+
+No local client was launched, no config or PAK was modified, no network request was made, and no new binary or proprietary asset was uploaded during this analysis step.
