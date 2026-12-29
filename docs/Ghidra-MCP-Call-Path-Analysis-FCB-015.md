@@ -394,3 +394,35 @@ The call to FUN_01482670 follows immediately, while the 8-byte local remains all
 **Next targeted inspection:** inspect the first 20–30 Listing instructions at FUN_01482670 and the first instructions after the CALL FUN_00d0ab40 at 0x01205597, preserving register and stack context. Determine how the two FName fields in the local 8-byte object are passed into FUN_01482670. Then inspect additional direct callers of FUN_01482670, if any. Do not edit prototypes until the call ABI is understood.
 
 No local game launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: HTTP subsystem registry-key ABI confirmed
+
+The owner supplied the entry Listing for FUN_01482670. Its first instructions include:
+
+~~~asm
+01482670  SUB ESP,0x8
+01482673  PUSH ESI
+01482674  PUSH EDI
+01482675  CALL FUN_00d02550
+0148267A  PUSH dword ptr [ESP + 0x18]
+0148267E  MOV ESI,EAX
+01482680  PUSH dword ptr [ESP + 0x18]
+01482684  MOV ECX,ESI
+01482686  CALL FUN_00d03e30
+~~~
+
+Accounting for the stack adjustments, the two pushes at 0x0148267A and 0x01482680 read the two 32-bit stack arguments supplied to FUN_01482670, in reverse order, and forward them to FUN_00d03e30 with the registry object in ECX. FUN_01482670's prior decompiler prototype showed no arguments, but this Listing proves that it consumes two stack arguments. Its current Ghidra signature is incomplete/incorrect for this call pattern.
+
+The caller FUN_01205580 reserves an 8-byte local, sets ECX to that local, pushes two 1 values and the pointer to the literal "HTTP", then calls FUN_00d0ab40. The helper writes two 32-bit output fields after resolving the text through the global name table. The caller immediately invokes FUN_01482670 without intervening stack adjustment, then adds 8 to ESP after the call. This places the two fields of the local name pair in the argument positions consumed by FUN_01482670.
+
+Together, the caller and callee Listing establish the dataflow:
+1. Construct the two-word name key for "HTTP" into an 8-byte local.
+2. Pass the two words as stack arguments to FUN_01482670.
+3. FUN_01482670 forwards the pair to FUN_00d03e30 for a registry lookup/check.
+
+The key is therefore strongly identified as an Unreal FName-style pair, and its use as the key for retrieving the HTTP subsystem registry entry is now directly supported by the call-site and callee dataflow. The exact recovered engine symbol/class name for FUN_01482670 and FUN_00d03e30 is still unknown. One extra pushed 1 in the FUN_00d0ab40 caller and the constructor helper's full parameter semantics should be resolved from its complete prototype/epilogue rather than inferred solely from the current decompiler signature.
+
+**Next targeted inspection:** decompile FUN_00d03e30, which receives the registry object in ECX and the two name-key words on the stack. Determine whether it tests for an existing registered subsystem, returns a status, or performs another registry operation. Then inspect the remaining body of FUN_01482670 only if needed to identify the subsequent load/create path. Do not spend further time on the already established key construction.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

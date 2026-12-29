@@ -404,3 +404,14 @@ The owner-provided Listing around FUN_01205580 shows an 8-byte stack local reser
 FUN_01482670 is called immediately afterward while the 8-byte local remains allocated. No further explicit stack arguments are pushed at this second call, so its ABI mapping remains unresolved. Its decompilation consumes two key values in registry operations, consistent with the just-created pair, but the actual register/stack mapping must be proven from its entry instructions. One pushed 1 may be an extra/unused parameter in the current FUN_00d0ab40 prototype; verify stack offsets rather than assuming.
 
 Next inspect the entry Listing for FUN_01482670 and the instructions following the FUN_00d0ab40 call, preserving register and stack context. Do not edit function prototypes until the ABI is clear. No client launch, config/PAK changes, or network activity occurred.
+
+
+## 17. Follow-up — 2026-12-29: HTTP subsystem registry-key ABI confirmed
+
+The owner-provided entry Listing for FUN_01482670 shows that it reads two incoming stack arguments and forwards them to FUN_00d03e30, with the registry object in ECX. The current Ghidra prototype for FUN_01482670 displays no parameters, but the assembly disproves that prototype.
+
+The caller FUN_01205580 reserves an 8-byte local, passes its address in ECX to FUN_00d0ab40, and supplies the "HTTP" string plus two integer 1 arguments. FUN_00d0ab40 writes two 32-bit name fields to that local. The caller then invokes FUN_01482670 with no intervening stack adjustment, leaving that two-word local in the callee's two argument positions; after return it clears the local with ADD ESP,8. This establishes that FUN_01482670 consumes the two-word name key constructed from "HTTP".
+
+The chain is now: construct "HTTP" name pair -> pass pair to FUN_01482670 -> forward both words to FUN_00d03e30 for registry lookup/check. The key is strongly identified as an Unreal FName-style pair and the registry use is supported by direct caller/callee Listing dataflow. Exact source-level symbol/class names remain unknown. The additional pushed 1 and complete FUN_00d0ab40 ABI are not yet fully reconciled.
+
+Next inspect FUN_00d03e30, which receives the registry object in ECX and the two name-key words on the stack. No local execution, config/PAK modification, or network activity occurred.
