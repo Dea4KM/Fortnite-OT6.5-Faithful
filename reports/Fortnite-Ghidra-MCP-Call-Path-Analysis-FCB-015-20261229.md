@@ -387,3 +387,12 @@ The owner-provided References To list for DAT_02af81a8 contains 21 references, c
 This is consistent with a shared HTTP-related constant or descriptor, and it could be the start of a string such as "HTTP", but a single byte is not enough to identify its contents, encoding, terminator, or type. It is not yet confirmed as the module name or MCP service identifier.
 
 Next inspect 16–32 consecutive bytes at 0x02af81a8 in the Bytes window and determine whether they form a defined ASCII/UTF-16 string or another data structure. Do not assign a string type based on the first byte alone. No local execution, config/PAK changes, or network activity occurred.
+
+
+## 15. Follow-up — 2026-12-29: HTTP subsystem name literal identified
+
+The owner-provided bytes at DAT_02af81a8 begin 48 54 54 50 00, confirming the ASCII string "HTTP" followed by a null terminator. The subsequent bytes begin a UTF-16-like sequence of spaces and "%s", followed at offset +0x18 by an ASCII path-like byte sequence "D:\\Bui...". The latter bytes appear to be neighboring data, but exact data-item boundaries have not been established; do not combine them into one string or structure based on this excerpt.
+
+FUN_01205580 passes DAT_02af81a8 to FUN_00d0ab40 with arguments 1,1 before calling FUN_01482670 when the HTTP subsystem pointer is null. Combined with the 21 references concentrated in the HTTP implementation, this strongly supports the literal "HTTP" as the subsystem/module identifier used by this accessor path. The semantics of FUN_00d0ab40 and the exact registry key type remain unresolved.
+
+Next inspect FUN_00d0ab40 to establish what it does with the "HTTP" identifier and two arguments. No local execution, config/PAK change, or network activity occurred.

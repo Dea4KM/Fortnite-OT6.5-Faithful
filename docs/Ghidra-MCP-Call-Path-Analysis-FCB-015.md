@@ -352,3 +352,21 @@ The presence of many references across the HTTP subsystem supports treating DAT_
 **Next targeted inspection:** view at least 16–32 consecutive bytes beginning at 0x02af81a8 (preferably using the Bytes window), and check whether Ghidra recognizes a null-terminated ASCII or UTF-16 string or a structured data item. Do not define it as a string unless the bytes support that type. If it is not self-describing, inspect the decompilation and assembly around FUN_01205580's call to FUN_00d0ab40 and examine another representative reference such as FUN_012055b0.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: HTTP subsystem name literal identified
+
+The owner supplied the bytes beginning at DAT_02af81a8:
+
+~~~text
+48 54 54 50 00 00 00 00 20 00 20 00 20 00 20 00
+20 00 25 00 73 00 00 00 44 3A 5C 42 75 69 ...
+~~~
+
+The first five bytes are ASCII "HTTP" followed by a null terminator. This confirms that DAT_02af81a8 begins with the literal string "HTTP". The following bytes at offsets +0x08 onward resemble a separate UTF-16 sequence (five spaces followed by "%s" and a terminator); at +0x18 the bytes begin an ASCII path-like sequence "D:\\Bui...". The complete layout and boundaries of these neighboring data items have not been established, so they should not be treated as one combined string or structure without further inspection.
+
+FUN_01205580 passes the address of this "HTTP" literal to FUN_00d0ab40 with arguments 1,1 before invoking FUN_01482670 when the HTTP subsystem global is null. The 21 xrefs are concentrated in the HTTP implementation. This strongly supports "HTTP" as the subsystem/module identifier used by this accessor/registration path. However, the exact semantics of FUN_00d0ab40, the registry key representation, and whether the two-part registry key in FUN_0137a4e0 corresponds directly to this literal remain unresolved.
+
+**Next targeted inspection:** decompile FUN_00d0ab40, the helper receiving ("HTTP",1,1) from FUN_01205580. Determine whether it constructs/resolves an FName-like identifier, registers a subsystem, or performs another operation. Keep the two-part key type unconfirmed until that function or its callers establish it.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

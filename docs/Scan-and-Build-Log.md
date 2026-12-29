@@ -1256,3 +1256,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** DAT_02af81a8 has 21 references, concentrated in the HTTP implementation, including FUN_01205580, nearby HTTP subsystem methods, request factory and WinINet transport routines. Ghidra currently shows only the first byte, 0x48 ('H'), as undefined data. This could begin a shared HTTP-related name/descriptor (possibly "HTTP"), but is not identified from one byte. Next inspect 16–32 consecutive bytes and their encoding/type; do not assume the string or module identity.
+
+
+**FCB-015 continuation (2026-12-29):** Bytes at DAT_02af81a8 begin 48 54 54 50 00, confirming the ASCII literal "HTTP". Following bytes resemble a separate UTF-16 text sequence (spaces, "%s") and then an ASCII path-like sequence ("D:\\Bui..."); boundaries are unverified. FUN_01205580 passes the HTTP literal to FUN_00d0ab40 with arguments 1,1 before invoking FUN_01482670. This strongly supports "HTTP" as the subsystem/module identifier in the accessor path, but the helper semantics and exact registry key type remain unknown. Next inspect FUN_00d0ab40.
