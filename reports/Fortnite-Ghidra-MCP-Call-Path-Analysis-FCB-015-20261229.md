@@ -349,3 +349,14 @@ No local client launch, PAK/config modification, network traffic, or proprietary
 The owner-provided decompilation of FUN_01205580 returns DAT_03238e14. When it is null, the function calls FUN_00d0ab40 with DAT_02af81a8 and then calls FUN_01482670 before returning the global pointer. This is consistent with a lazy subsystem accessor/initializer sequence. The exact meanings of FUN_00d0ab40 and FUN_01482670, and the identity of DAT_02af81a8, remain unresolved.
 
 This remains an engine-level HTTP subsystem access point. It does not by itself establish an MCP request caller. Next inspect FUN_01482670 and classify the registration/module-loading path. No local client, config, PAK, or network activity was performed.
+
+
+## 11. Follow-up — 2026-12-29: HTTP subsystem accessor's registry lookup
+
+The owner-provided decompilation of FUN_01482670 shows a generic keyed lookup pattern: call FUN_00d02550, test for an existing entry with FUN_00d03e30, conditionally obtain a managed/reference-counted object through FUN_00d040a0, then obtain a pointer with FUN_00d03110 and release the temporary reference. The function returns the pointer produced by FUN_00d03110.
+
+This is consistent with a synchronized registry or module-interface lookup, but the helper functions have not been independently identified. Do not call it definitively an Unreal module-manager operation yet.
+
+FUN_01205580 calls FUN_00d0ab40(&DAT_02af81a8,1,1) before FUN_01482670 when the HTTP subsystem global is null, then returns DAT_03238e14. This suggests a registration/lookup sequence for the HTTP subsystem accessor. The identity of DAT_02af81a8 and the registry key/arguments remain unresolved.
+
+Next inspect FUN_00d03110, the helper producing the returned pointer. No local launch, config/PAK changes, or network activity occurred.

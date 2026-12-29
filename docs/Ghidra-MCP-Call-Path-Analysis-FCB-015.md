@@ -284,3 +284,16 @@ This function reads and returns the global HTTP subsystem pointer DAT_03238e14. 
 This is an engine-level subsystem access point, not yet a Fortnite MCP request caller. The next targeted function is FUN_01482670, to determine whether it registers/loads the HTTP module or follows another initialization path. Keep the distinction between subsystem initialization and an actual MCP request call edge.
 
 No local client was launched and no config, PAK, or network activity occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: HTTP subsystem accessor's registry lookup
+
+The owner supplied the decompilation of FUN_01482670, called by FUN_01205580 when DAT_03238e14 is null. The function calls FUN_00d02550, checks an entry with FUN_00d03e30, conditionally obtains a managed/reference-counted object through FUN_00d040a0, then calls FUN_00d03110 to obtain and return a pointer. It releases the temporary reference-counted object before returning.
+
+The control flow is consistent with a synchronized keyed registry or module-interface lookup. The exact meanings of FUN_00d02550, FUN_00d03e30, FUN_00d040a0, and FUN_00d03110 have not yet been verified, so it is not yet safe to label this definitively as Unreal's module manager or a specific module-load routine.
+
+The relationship to HTTP remains indirect: FUN_01205580 invokes FUN_00d0ab40(&DAT_02af81a8,1,1), then FUN_01482670, then returns DAT_03238e14. This suggests a registration/lookup sequence associated with the HTTP subsystem accessor, but the identity of DAT_02af81a8 and the registry key/arguments still need confirmation.
+
+**Next targeted inspection:** decompile FUN_00d03110, which produces the pointer returned by FUN_01482670. After that, inspect FUN_00d040a0 if needed to understand how the managed reference is obtained. Also inspect the data/type at DAT_02af81a8 if the registry key remains unclear. Do not equate this generic registry mechanism with the Fortnite MCP request path until a concrete caller/consumer establishes that link.
+
+No client launch, config or PAK modification, network request, or proprietary-file upload occurred during this inspection.

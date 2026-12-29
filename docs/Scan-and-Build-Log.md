@@ -1244,3 +1244,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** FUN_01205580 returns the global HTTP subsystem pointer DAT_03238e14. If null, it invokes FUN_00d0ab40(&DAT_02af81a8,1,1), then FUN_01482670, before returning the global. The control flow is consistent with lazy subsystem registration/initialization, but the helper semantics and DAT_02af81a8 identity are unresolved. Next inspect FUN_01482670; this is still generic HTTP module access, not yet a Fortnite MCP request edge.
+
+
+**FCB-015 continuation (2026-12-29):** FUN_01482670, called by the HTTP subsystem accessor when DAT_03238e14 is null, follows a keyed lookup pattern: it checks for an entry with FUN_00d03e30, conditionally obtains a managed/reference-counted object via FUN_00d040a0, obtains the returned pointer via FUN_00d03110, then releases the temporary reference. This is consistent with synchronized registry/module-interface lookup, but helper semantics are not verified. Next inspect FUN_00d03110. DAT_02af81a8 and the actual registry key remain unresolved.
