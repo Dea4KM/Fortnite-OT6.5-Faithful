@@ -415,3 +415,14 @@ The caller FUN_01205580 reserves an 8-byte local, passes its address in ECX to F
 The chain is now: construct "HTTP" name pair -> pass pair to FUN_01482670 -> forward both words to FUN_00d03e30 for registry lookup/check. The key is strongly identified as an Unreal FName-style pair and the registry use is supported by direct caller/callee Listing dataflow. Exact source-level symbol/class names remain unknown. The additional pushed 1 and complete FUN_00d0ab40 ABI are not yet fully reconciled.
 
 Next inspect FUN_00d03e30, which receives the registry object in ECX and the two name-key words on the stack. No local execution, config/PAK modification, or network activity occurred.
+
+
+## 18. Follow-up — 2026-12-29: HTTP registry entry state check
+
+The owner-provided decompilation of FUN_00d03e30 shows a keyed registry test. It receives the registry object plus the two 32-bit key components, searches under a lock via FUN_0137a4e0, obtains the wrapper/object pointer from entry offset +0x08, and tests the stored object's field at +0x1C. Its return value preserves the other upper bits but normalizes the low byte to 0 when no entry exists or the field is zero, and to 1 when the entry exists and the field is nonzero. FUN_01482670 consumes the result as a char and branches on zero/nonzero.
+
+This is consistent with a registry presence/readiness predicate for the "HTTP" name key. The field at object +0x1C is not semantically identified; do not call it a loaded/initialized flag as a confirmed fact.
+
+When the check is false, FUN_01482670 calls FUN_00d040a0, then later calls FUN_00d03110 to retrieve a managed/reference-counted object pair. This resembles a module/subsystem resolution path, but the exact class and source-level symbols remain unknown.
+
+Next inspect FUN_00d040a0, the conditional helper called when the HTTP entry check returns false. Preserve the relevant Listing/caller context due to the incomplete current prototype for FUN_01482670. No client launch, config/PAK change, or network activity occurred.

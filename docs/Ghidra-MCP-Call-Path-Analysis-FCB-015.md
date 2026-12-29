@@ -426,3 +426,30 @@ The key is therefore strongly identified as an Unreal FName-style pair, and its 
 **Next targeted inspection:** decompile FUN_00d03e30, which receives the registry object in ECX and the two name-key words on the stack. Determine whether it tests for an existing registered subsystem, returns a status, or performs another registry operation. Then inspect the remaining body of FUN_01482670 only if needed to identify the subsequent load/create path. Do not spend further time on the already established key construction.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: HTTP registry entry state check
+
+The owner supplied the decompilation of FUN_00d03e30. The function receives a registry object as this and two 32-bit key components as explicit arguments. It:
+
+- copies the key pair to a local 8-byte structure;
+- acquires the registry lock using FUN_00ca2ec0;
+- calls FUN_0137a4e0 to locate the matching 0x18-byte registry entry;
+- obtains the stored wrapper/object pointer from entry offset +0x08 when found;
+- calls FUN_00cac450 to release/finish the guarded lookup;
+- checks an integer field at offset +0x1C in the stored object when an entry exists.
+
+The return expression normalizes the low byte to a boolean-like state: if there is no entry, or the object field at +0x1C is zero, the low byte is cleared; if the entry exists and that field is nonzero, the low byte is set to 1. The caller FUN_01482670 stores the return in a char and branches on zero/nonzero. This is consistent with a registry presence/readiness predicate for the named subsystem. The semantic meaning of the object field +0x1C is not yet proven, so it should be described only as a nonzero state field, not definitively as "loaded" or "initialized".
+
+The call chain from FUN_01205580 is now:
+1. Build the two-word name key from the literal "HTTP".
+2. Pass the key to FUN_01482670.
+3. FUN_01482670 uses FUN_00d03e30 to test whether a matching registry entry has a nonzero state field at object +0x1C.
+4. When the test is false, FUN_01482670 calls FUN_00d040a0 to obtain/create a managed reference or resolve the entry.
+5. It then uses FUN_00d03110 to retrieve the object/interface pair and increments the relevant reference count.
+
+This strongly resembles a module/subsystem manager lookup with a conditional resolution/load path, but the exact class and source-level function names have not been recovered.
+
+**Next targeted inspection:** inspect FUN_00d040a0, the helper called by FUN_01482670 when the "HTTP" registry check returns false. Determine whether it loads, creates, registers, or retrieves the named subsystem. Preserve its caller/callee Listing context because the Ghidra prototype for FUN_01482670 is incomplete and its stack arguments were recovered from assembly.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
