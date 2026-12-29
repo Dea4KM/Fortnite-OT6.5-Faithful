@@ -1253,3 +1253,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** FUN_0137a4e0 performs a hash-table lookup using two 32-bit key components. It hashes their sum, masks by bucket-count-minus-one, follows 0x18-byte entries linked by the index at +0x10, compares both key fields, and returns the entry index or -1. Bucket storage is inline at param_1+0x0C or external via param_1[0x0D]. This is structurally compatible with an FName-like pair but the actual key type is unconfirmed; the guard param_1[1] != param_1[0x0B] is unresolved. Next inspect DAT_02af81a8 and its references, passed by FUN_01205580 to FUN_00d0ab40 immediately before FUN_01482670; inspect FUN_00d0ab40 if the data is not self-describing.
+
+
+**FCB-015 continuation (2026-12-29):** DAT_02af81a8 has 21 references, concentrated in the HTTP implementation, including FUN_01205580, nearby HTTP subsystem methods, request factory and WinINet transport routines. Ghidra currently shows only the first byte, 0x48 ('H'), as undefined data. This could begin a shared HTTP-related name/descriptor (possibly "HTTP"), but is not identified from one byte. Next inspect 16–32 consecutive bytes and their encoding/type; do not assume the string or module identity.

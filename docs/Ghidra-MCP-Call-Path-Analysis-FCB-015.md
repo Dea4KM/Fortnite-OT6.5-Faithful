@@ -339,3 +339,16 @@ This establishes that the registry's direct lookup key is a pair of 32-bit value
 The registry access chain is now better characterized structurally: FUN_00d03110 calls FUN_0137a4e0 to resolve the two-part key to an entry index, then retrieves and reference-counts the stored object pair. This still does not identify the registered subsystem by name.
 
 **Next targeted inspection:** inspect the data at DAT_02af81a8, which FUN_01205580 passes to FUN_00d0ab40 immediately before calling FUN_01482670. Capture the Listing representation (bytes/defined type/string if any) and references to this address. This may identify the registration descriptor or module key associated with the HTTP subsystem. If the data is not self-describing, inspect FUN_00d0ab40 next. Do not label the two-part key as FName without confirming its construction or type.
+
+
+## Follow-up — 2026-12-29: references to DAT_02af81a8
+
+The owner supplied the References To list for DAT_02af81a8. Ghidra reports 21 references, including uses from FUN_01205580 (the lazy HTTP subsystem accessor), FUN_012055b0, the request factory and multiple HTTP request/transport functions including FUN_0120dc60. The references are concentrated in the 0x0120xxxx HTTP implementation region.
+
+The Listing currently shows only the first byte at this address as undefined data: 0x48 ('H'). This is insufficient to identify the complete object or string. It may be the beginning of a textual identifier such as "HTTP", but that remains an unverified hypothesis until the subsequent bytes, encoding, terminator, and data references are examined.
+
+The presence of many references across the HTTP subsystem supports treating DAT_02af81a8 as a shared HTTP-related constant/descriptor candidate. It does not yet prove its exact type or that it is the MCP BaseServiceMcp name.
+
+**Next targeted inspection:** view at least 16–32 consecutive bytes beginning at 0x02af81a8 (preferably using the Bytes window), and check whether Ghidra recognizes a null-terminated ASCII or UTF-16 string or a structured data item. Do not define it as a string unless the bytes support that type. If it is not self-describing, inspect the decompilation and assembly around FUN_01205580's call to FUN_00d0ab40 and examine another representative reference such as FUN_012055b0.
+
+No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.

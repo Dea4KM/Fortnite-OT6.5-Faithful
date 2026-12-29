@@ -378,3 +378,12 @@ The owner-provided decompilation of FUN_0137a4e0 shows a hash-table lookup over 
 The key layout is compatible with an Unreal FName-like comparison-index/number pair, but its actual type is unconfirmed. The guard comparing param_1[1] and param_1[0x0B] also remains unexplained. This function establishes the registry's lookup mechanism, not the identity of the registered module.
 
 Next inspect the Listing data and references for DAT_02af81a8, passed by FUN_01205580 to FUN_00d0ab40 before FUN_01482670. That may reveal the HTTP subsystem's registration descriptor or key. If it is not self-describing, inspect FUN_00d0ab40. Do not label the pair as FName without confirming its construction/type.
+
+
+## 14. Follow-up — 2026-12-29: references to DAT_02af81a8
+
+The owner-provided References To list for DAT_02af81a8 contains 21 references, concentrated in the 0x0120xxxx HTTP implementation. References include the lazy accessor FUN_01205580, neighboring subsystem functions, request creation and WinINet transport functions such as FUN_0120dc60. The Listing currently shows only the first byte, 0x48 ('H'), as undefined data.
+
+This is consistent with a shared HTTP-related constant or descriptor, and it could be the start of a string such as "HTTP", but a single byte is not enough to identify its contents, encoding, terminator, or type. It is not yet confirmed as the module name or MCP service identifier.
+
+Next inspect 16–32 consecutive bytes at 0x02af81a8 in the Bytes window and determine whether they form a defined ASCII/UTF-16 string or another data structure. Do not assign a string type based on the first byte alone. No local execution, config/PAK changes, or network activity occurred.
