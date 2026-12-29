@@ -102,3 +102,15 @@ These are install recommendations, not installed or verified on the user's PC. V
 - FCB-013 complete report: reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md
 - FCB-014 inventory tool: tools/Test-StaticAnalysisTools-FCB014.ps1
 - Scan/build chronology: docs/Scan-and-Build-Log.md
+
+
+## 8. Owner installation and Ghidra import verification — 2026-12-29
+
+The earlier inventory result remains accurate for the locations and time it checked. In a later owner-operated session:
+- Amazon Corretto JDK 25.0.5.1.2 was installed; `java -version` reported OpenJDK 25.0.5.1 / Corretto 25.0.5.1.2.
+- Ghidra 12.2 was extracted and launched.
+- The pinned main-root client was imported as PE x86, little-endian, 32-bit; the Ghidra metadata SHA-256 matched FCB-013.
+- The first Auto Analysis attempt exhausted the Java heap. A later Ghidra launch used a 15 GB GUI heap on a machine reporting 31.8 GB RAM. A subsequent analysis summary showed a missing-PDB warning; no matching PDB was supplied.
+- This later installation and import work is not part of the original bounded inventory script. The owner-provided static-analysis observations are documented separately in [FCB-015](Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
+
+No game files were modified, no network requests were made, and no proprietary files or Ghidra project database were committed.

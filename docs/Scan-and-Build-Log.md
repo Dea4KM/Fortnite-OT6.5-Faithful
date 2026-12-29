@@ -1140,3 +1140,39 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 **Next step:** Install the verified JDK 25 x64 MSI, extract the official Ghidra 12.2 ZIP to a new folder, confirm Java and Ghidra launch, and then prepare the separate offline static pass against the pinned x86 shipping client. Target MCP URL-property and SSO-query references only; no production endpoint requests.
 
 **Related files:** [FCB-014 dossier](Static-Analysis-Tool-Inventory-FCB-014.md); [FCB-014 inventory report](../reports/Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md); [FCB-014 inventory tool](../tools/Test-StaticAnalysisTools-FCB014.ps1).
+
+
+---
+
+### 2026-12-29 — FCB-015: Targeted Ghidra MCP call-path analysis
+
+**Type:** Owner-operated offline static analysis / reverse-engineering observation  
+**Status:** Partial; MCP-specific operation paths and generic WinINet transport identified; MCP hostname and exact call-chain bridge remain unresolved  
+**Time:** Exact session time was not captured; no time-of-day is asserted  
+**Client/build identity:** Main-root UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`; x86 PE; 50,140,608 bytes; SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`  
+**Tools:** Ghidra 12.2; Amazon Corretto OpenJDK 25.0.5.1.2 x64; Ghidra GUI heap launched at 15 GB after an initial Java heap exhaustion  
+**Evidence source:** Ghidra import metadata, imports, references, Listing excerpts, and selected decompiler output supplied by the owner in the analysis session. The Ghidra project database is local and is not committed.
+
+**Scope and safety**
+- Selected references to `McpClientCommandUrl` and `McpDedicatedServerCommandUrl), associated Fortnite reflected operations, selected callbacks, WinINet imports, and the engine HTTP transport were inspected.
+- No game executable was launched, no client file was modified, no network request was made, and no production service was contacted.
+- No proprietary executable, DLL, PAK, cooked asset, save, credential, or Ghidra database was uploaded.
+
+**Observed results**
+- Ghidra imported the pinned executable as 32-bit x86 PE; its reported SHA-256 matched FCB-013.
+- The owner supplied approximately 60 references to `McpClientCommandUrl` (string address `0x027204e0)). One inspected path in `FUN_00864400` associates it with reflected operation `AssignWorkerToBuilding`.
+- The owner supplied 15 references to `McpDedicatedServerCommandUrl` (string address `0x02668be0`). `FUN_00924710` is associated with reflected operation `ConsumeItems`; callers include the explicitly labelled `Cheat Consume Items` path and `FUN_0056aed0`, whose decompiler output includes `FortAbilityTask_CommitAccountCosts.cpp` and a `Commit Ability ` operation label.
+- Ability-cost callback `FUN_005830b0` logs an MCP out-of-sync diagnostic on failure. Its success path conditionally dispatches reflected `ClientForceProfileQuery`; completion handling logs when items were consumed but the ability has disappeared.
+- WinINet imports include `InternetConnectW`, `InternetCrackUrlW`, `HttpOpenRequestW`, and `HttpSendRequestW`. The call at `0x0120df64` is inside `FUN_0120dc60`, whose decompiler output identifies Unreal's `HttpWinInet.cpp`. The function extracts a host string, calls `InternetConnectW`, opens an HTTP request, and sends it.
+- `FUN_01203480` calls `InternetCrackUrlW` and parses query information. `FUN_01206ef0` copies a wide string from a URL-related structure; in the inspected transport caller this is passed as the hostname argument to `InternetConnectW`.
+- The `FHttpRequestWinInet` virtual table was identified at `0x02b02228`; entry `0x02b02260` points to the request-processing implementation at `LAB_0120a5a0`. Its diagnostics and call into `FUN_0120dc60` are consistent with `ProcessRequest`.
+
+**Interpretation and limitations**
+- The evidence establishes Fortnite-specific MCP-labelled reflected operations and a generic Unreal WinINet HTTP implementation. It does **not** yet establish that the inspected MCP operations reach the specific `InternetConnectW` call shown, nor does it reveal the runtime MCP base hostname.
+- No URL is to be inferred from unrelated XMPP, SSO, analytics, certificate, or purchase-flow strings.
+- Earlier helper-function interpretations were narrowed; FCB-015 records which methods remain semantically unverified to avoid treating guesses as facts.
+- The first Ghidra Auto Analysis attempt exhausted heap. A later launch with a 15 GB heap proceeded to a summary showing a missing-PDB warning. Final analysis statistics were not captured.
+
+**Next step:** Inspect `FUN_01205c00` and trace the HTTP request factory/setter callers. In parallel, trace where the MCP URL properties receive their complete base URL. Join the MCP-specific URL producer to the generic HTTP request object before claiming the host or implementing a backend.
+
+**Related files:** [FCB-015 dossier](Ghidra-MCP-Call-Path-Analysis-FCB-015.md); [FCB-015 report](../reports/Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md); [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-014 tool inventory](Static-Analysis-Tool-Inventory-FCB-014.md).

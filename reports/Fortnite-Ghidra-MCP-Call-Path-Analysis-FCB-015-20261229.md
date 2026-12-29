@@ -1,0 +1,192 @@
+# FCB-015 — Targeted Ghidra MCP Call-Path and HTTP Transport Triage
+
+- **Date:** 2026-12-29 (exact session time was not captured)
+- **Status:** Partial static-analysis result; targeted Fortnite MCP-related paths and the generic WinINet HTTP implementation were inspected. The MCP base hostname remains unresolved.
+- **Target:** Main-root Fortnite OT6.5 client only — UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`.
+- **Executable identity:** `FortniteClient-Win64-Shipping.exe`, PE x86, 50,140,608 bytes, SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`.
+- **Analysis tool:** Ghidra 12.2; Amazon Corretto OpenJDK 25.0.5.1.2 (64-bit).
+- **Evidence source:** Owner-operated Ghidra import metadata, Symbol Tree import list, references, Listing excerpts, and Decompiler output transcribed in the project conversation. The Ghidra project database and proprietary executable are not included in this repository.
+- **Safety:** Static/offline inspection only. No Fortnite executable was launched, no production service was contacted, and no game binary, PAK, DLL, cooked asset, save, credential, or Ghidra project database was uploaded.
+
+## 1. Executive result
+
+This pass advances FCB-013 from printable-string review into targeted reverse engineering.
+
+**Established:**
+1. The inspected executable is the pinned 32-bit x86 UE 4.12.0 / CL 2870186 client.
+2. The string `McpClientCommandUrl` is used by a Fortnite-specific reflected operation identified as `AssignWorkerToBuilding`.
+3. The string `McpDedicatedServerCommandUrl` is used by a Fortnite-specific reflected operation identified as `ConsumeItems`.
+4. `ConsumeItems` is used both by a cheat-labelled operation (`Cheat Consume Items`) and by the ability account-cost task `UFortAbilityTask_CommitAccountCosts` (`Commit Ability ...`).
+5. The ability-cost callback contains an explicit MCP synchronization failure diagnostic and a conditional `ClientForceProfileQuery` dispatch after a successful response.
+6. The executable imports WinINet HTTP APIs. A decompiled engine function with embedded source path `Engine/Source/Runtime/Online/HTTP/Private/Windows/HttpWinInet.cpp` calls `InternetConnectW`, `HttpOpenRequestW`, and `HttpSendRequestW`.
+7. The generic HTTP implementation parses a URL with `InternetCrackUrlW`, extracts a hostname string, and supplies that string to `InternetConnectW`.
+
+**Not established:**
+- The actual MCP REST hostname/base URL.
+- The runtime value of either MCP URL property.
+- A direct call/reference edge connecting the inspected Fortnite MCP dispatchers to this particular `FHttpRequestWinInet` path.
+- Whether all HTTP requests use WinINet or whether another transport/backend is selected in some contexts.
+- A complete login/SSO/bootstrap sequence or the minimum services required for offline startup.
+
+The correct present conclusion is therefore: **Fortnite-specific MCP request paths and Unreal's WinINet HTTP transport have both been identified, but their exact URL-population and call-chain linkage is still being traced.**
+
+## 2. Ghidra environment and import
+
+The owner reported:
+- JDK installation discovered at the standard Amazon Corretto 25 directory; `java -version` reported OpenJDK `25.0.5.1` / Corretto `25.0.5.1.2`.
+- Ghidra 12.2 launched successfully from an extracted user Tools folder.
+- The main client executable imported as `Portable Executable (PE)`, language `x86:LE:32:default`, compiler `windows`, processor `x86`, little-endian, 32-bit addresses.
+- Ghidra import metadata reported the exact expected executable SHA-256 and product version `4.12.0-2870186+++Fortnite+Release-Live`.
+- The first Auto Analysis attempt failed with Java heap exhaustion in Ghidra's `AddressTableAnalyzer` / `AddressSet` handling. The owner relaunched with a 15 GB GUI heap on a system reporting 31.8 GB RAM.
+- A later Auto Analysis summary showed a PDB lookup warning: `FortniteClient-Win32-Shipping.pdb` could not be found. The embedded PDB GUID was `b8fa728c-65aa-4cf3-a059-6a88111bbf4a`, age 1. The warning means matching debug symbols were unavailable; it does not invalidate the PE import.
+- No final analysis statistics or PDB file were supplied. This report does not claim that every possible analysis pass completed without any other warning.
+
+The 15 GB heap assignment was made through the launching PowerShell process and is temporary. A Windows restart/new PowerShell session requires setting it again if needed.
+
+## 3. Fortnite-specific MCP-labelled paths
+
+### 3.1 Client configuration path — `McpClientCommandUrl`
+
+- String address shown in Ghidra: `0x027204e0`.
+- The owner supplied a references list containing approximately 60 PUSH references; one inspected site is `0x00864547`.
+- The inspected caller is `FUN_00864400`.
+- That function validates a hero and a building type, creates a callback-bearing object through `FUN_00562d60`, associates `McpClientCommandUrl` through `FUN_00565c00`, then dispatches through `FUN_0091f790`.
+- The reflected function-name globals passed by `FUN_0091f790` are `DAT_0318a424` and `DAT_0318a428`.
+- A separate registration wrapper at `0x00479c60` calls the Unreal name-registration helper with the literal `AssignWorkerToBuilding`; the same registration code references `DAT_0318a424`.
+- The inspected operation is therefore associated with the reflected function name **`AssignWorkerToBuilding`**.
+
+The helper `FUN_00565c00` copies/initializes a UTF-16 string in an object. Its decompiled body does not itself resolve a hostname or perform HTTP.
+
+The callback supplied to the object is `FUN_008636c0`. Its failure branch contains the literal `MCP request failed VERSION=%s`. Its success branch proceeds into additional Fortnite-specific handling, including `FUN_00866020`; the full semantics of that response branch were not established in this pass.
+
+### 3.2 Dedicated-server configuration path — `McpDedicatedServerCommandUrl`
+
+- String address shown in Ghidra: `0x02668be0`.
+- The owner supplied 15 references.
+- `FUN_00917f50` initializes a structure and associates the literal `McpDedicatedServerCommandUrl`.
+- `FUN_00924710` is a parallel reflected dispatch helper. It looks up function-name globals `DAT_0318a6f4` and `DAT_0318a6f8`, then invokes the reflected function through an indirect object call at offset `+0xD0`.
+- A registration wrapper at `0x0047a7a0` calls the Unreal name-registration helper with `ConsumeItems`; its code references `DAT_0318a6f4`.
+- The dedicated-server dispatcher is therefore associated with reflected function name **`ConsumeItems`**.
+
+Two callers were identified:
+
+**A. Cheat-labelled caller — `FUN_00865d10`**
+- Creates a callback-bearing object with callback `FUN_008636c0`.
+- Associates `McpDedicatedServerCommandUrl`.
+- Prepares one or four entries depending on an input parameter.
+- Builds the operation label `Cheat Consume Items`.
+- Calls `FUN_00924710` to dispatch `ConsumeItems`.
+
+This is explicitly labelled as a cheat operation and must not be used as ordinary progression or inventory-grant logic.
+
+**B. Ability account-cost caller — `FUN_0056aed0`**
+- The decompiler output contains the source-path marker `FortniteGame/Source/FortniteGame/Private/Abilities/Tasks/FortAbilityTask_CommitAccountCosts.cpp`.
+- It gathers account-cost-related data from the active ability/effect context.
+- When there are costs to commit, it creates a callback-bearing object with callback `FUN_005830b0), associates `McpDedicatedServerCommandUrl`, constructs a label beginning `Commit Ability `, and dispatches through `FUN_00924710`.
+- This ties `ConsumeItems` to the ability account-cost flow, not only to cheat/developer code.
+
+### 3.3 Ability-cost response and profile synchronization
+
+The callback `FUN_005830b0` has two broad response paths:
+
+- On failure (`*param_2 == 0`), it can log: `UFortAbilityTask_CommitAccountCosts failed for ability %s on player %s with error %s, MCP is out of sync!` and calls `FUN_00572580`.
+- On success, after object-validity checks, it conditionally calls `FUN_00920c90`, then calls `FUN_00572640).
+
+The reflected function identified behind `FUN_00920c90` is **`ClientForceProfileQuery`**, registered through a wrapper at `0x0047a2c0). The observed dispatch is conditional on the callback's owner/object checks. The name strongly indicates a profile refresh/query notification, but this pass did not follow that operation all the way to an HTTP endpoint.
+
+The completion handler `FUN_00572640` logs a warning if items were consumed but the ability has disappeared: `... consumed items for ability %s and player %s but ability is gone! Player has lost resources.` The failure-side handler `FUN_00572580` has a corresponding failure diagnostic. No refund implementation was identified in these two handlers; absence here does not prove a refund cannot occur elsewhere.
+
+## 4. Generic Unreal WinINet HTTP implementation
+
+### 4.1 Imported APIs
+
+The owner inspected Ghidra's Import Symbol Tree and reported these relevant imports.
+
+**WININET.DLL**
+- `InternetOpenW`
+- `InternetConnectW`
+- `InternetCrackUrlW`
+- `HttpOpenRequestW`
+- `HttpSendRequestW`
+- `HttpQueryInfoW`
+- `InternetReadFile`
+- `InternetCloseHandle`
+- `InternetQueryOptionW`
+- `InternetSetOptionW`
+- `InternetGetLastResponseInfoW`
+- `InternetSetStatusCallbackW`
+- Other supporting connection functions.
+
+**WS2_32.DLL**
+- Socket lifecycle and I/O functions including `socket`, `connect`, `bind`, `listen`, `send`, `recv`, `getaddrinfo`, `select`, and WSA event functions.
+
+The presence of Winsock imports does not establish that the MCP REST path uses raw sockets. WinINet calls are independently demonstrated below.
+
+### 4.2 `FHttpRequestWinInet` transport
+
+- The actual `InternetConnectW` call site shown by Ghidra is `0x0120df64), inside `FUN_0120dc60`.
+- The decompiled function contains the embedded engine source path `Engine/Source/Runtime/Online/HTTP/Private/Windows/HttpWinInet.cpp` and diagnostics referring to starting an HTTP request, headers, `InternetConnect failed`, `HttpOpenRequest failed`, and `HttpSendRequest failed`.
+- `FUN_0120dc60` obtains a wide-character host string through `FUN_01206ef0`, then passes that string to `InternetConnectW`. The same function creates a request using `HttpOpenRequestW) and sends it using `HttpSendRequestW).
+- `FUN_01203480` invokes `InternetCrackUrlW` on the request URL and parses extra information beginning with `?`, splitting query text using `&` and `=`.
+- `FUN_01206ef0` copies a wide-character string from fields at offsets `+0x20` and `+0x24` of the URL-related structure passed to it. In the inspected transport caller, the returned string becomes the hostname argument supplied to `InternetConnectW).
+- The request-processing routine at `0x0120a5a0` has diagnostics such as `Http disabled. Skipping request`, `No URL was specified`, and `URL ... is not a valid HTTP request`; it parses the URL and then calls `FUN_0120dc60`.
+- The request-object virtual table begins at `0x02b02228). Its entry at `0x02b02260) points to `LAB_0120a5a0` (offset `+0x38) from the table base. The owner supplied the table contents and constructor/destructor decompilation:
+  - `FUN_012023c0` assigns `PTR_FUN_02b02228` to the object.
+  - `FUN_01202d30` contains the diagnostic `Destroying FHttpRequestWinInet` and closes WinINet handles.
+- This is strong evidence for an Unreal `FHttpRequestWinInet)-style transport.
+
+### 4.3 What is still missing
+
+The generic WinINet transport is established, but the currently inspected evidence does **not** show the exact caller/factory chain that takes the Fortnite `McpClientCommandUrl` or `McpDedicatedServerCommandUrl` property, forms a complete URL, creates this WinINet request object, and sends it.
+
+Consequently:
+- Do not claim that the specific `InternetConnectW` call at `0x0120df64) is proven to carry the `ConsumeItems` or `AssignWorkerToBuilding` request.
+- Do not treat a hostname found in unrelated XMPP, SSO, analytics, purchase-flow, certificate, or generic HTTP code as the MCP host.
+- The actual MCP hostname/base URL remains unresolved.
+
+## 5. Generic helpers we can stop following
+
+The following functions were examined mainly to understand the earlier call chain. They are not themselves the MCP hostname resolver:
+
+- `FUN_00565c00`: UTF-16 configuration-key/object string initialization/copy helper.
+- `FUN_00da3580` and `FUN_00d4cd90`: Unreal reflected function lookup path; the former reports `Failed to find function %s in %s`.
+- `FUN_00d0ac30` and `FUN_00d09c40`: Unreal name construction/registration path consistent with FName-style lookup.
+- `FUN_00da02d0`: UObject array serial-number allocation/lookup logic.
+- `FUN_0064f6d0`, `FUN_00568bd0`, and `FUN_01202d30`: cleanup/destruction routines.
+- `FUN_00562d60`: creates an object and stores a supplied callback; this is useful for understanding request-object setup but is not a hostname resolver.
+- `FUN_012074f0` and `FUN_01206c70`: both copy strings from indexed 0x20-byte records into outputs. Their exact public method semantics were not proven. The earlier suggestion that `FUN_01206c70) is definitively an HTTP-header accessor should be treated as unverified.
+
+## 6. Current evidence map
+
+| Layer | Established evidence | Remaining gap |
+|---|---|---|
+| Packaged config | MCP route templates are relative paths; `DefaultPlatformService=MCP` (FCB-010) | Base host/config source |
+| Fortnite MCP-labelled caller | `AssignWorkerToBuilding` with `McpClientCommandUrl`; `ConsumeItems` with `McpDedicatedServerCommandUrl` | Complete URL population and transport call edge |
+| Gameplay/service semantics | Ability cost calls `ConsumeItems`; callback logs MCP out-of-sync and may dispatch `ClientForceProfileQuery` | Full request/response payload schema and endpoint |
+| Generic HTTP transport | WinINet imports, URL parsing, hostname extraction, connect/open/send functions | Tie the specific MCP call into this transport |
+| Runtime | Not tested | No runtime traces, no live or local request capture |
+| Local backend | Not started | Implement only after service contracts are better understood |
+
+## 7. Recommended next actions
+
+Avoid continuing through arbitrary Unreal helper functions. Use the following short, evidence-driven sequence:
+
+1. **Inspect `FUN_01205c00`**, the next unclassified method in the `FHttpRequestWinInet` virtual table. Determine whether it sets the full URL or handles a different request property. Do not assume its role from table order alone.
+2. If it is not the URL setter, inspect the adjacent methods `FUN_01206850` and `FUN_01206710` only as needed; annotate writes to the request object's URL pointer/length fields.
+3. Find cross-references/callers to the HTTP request constructor/factory, especially the allocation path leading to `FUN_012023c0`. Trace the caller that receives an `IHttpRequest`/request object from the engine HTTP module.
+4. In parallel, return to `McpClientCommandUrl` and `McpDedicatedServerCommandUrl` consumers and inspect the property/config lookup path (including `FortMcpConfig` and the relevant OnlineSubsystemMcp source markers). The goal is to establish where the base address is supplied or composed.
+5. Join the MCP-specific URL producer to the generic HTTP request factory/setter and then verify the host and route composition. Keep MCP REST, SSO/auth, XMPP, analytics, and purchase-flow hosts separate.
+
+Do not contact retired production endpoints. Do not upload the Ghidra database or proprietary game files. Do not implement QA cheat/grant operations as normal progression.
+
+## 8. Related records
+
+- FCB-010 configuration and module triage: `docs/Configuration-and-Module-Triage-FCB-010.md`.
+- FCB-012 complete main-root PE inventory: `docs/Complete-MainRoot-Binary-Inventory-FCB-012.md`.
+- FCB-013 MCP string/service-contract investigation: `docs/MCP-Client-Service-Contract-FCB-013.md`.
+- FCB-014 static-analysis tool inventory and installation guidance: `docs/Static-Analysis-Tool-Inventory-FCB-014.md`.
+- Chronological record: `docs/Scan-and-Build-Log.md`.
+
+---
+
+**Decision:** Research phase remains in progress (late Phase 1 of 5). The investigation has materially narrowed the relevant call paths, but the MCP base hostname and direct MCP-to-WinINet call linkage are still unresolved. Local API backend and gameplay server work have not started.

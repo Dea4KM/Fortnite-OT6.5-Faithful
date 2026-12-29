@@ -155,3 +155,12 @@ The GitHub archival copy was sanitized after review: embedded absolute Windows s
 - FCB-013 complete scan report: reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md
 - FCB-013 scan tool: tools/Inspect-MCPClientServiceContract-FCB013.ps1
 - Chronological scan/build log: docs/Scan-and-Build-Log.md
+
+
+## 9. Follow-on targeted Ghidra analysis — FCB-015
+
+The complete string review above did not identify an MCP base hostname. A later owner-operated Ghidra 12.2 session has now advanced the investigation from string triage to selected code references. It identified the Fortnite-specific reflected operations `AssignWorkerToBuilding` (associated with `McpClientCommandUrl`) and `ConsumeItems` (associated with `McpDedicatedServerCommandUrl`), including the ability-cost caller and its MCP synchronization callback. It also identified the generic Unreal WinINet HTTP implementation and its URL parsing/hostname extraction path.
+
+The exact MCP hostname remains unresolved, and the inspected MCP-specific dispatchers have not yet been directly linked to the particular `FHttpRequestWinInet` call. See [FCB-015 Ghidra MCP call-path analysis](Ghidra-MCP-Call-Path-Analysis-FCB-015.md) and the [FCB-015 report](../reports/Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md).
+
+The next targeted step is to inspect the unclassified HTTP request vtable method `FUN_01205c00` and trace the HTTP request factory/setter caller path, while independently tracing where the MCP URL properties receive their base URL.
