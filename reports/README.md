@@ -39,10 +39,11 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 | FCB-012 | [Complete main-root PE inventory and identifier scan](Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md) |
 | FCB-013 | [First 300-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete 346-string scan](Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md) |
 | FCB-014 | [Static-analysis tool inventory](Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md) |
+| FCB-016 | [External OT6.5 source research and MCP redirect](Fortnite-External-OT65-Research-FCB-016-20261229.md) |
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
 
 ## Next investigation
 
-FCB-014's read-only tool inventory report is archived. No disassembler or Java command was found in the bounded locations. The selected setup is Ghidra 12.2 with JDK 25 x64; package filenames, source links, and SHA-256 values are recorded in the FCB-014 dossier. Install and verify those tools before beginning offline analysis of the x86 client. Do not infer a live endpoint or server implementation from string names, and do not upload extracted game payloads.
+FCB-016's public-source research is archived. LAB_0120cb20 is a high-confidence SetURL candidate from the matching public FHttpRequestWinInet method order, and a community OT6.5 restoration documents a [OnlineSubsystemMcp.BaseServiceMcp] _p.pak redirect to a chosen local host. Neither has yet been validated on the main-root CL2870186 target. The next controlled task is a disposable-copy redirect smoke test with a local HTTP logger; then begin the local backend foundation. Keep the final SetURL ABI check narrow and do not contact retired production endpoints.

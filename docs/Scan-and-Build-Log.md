@@ -1191,3 +1191,50 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** `FUN_0120c730` writes the request object's variable-length buffer tuple at `+0xDC` (pointer), `+0xE0` (size), and `+0xE4` (capacity); its exact content semantics are inferred, not fully proven. `LAB_0120c8a0` converts a UTF-16 string through `FUN_00ca16a0` and copies it into the same buffer, consistent with `SetContentAsString`. `FUN_0120ca70` delegates to `FUN_006d6320`, which appears to add/replace a string-to-string hash-map entry. In the HTTP request context this is a strong candidate for `SetHeader`, given the separate header collection observed at `+0xA0`; exact caller/member linkage remains to be confirmed. Neither is the URL setter. The raw URL getter reads `+0x0C` / `+0x10`; the writer and MCP base hostname remain unresolved. Next use cross-references to find writes to that exact URL field pair instead of enumerating unrelated methods.
+
+
+### 2026-12-29 — FCB-016: external OT6.5 reference research
+
+**Type:** External source research / cross-validation  
+**Status:** Completed; target-build validation pending  
+**Goal:** Find publicly documented evidence that can resolve the HTTP request interface and local MCP service routing without more blind Ghidra enumeration.  
+**Client/build identity:** Project target remains main-root UE 4.12.0 / CL2870186 / x86. Public comparison project describes a related OT6.5 but different build; see limitations below.  
+**Scope:** Public SDK declaration for FHttpRequestWinInet; public Limbo OT6.5 restoration DEVLOG and patch-Pak generator; public Fortify-Alpha backend routes.  
+**Tools:** Web source review and connected read-only GitHub repository inspection. Exact browsing session time was not recorded.
+
+**Procedure**
+- Reviewed the public Ark Server API UE.h declaration of FHttpRequestWinInet, lines 1711–1777.
+- Compared its method sequence at lines 1751–1759 with the target's Ghidra vtable entries from offsets +0x24 through +0x38.
+- Reviewed Limbo's DEVLOG configuration notes and tools/build-patch-pak.js to identify its MCP base-service override and patch-Pak naming.
+- Reviewed Fortify-Alpha's README and route source files for profile, account, world, and matchmaking endpoint examples.
+- Compared public project build descriptions against this repository's verified main-root and nested build descriptors.
+
+**Results**
+- The public FHttpRequestWinInet SDK lists SetVerb, SetURL, SetContent, SetContentAsString, SetHeader, and ProcessRequest consecutively. In the target, functions FUN_0120cc90, LAB_0120cb20, FUN_0120c730, LAB_0120c8a0, FUN_0120ca70, and LAB_0120a5a0 occupy the corresponding consecutive vtable slots. Since neighboring method bodies match the named operations, LAB_0120cb20 is a high-confidence SetURL candidate. Direct field-store proof remains outstanding.
+- Limbo documents [OnlineSubsystemMcp.BaseServiceMcp] with Protocol="http" and Domain="<host:port>" as a redirect for all MCP service URLs. Its patch-Pak generator builds FortniteGame-WindowsClient_p.pak; its DEVLOG says startup requests reached the local backend directly without Fiddler or -httpproxy.
+- Limbo's public tool documents 127.0.0.1:3551 as its default local backend address. This is a useful candidate test address, not a hardcoded requirement for this project.
+- The target FCB-010 filtered DefaultEngine.ini report does not show an existing BaseServiceMcp section. The test must therefore verify that adding the section works on CL2870186.
+- Fortify-Alpha provides public OT6.5 profile, account, world, and session route examples, but its own README lists incomplete operations, missing world/outpost behavior, and a MongoDB dependency. It is not a drop-in backend.
+- Build caution: Limbo documents a different OT6.5 package/build (labelled 2252016-3240987, 32-bit UE4.12 in its DEVLOG). This project's active target is CL2870186, while its nested .lysEB/Install is UE4.14.0 / CL3240987 / x64. Do not transfer binary offsets, hooks, or artifacts between them.
+
+**Interpretation**
+- The retired production MCP hostname is no longer a necessary prerequisite if the BaseServiceMcp override is supported by CL2870186.
+- Phase 1 has enough evidence to begin Phase 2 (Local Backend), while the exact SetURL method-body confirmation and config-redirect smoke test remain narrow parallel tasks.
+- A local backend should be built from this project's own route templates and validated request traffic. Fortify-Alpha is only a reference.
+- MCP/profile services and mission/gameplay hosting remain separate implementation workstreams.
+
+**Not performed**
+- No local PAK patch was generated.
+- No target client was launched.
+- No local request logger/backend was started.
+- No retired production service was contacted.
+- No proprietary client asset, executable, PAK, DLL, save, credential, token, or personal absolute path was uploaded.
+
+**References**
+- https://arkserverapi.wiki/ase/_u_e_8h_source.html (FHttpRequestWinInet declaration, lines 1711–1777).
+- https://github.com/ArielS-gif/Limbo/blob/main/docs/DEVLOG.md (MCP BaseServiceMcp redirect and patch-Pak notes).
+- https://github.com/ArielS-gif/Limbo/blob/main/tools/build-patch-pak.js (public patch-Pak generator).
+- https://github.com/ArielS-gif/Limbo (project README and build caveats).
+- https://github.com/vopswtf/Fortify-Alpha (public OT6.5 backend reference).
+
+**Related records:** [FCB-015 dossier](Ghidra-MCP-Call-Path-Analysis-FCB-015.md), [FCB-016 dossier](External-OT65-Research-FCB-016.md), [FCB-016 report](../reports/Fortnite-External-OT65-Research-FCB-016-20261229.md).
