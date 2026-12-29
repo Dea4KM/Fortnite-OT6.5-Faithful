@@ -433,3 +433,16 @@ Next inspect FUN_00d040a0, the conditional helper called when the HTTP entry che
 The owner-provided decompilation of FUN_00d040a0 shows a thin wrapper: call FUN_00ca23e0, forward the first three arguments plus both the address and value of a local fourth argument to FUN_00d040d0, then return param_1. The meanings of FUN_00ca23e0 and the argument roles remain unresolved. The current Ghidra prototype/call mapping should be checked against Listing before assigning source-level semantics.
 
 The substantive work is in FUN_00d040d0. Next decompile that helper and inspect its entry Listing if necessary. No local execution, config/PAK modification, or network activity occurred.
+
+
+## 20. Follow-up — 2026-12-29: ModuleManager static module-loading path identified
+
+The owner-provided decompilation of FUN_00d040d0 contains embedded source and diagnostics identifying it as Unreal Core ModuleManager code. The source path embedded in the binary is Engine/Source/Runtime/Core/Private/Modules/ModuleManager.cpp. Its diagnostic strings mention the absence of a module's StaticallyLinkedModuleInitializers function and failure of InitializeModule when it returns a null pointer.
+
+The function searches the module registry, reuses an existing initialized module when available, otherwise looks up the static initializer, invokes it to obtain a module interface, stores that interface in a reference-counted wrapper, invokes a virtual method at offset +0x04 consistent with the startup callback, notifies FUN_01e6f740, and returns the interface. Missing static initializer and null InitializeModule result set distinct failure codes (1 and 4 in this build's observed flow).
+
+This strongly matches Unreal FModuleManager's static module-loading / load-with-failure-reason path. The exact original symbol name is not recovered.
+
+The "HTTP" name key previously constructed in FUN_01205580 is therefore being used to retrieve/load the statically linked HTTP module. The HTTP module initializer previously inspected at FUN_0120e600 installs the HTTP subsystem pointer, constructs its request factory and reads [HTTP] settings.
+
+Next pivot away from generic ModuleManager helpers: inspect FUN_01480040, which calls the HTTP module accessor FUN_01205580 at 0x01480622 and 0x01480C3C. Determine whether this caller belongs to Fortnite's service/MCP path and whether it connects route construction to request creation. Its role is not assumed until decompiled. No local execution, config/PAK change, or network activity occurred.

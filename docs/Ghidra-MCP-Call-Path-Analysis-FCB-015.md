@@ -475,3 +475,33 @@ This wrapper does not itself show whether the operation loads, creates, register
 **Next targeted inspection:** decompile FUN_00d040d0 and, if its prototype obscures the arguments, inspect its entry Listing alongside the call from FUN_00d040a0. Do not infer the role of FUN_00ca23e0 from this wrapper alone.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+
+## Follow-up — 2026-12-29: ModuleManager static module-loading path identified
+
+The owner supplied the complete decompilation of FUN_00d040d0, which is called through the conditional wrapper FUN_00d040a0 from FUN_01482670. This function contains embedded source-path and diagnostic strings identifying its implementation as Unreal Engine Core's module manager code:
+
+- Source path: Engine/Source/Runtime/Core/Private/Modules/ModuleManager.cpp
+- Diagnostic: "Module '%s' not found - its StaticallyLinkedModuleInitializers function is null."
+- Diagnostic: "ModuleManager: Unable to load module '%s' because InitializeModule function failed (returned NULL pointer.)"
+
+Its observed behavior is the module-resolution/loading sequence:
+1. Search the module registry for the requested name and inspect the existing entry.
+2. If the module is already initialized, obtain its current module-interface pointer and return/update the reference-counted output.
+3. Otherwise search the statically linked module-initializer table.
+4. If no initializer exists, log the missing statically linked initializer and write failure reason 1.
+5. If found, invoke the initializer object through its vtable at offset +0x30 to obtain the module interface.
+6. Wrap/store the returned module interface in a reference-counted object. If initialization returns null, log the InitializeModule failure and write failure reason 4.
+7. If initialization succeeds, invoke the module interface's virtual method at offset +0x04 (consistent with the module startup callback), notify the module-loaded path via FUN_01e6f740, and return the module interface through the reference-counted output.
+
+The exact original symbol name for FUN_00d040d0 is not recovered, but this strongly matches the FModuleManager load-module-with-failure-reason path. Do not assign the exact C++ function name as proven without an exact matching source/symbol map.
+
+### Consequence for the HTTP accessor
+
+The previously traced caller constructs the two-word name key from the literal "HTTP", then calls FUN_01482670. Its conditional path reaches FUN_00d040a0 and FUN_00d040d0. This establishes that the accessor is using Unreal's module manager to retrieve/load the statically linked module registered under "HTTP". The HTTP module's initialization function is the previously inspected FUN_0120e600, which sets the global DAT_03238e14, constructs the request factory and reads HTTP configuration values.
+
+The generic module-manager branch has now answered its main question and should not be expanded further without a new contradiction. The remaining project-relevant objective is the direct connection from Fortnite's MCP/service client code into the HTTP module/request factory.
+
+**Next targeted inspection:** return to the direct references to FUN_01205580 (the HTTP module accessor). Inspect the caller FUN_01480040, which calls the accessor at 0x01480622 and 0x01480C3C. Decompile the complete function and check for MCP/service route construction, request creation, SetURL, headers, verb and ProcessRequest calls. Treat it as a candidate caller only; its Fortnite MCP role is not established yet. If it is unrelated, choose another caller outside the 0x0120xxxx HTTP implementation and classify it from its own strings and dataflow.
+
+No client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
