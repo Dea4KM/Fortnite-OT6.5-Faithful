@@ -265,3 +265,12 @@ The immediate consumer `FUN_01203140` from the `LAB_0120cb20` branch was inspect
 Together with `FUN_012028e0`, this indicates that the inspected `LAB_0120cb20` branch is manipulating/initializing a temporary string-backed structure. Neither inspected body demonstrates a write to the HTTP request object's confirmed raw URL members at `+0x0C` / `+0x10`. The branch is therefore not presently useful for locating the request URL setter and should not be pursued further without a new cross-reference.
 
 **Next direction:** stop expanding this temporary-structure branch. Continue with the remaining HTTP request vtable methods, beginning with `FUN_0120c730` (vtable offset `+0x2C`), and classify its actual field reads/writes. The goal remains to identify a method that writes both the URL pointer and length on the request object. The MCP base hostname and direct MCP-dispatcher-to-WinINet linkage remain unresolved.
+
+
+## Follow-up — 2026-12-29: variable-length member setter at vtable +0x2C
+
+`FUN_0120c730` copies a supplied variable-length buffer into the request object. It stores the destination pointer at `this+0xDC`, size at `this+0xE0`, and capacity at `this+0xE4`. The size is taken from `param_2[1]`; if it differs from the stored capacity, and storage is required, the destination is resized before the bytes are copied.
+
+This confirms the relation to `LAB_01206510` (returns the address `this+0xDC`) and `FUN_01206710` (reads `this+0xE0`). The exact semantic role of the buffer is unknown. It should not be labelled as a request body or response body until its consumers are traced. This setter does not write the confirmed raw URL members `+0x0C` / `+0x10`.
+
+Next inspect `LAB_0120c8a0` (vtable offset `+0x30`) and classify its actual field reads/writes. The URL setter, MCP base hostname, and direct MCP-dispatcher-to-WinINet linkage remain unresolved.

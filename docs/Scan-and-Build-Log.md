@@ -1188,3 +1188,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** Inspected `FUN_01203140`, called in the `LAB_0120cb20` branch. It copies a UTF-16 string-backed structure, updates length/capacity, clears a member and zeroes a following 0x3c-byte region. Along with `FUN_012028e0`, this is temporary structure copy/initialization, not evidence of writes to HTTP request URL fields `+0x0C` / `+0x10`. Stop pursuing this branch absent new cross-references; inspect `FUN_0120c730` (vtable +0x2C) next. MCP host and direct dispatch-to-transport linkage remain unresolved.
+
+
+**FCB-015 continuation (2026-12-29):** `FUN_0120c730` (vtable +0x2C) copies a variable-length buffer into members `this+0xDC` (pointer), `this+0xE0` (size), and `this+0xE4` (capacity). This pairs with `LAB_01206510` and `FUN_01206710`. The buffer's semantic role is unknown; do not identify it as request or response content until its consumers are traced. It does not write URL members `+0x0C` / `+0x10`. Next inspect `LAB_0120c8a0` (vtable +0x30). URL setter and MCP host remain unresolved.
