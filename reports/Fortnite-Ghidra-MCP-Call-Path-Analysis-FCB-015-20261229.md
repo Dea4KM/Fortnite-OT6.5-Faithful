@@ -396,3 +396,11 @@ The owner-provided bytes at DAT_02af81a8 begin 48 54 54 50 00, confirming the AS
 FUN_01205580 passes DAT_02af81a8 to FUN_00d0ab40 with arguments 1,1 before calling FUN_01482670 when the HTTP subsystem pointer is null. Combined with the 21 references concentrated in the HTTP implementation, this strongly supports the literal "HTTP" as the subsystem/module identifier used by this accessor path. The semantics of FUN_00d0ab40 and the exact registry key type remain unresolved.
 
 Next inspect FUN_00d0ab40 to establish what it does with the "HTTP" identifier and two arguments. No local execution, config/PAK change, or network activity occurred.
+
+## 16. Follow-up — 2026-12-29: HTTP name construction call-site ABI
+
+The owner-provided Listing around FUN_01205580 shows an 8-byte stack local reserved with SUB ESP,0x8, then ECX set to ESP. The caller pushes two integer 1 values and the pointer to DAT_02af81a8 (whose bytes confirm the string "HTTP"), then calls FUN_00d0ab40. That helper's output parameter writes two 32-bit fields, with the string parsed/resolved through the global name table. The output pair is strongly consistent with an Unreal FName (name index plus number/suffix), and the caller explicitly constructs this pair from "HTTP".
+
+FUN_01482670 is called immediately afterward while the 8-byte local remains allocated. No further explicit stack arguments are pushed at this second call, so its ABI mapping remains unresolved. Its decompilation consumes two key values in registry operations, consistent with the just-created pair, but the actual register/stack mapping must be proven from its entry instructions. One pushed 1 may be an extra/unused parameter in the current FUN_00d0ab40 prototype; verify stack offsets rather than assuming.
+
+Next inspect the entry Listing for FUN_01482670 and the instructions following the FUN_00d0ab40 call, preserving register and stack context. Do not edit function prototypes until the ABI is clear. No client launch, config/PAK changes, or network activity occurred.

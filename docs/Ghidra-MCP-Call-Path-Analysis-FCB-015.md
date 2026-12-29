@@ -370,3 +370,27 @@ FUN_01205580 passes the address of this "HTTP" literal to FUN_00d0ab40 with argu
 **Next targeted inspection:** decompile FUN_00d0ab40, the helper receiving ("HTTP",1,1) from FUN_01205580. Determine whether it constructs/resolves an FName-like identifier, registers a subsystem, or performs another operation. Keep the two-part key type unconfirmed until that function or its callers establish it.
 
 No local client launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
+
+## Follow-up — 2026-12-29: HTTP name construction call-site ABI
+
+The owner supplied the Listing around FUN_01205580's call to FUN_00d0ab40:
+
+~~~asm
+01205589  SUB ESP,0x8
+0120558C  MOV ECX,ESP
+0120558E  PUSH 0x1
+01205590  PUSH 0x1
+01205592  PUSH BYTE_02af81a8 ; string begins "HTTP"
+01205597  CALL FUN_00d0ab40
+0120559C  CALL FUN_01482670
+012055A1  MOV EAX,[DAT_03238e14]
+012055A6  ADD ESP,0x8
+~~~
+
+This resolves the key pointer setup at the caller: an 8-byte local is reserved, ECX is set to the address of that local, and the string pointer for "HTTP" is passed on the stack, along with two integer 1 arguments. FUN_00d0ab40's decompilation treats its first parameter as the output structure pointer and writes two 32-bit fields (param_1[0], param_1[1]). Its string processing and name-table lookup helper FUN_00d09d80 produce a name index plus numeric suffix/instance value. The output structure is therefore strongly consistent with an Unreal FName representation; the call-site construction of "HTTP" into an 8-byte pair makes the FName interpretation substantially stronger than the hash-table shape alone.
+
+The call to FUN_01482670 follows immediately, while the 8-byte local remains allocated. The caller does not show additional explicit pushes for this second call; the exact ABI/prototype by which FUN_01482670 receives the just-constructed pair is still unresolved. The decompiler output of FUN_01482670 uses two key values in registry lookup operations, which is consistent with the FName pair, but direct register/stack mapping must still be verified from its entry instructions and this call site. One of the pushed 1 values may be an additional/unused parameter under the currently recovered FUN_00d0ab40 prototype; do not silently discard the extra stack argument until the callee's stack offsets are checked.
+
+**Next targeted inspection:** inspect the first 20–30 Listing instructions at FUN_01482670 and the first instructions after the CALL FUN_00d0ab40 at 0x01205597, preserving register and stack context. Determine how the two FName fields in the local 8-byte object are passed into FUN_01482670. Then inspect additional direct callers of FUN_01482670, if any. Do not edit prototypes until the call ABI is understood.
+
+No local game launch, config/PAK modification, network request, or proprietary-file upload occurred during this inspection.
