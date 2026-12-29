@@ -228,3 +228,17 @@ When the incoming length differs from the stored capacity, and storage is requir
 This method does **not** write the confirmed raw URL fields at `+0x0C` / `+0x10`. The next vtable entry, `LAB_0120cb20` at offset `+0x28`, is the next candidate to inspect for URL assignment. Its role remains a hypothesis until its body or cross-references establish it.
 
 The MCP base hostname and direct link from a Fortnite MCP dispatcher to this particular WinINet request remain unresolved.
+
+
+## Follow-up — 2026-12-29: vtable entry at +0x28 remains unresolved
+
+The function at vtable entry `LAB_0120cb20` (object vtable offset `+0x28`) was inspected. Its visible body:
+
+- calls `FUN_012028e0(param_1)` and passes the returned value to `FUN_01203140`;
+- performs cleanup/free operations on several stack-local values;
+- calls `FUN_006ebab0(0)` and `FUN_025f3ac8()`;
+- contains no visible direct store to request-object offsets `+0x0C` or `+0x10`.
+
+This is **not identified as the URL setter**. The purpose of this method remains unresolved because the semantics of `FUN_012028e0` and `FUN_01203140` have not yet been established, and the decompiler output includes stack locals whose initialization/ownership is not clear from this function alone.
+
+**Next targeted inspection:** examine `FUN_012028e0` first, because it receives `param_1` from this vtable method. Determine whether it reads the request URL, constructs a temporary URL-related object, or performs another operation. Do not infer the meaning from the vtable slot alone. The raw URL writer at `+0x0C` / `+0x10` remains unidentified; MCP base hostname and direct MCP-to-WinINet linkage remain unresolved.

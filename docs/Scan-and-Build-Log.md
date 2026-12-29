@@ -1179,3 +1179,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-29):** `FUN_0120cc90` was identified as the HTTP verb setter. It copies the supplied UTF-16 string to `this+0x94`, updates length `this+0x98` and capacity `this+0x9C`. This agrees with `FUN_01207760` reading the same field and the WinINet transport using it as the `HttpOpenRequestW` method. It does not write URL fields `+0x0C`/`+0x10`. Next inspect `LAB_0120cb20` (vtable offset `+0x28`) as the next candidate URL setter; this is not yet confirmed. MCP host and direct MCP-to-request linkage remain unresolved.
+
+
+**FCB-015 continuation (2026-12-29):** Inspected vtable entry `LAB_0120cb20` (+0x28). It calls `FUN_012028e0(param_1)`, passes the result to `FUN_01203140`, then performs cleanup. No direct writes to request URL offsets `+0x0C` / `+0x10` are visible. Function role is unresolved; next inspect `FUN_012028e0` because it receives the request object. URL setter and MCP host remain unknown.
