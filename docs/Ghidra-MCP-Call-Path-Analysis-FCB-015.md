@@ -81,3 +81,24 @@ Do not investigate more generic Unreal helpers unless a specific cross-reference
 - [Complete main-root binary inventory](Complete-MainRoot-Binary-Inventory-FCB-012.md)
 - [Chronological scan/build log](Scan-and-Build-Log.md)
 
+
+
+## Follow-up — 2026-12-29: URL getter confirmed
+
+A continued Ghidra session examined additional entries in the `FHttpRequestWinInet` virtual-function table. The key result is a direct confirmation of the raw URL field layout:
+
+- `FUN_025b06c0`, the first vtable entry at `0x02b02228`, reads the string length from object offset `+0x10` and the UTF-16 string pointer from `+0x0C`. It allocates a copy, copies the string, and returns the copied string together with the length. This is the URL getter.
+- `FUN_012033b0` is the cancellation path. Its diagnostic calls the object's first virtual method and logs the returned value using `Canceling Http request. %p url=%s`. This independently supports the getter's URL interpretation.
+- The `ProcessRequest` implementation at `LAB_0120a5a0` also reads the same pointer/length pair. Therefore offsets `+0x0C` and `+0x10` are now confirmed as the raw request URL pointer and length, not merely a working hypothesis.
+
+Other inspected methods were classified conservatively:
+
+- `FUN_01205c00` iterates the collection at `+0xA0` and formats entries as `name: value` strings for a downstream helper; this is header enumeration/formatting, not URL assignment.
+- `FUN_01207760` copies a UTF-16 member at `+0x94` with length at `+0x98`. In the transport path this member corresponds to the HTTP method passed to `HttpOpenRequestW`; this is separate from the URL field.
+- `FUN_01206710` reads the 4-byte value at `+0xE0`; property semantics remain unknown.
+- `FUN_01206510` returns the address `this + 0xDC`; property semantics remain unknown.
+- `FUN_0120a2c0` returns the address `this + 0xF0`; property semantics remain unknown.
+- `FUN_01206850` constructs the string `Content-Type` and passes it to a virtual call. Its complete semantic role remains unverified.
+- `FUN_01203250` is a scalar deleting destructor that calls `FUN_01202d30` and conditionally frees the allocation.
+
+**Still unresolved:** no setter/writer for offsets `+0x0C` and `+0x10` has been identified. No MCP base hostname or direct MCP-dispatcher-to-this-WinINet-instance link has been established. The next investigation should target remaining request-interface methods and locate stores to both URL fields, then trace the request factory/caller that supplies the value. Do not infer the host from unrelated URL, XMPP, SSO, or certificate strings.

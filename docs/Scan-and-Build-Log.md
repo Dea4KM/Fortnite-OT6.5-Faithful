@@ -1173,6 +1173,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 - Earlier helper-function interpretations were narrowed; FCB-015 records which methods remain semantically unverified to avoid treating guesses as facts.
 - The first Ghidra Auto Analysis attempt exhausted heap. A later launch with a 15 GB heap proceeded to a summary showing a missing-PDB warning. Final analysis statistics were not captured.
 
-**Next step:** Inspect `FUN_01205c00` and trace the HTTP request factory/setter callers. In parallel, trace where the MCP URL properties receive their complete base URL. Join the MCP-specific URL producer to the generic HTTP request object before claiming the host or implementing a backend.
+**Next step:** The continued Ghidra session confirmed the raw URL fields: `FUN_025b06c0` reads the UTF-16 URL pointer at `this+0x0C` and length at `this+0x10`; `FUN_012033b0` uses this getter in its cancellation log. The writer/setter for those fields is still unknown. Inspect remaining request-interface methods for stores to both offsets, then trace the HTTP request factory/caller and the MCP URL source. Do not claim a host until the MCP-specific producer is connected to the transport request.
 
 **Related files:** [FCB-015 dossier](Ghidra-MCP-Call-Path-Analysis-FCB-015.md); [FCB-015 report](../reports/Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md); [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-014 tool inventory](Static-Analysis-Tool-Inventory-FCB-014.md).
