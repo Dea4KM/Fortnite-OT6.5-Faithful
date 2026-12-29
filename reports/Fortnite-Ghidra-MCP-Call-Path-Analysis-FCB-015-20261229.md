@@ -342,3 +342,10 @@ FUN_01202360 installs factory vtable 0x02b020dc. Its virtual factory method at 0
 Inspect References To FUN_0120e600 to identify the module owner/initializer. Then trace the Fortnite MCP/BaseServiceMcp path into this request factory. The MCP base hostname and direct MCP-to-HTTP-factory call edge remain unresolved.
 
 No local client launch, PAK/config modification, network traffic, or proprietary-file upload occurred during this step.
+
+
+## 10. Follow-up — 2026-12-29: HTTP subsystem global accessor
+
+The owner-provided decompilation of FUN_01205580 returns DAT_03238e14. When it is null, the function calls FUN_00d0ab40 with DAT_02af81a8 and then calls FUN_01482670 before returning the global pointer. This is consistent with a lazy subsystem accessor/initializer sequence. The exact meanings of FUN_00d0ab40 and FUN_01482670, and the identity of DAT_02af81a8, remain unresolved.
+
+This remains an engine-level HTTP subsystem access point. It does not by itself establish an MCP request caller. Next inspect FUN_01482670 and classify the registration/module-loading path. No local client, config, PAK, or network activity was performed.

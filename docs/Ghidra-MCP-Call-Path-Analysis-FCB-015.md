@@ -262,3 +262,25 @@ The generic Unreal HTTP subsystem now has a traced initialization path into its 
 **Next targeted inspection:** obtain the References To list for FUN_0120e600 to identify the code/module that initializes this HTTP subsystem. Then pivot back to the Fortnite MCP/BaseServiceMcp call path and locate where its service URL is passed to the request factory. Do not spend more time on unrelated HTTP helper methods.
 
 No local client was launched, no config or PAK was modified, no network request was made, and no new binary or proprietary asset was uploaded during this analysis step.
+
+
+## Follow-up — 2026-12-29: HTTP subsystem global accessor
+
+The owner supplied the decompilation of FUN_01205580:
+
+~~~cpp
+int FUN_01205580(void)
+{
+  if (DAT_03238e14 == 0) {
+    FUN_00d0ab40(&DAT_02af81a8,1,1);
+    FUN_01482670();
+  }
+  return DAT_03238e14;
+}
+~~~
+
+This function reads and returns the global HTTP subsystem pointer DAT_03238e14. If the pointer is null, it invokes a registration/setup helper with DAT_02af81a8, then calls FUN_01482670() before returning the global. The control flow is consistent with a lazy accessor that ensures the subsystem is registered/initialized before returning it; the exact semantics of both helpers and the object represented by DAT_02af81a8 remain unverified.
+
+This is an engine-level subsystem access point, not yet a Fortnite MCP request caller. The next targeted function is FUN_01482670, to determine whether it registers/loads the HTTP module or follows another initialization path. Keep the distinction between subsystem initialization and an actual MCP request call edge.
+
+No local client was launched and no config, PAK, or network activity occurred during this inspection.
