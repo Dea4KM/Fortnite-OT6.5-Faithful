@@ -1,7 +1,184 @@
+# Ghidra MCP Call-Path Analysis — FCB-015
+
+**Record ID:** FCB-015  
+**Operation:** Owner-operated, offline Ghidra analysis of MCP configuration references, Fortnite reflected operations, and the generic Unreal WinINet HTTP implementation.  
+**Status:** Partial; targeted call-path findings recorded. The MCP host and the exact MCP-to-WinINet call edge remain unresolved.  
+**Target:** Main-root UE 4.12.0 / CL 2870186 x86 client only.  
+**Evidence:** Ghidra 12.2 import metadata, Symbol Tree imports, references, Listing, and decompiler output supplied by the owner during the analysis session.  
+**Boundary:** No game binary, PAK, DLL, cooked asset, Ghidra database, or save data is committed. Only sanitized findings and addresses are recorded.
+
+## 1. Purpose
+
+FCB-015 continues FCB-013's unresolved question: how are `McpClientCommandUrl` and `McpDedicatedServerCommandUrl` resolved to a base URL and passed into the HTTP implementation?
+
+The pass has two strands:
+1. Trace Fortnite-specific code that associates MCP URL configuration keys with reflected service operations.
+2. Identify the engine HTTP transport and the URL parsing/hostname extraction points.
+
+## 2. Verified analysis environment
+
+The owner installed Amazon Corretto OpenJDK 25.0.5.1.2 (64-bit) and extracted/launched Ghidra 12.2. The owner confirmed:
+- `java -version` reports OpenJDK 25.0.5.1 / Corretto 25.0.5.1.2.
+- The executable imports as a 32-bit x86 little-endian PE.
+- Ghidra metadata's client SHA-256 matches the FCB-013 pinned identity.
+- A first analysis attempt ran out of Java heap. A subsequent launch used `GHIDRA_GUI_MAXMEM=15G`; the later analysis reached a PDB warning rather than repeating the reported heap exception.
+- The matching PDB was not found. The embedded identifier is GUID `b8fa728c-65aa-4cf3-a059-6a88111bbf4a`, age 1.
+
+The exact final analysis statistics were not captured. The presence of decompiler output for the target functions proves those selected functions could be examined, but this record does not claim a complete or error-free program analysis.
+
+## 3. Main findings
+
+### Client-side operation
+- `McpClientCommandUrl` is at Ghidra address `0x027204e0); the owner supplied a long references list (approximately 60 PUSH references).
+- The inspected caller `FUN_00864400) prepares hero/building data, creates a callback-bearing object using `FUN_00562d60), associates the key through `FUN_00565c00), then dispatches through `FUN_0091f790).
+- The reflected operation name is `AssignWorkerToBuilding`, supported by the registration wrapper around `0x00479c60) and the related global references `DAT_0318a424)/`DAT_0318a428).
+- The callback `FUN_008636c0) includes the failure diagnostic `MCP request failed VERSION=%s`.
+
+### Dedicated-server operation
+- `McpDedicatedServerCommandUrl` is at `0x02668be0); 15 references were supplied.
+- `FUN_00917f50) initializes an object associated with the key. `FUN_00924710) dispatches reflected operation `ConsumeItems`, supported by the registration wrapper around `0x0047a7a0) and globals `DAT_0318a6f4)/`DAT_0318a6f8).
+- `FUN_00865d10) is an explicitly labelled `Cheat Consume Items` path.
+- `FUN_0056aed0) contains the `FortAbilityTask_CommitAccountCosts.cpp` source marker and dispatches `ConsumeItems` using a label beginning `Commit Ability `. This is evidence of an ability account-cost gameplay path, not merely a cheat path.
+
+### Ability-cost callback
+- `FUN_005830b0) logs an MCP out-of-sync diagnostic on the failure branch.
+- The success branch conditionally dispatches `ClientForceProfileQuery` through `FUN_00920c90); the reflected name is supported by a registration wrapper around `0x0047a2c0).
+- `FUN_00572640) and `FUN_00572580) are the corresponding completion/failure handlers. A log message warns that resources were consumed if the ability disappears after successful consumption.
+
+### Generic HTTP transport
+- WinINet imports include `InternetConnectW`, `InternetCrackUrlW`, `HttpOpenRequestW`, and `HttpSendRequestW), among other functions.
+- The call at `0x0120df64) invokes `InternetConnectW) inside `FUN_0120dc60). The decompiled function contains source markers from Unreal's `HttpWinInet.cpp`.
+- `FUN_0120dc60) obtains a wide string through `FUN_01206ef0), passes it as the hostname argument to `InternetConnectW), then calls `HttpOpenRequestW) and `HttpSendRequestW).
+- `FUN_01203480) parses the URL with `InternetCrackUrlW) and splits query text.
+- The HTTP request vtable is located at `0x02b02228); the entry at `0x02b02260) points to `LAB_0120a5a0), whose function body contains `ProcessRequest` diagnostics and calls `FUN_0120dc60`.
+- `FUN_012023c0) initializes an object with this vtable; `FUN_01202d30) contains the `Destroying FHttpRequestWinInet` diagnostic and closes WinINet handles.
+
+## 4. Critical limitations
+
+The generic Unreal WinINet implementation has been located, but the inspected evidence has **not yet connected a specific Fortnite MCP operation to the particular `FHttpRequestWinInet` instance/call at `0x0120df64)**. That link must be established through the request factory/setter/caller path.
+
+No MCP base hostname has been found. The host may be composed, read from configuration, or supplied dynamically; no value is to be guessed.
+
+Earlier interpretations of helper functions have been narrowed:
+- `FUN_00565c00) copies/initializes a UTF-16 key string, not a URL host resolver.
+- `FUN_00da3580) is in the Unreal reflected-function lookup path, not HTTP transport.
+- `FUN_00d0ac30)/`FUN_00d09c40) are name construction/registration helpers.
+- `FUN_00da02d0) is UObject serial-number bookkeeping.
+- `FUN_0064f6d0), `FUN_00568bd0), and `FUN_01202d30) are cleanup/destruction paths.
+- The exact semantics of `FUN_012074f0) and `FUN_01206c70) remain unverified; they copy indexed strings from 0x20-byte records.
+- `ClientForceProfileQuery` is an observed reflected function name and conditional dispatch. Its downstream HTTP effects have not been traced.
+
+## 5. Immediate next action
+
+Inspect `FUN_01205c00), the next unclassified entry in the `FHttpRequestWinInet` virtual table. Determine whether it sets the complete URL or another request property. Then locate the HTTP request factory/constructor callers and trace the caller that supplies the URL. In parallel, trace the value source for the two MCP URL properties through the Fortnite MCP configuration path.
+
+Do not investigate more generic Unreal helpers unless a specific cross-reference requires it. Do not contact retired production endpoints. Keep any local backend implementation separate from authoritative gameplay simulation and preserve normal profile/ability-cost validation.
+
+## 6. Related records
+
+- [FCB-013 MCP client service-contract investigation](MCP-Client-Service-Contract-FCB-013.md)
+- [FCB-014 static-analysis tool inventory](Static-Analysis-Tool-Inventory-FCB-014.md)
+- [Complete main-root binary inventory](Complete-MainRoot-Binary-Inventory-FCB-012.md)
+- [Chronological scan/build log](Scan-and-Build-Log.md)
 
 
-## Follow-up — 2026-12-29: forwarding wrapper at vtable +0x34
 
-`FUN_0120ca70` (vtable entry at offset `+0x34`) is a small forwarding wrapper. It copies its two incoming arguments into local variables and calls `FUN_006d6320(&param_1, &local_8, 0)`. The visible body does not directly write the HTTP request object's confirmed URL members at `+0x0C` / `+0x10`, nor does it provide enough evidence to name the property or interface operation.
+## Follow-up — 2026-12-29: URL getter confirmed
 
-The immediate next inspection is `FUN_006d6320`, because that helper performs the delegated work. Do not assign a semantic name to `FUN_0120ca70` until the helper's behavior and call context are understood. The raw URL setter, MCP base hostname, and direct MCP-dispatcher-to-WinINet linkage remain unresolved.
+A continued Ghidra session examined additional entries in the `FHttpRequestWinInet` virtual-function table. The key result is a direct confirmation of the raw URL field layout:
+
+- `FUN_025b06c0`, the first vtable entry at `0x02b02228`, reads the string length from object offset `+0x10` and the UTF-16 string pointer from `+0x0C`. It allocates a copy, copies the string, and returns the copied string together with the length. This is the URL getter.
+- `FUN_012033b0` is the cancellation path. Its diagnostic calls the object's first virtual method and logs the returned value using `Canceling Http request. %p url=%s`. This independently supports the getter's URL interpretation.
+- The `ProcessRequest` implementation at `LAB_0120a5a0` also reads the same pointer/length pair. Therefore offsets `+0x0C` and `+0x10` are now confirmed as the raw request URL pointer and length, not merely a working hypothesis.
+
+Other inspected methods were classified conservatively:
+
+- `FUN_01205c00` iterates the collection at `+0xA0` and formats entries as `name: value` strings for a downstream helper; this is header enumeration/formatting, not URL assignment.
+- `FUN_01207760` copies a UTF-16 member at `+0x94` with length at `+0x98`. In the transport path this member corresponds to the HTTP method passed to `HttpOpenRequestW`; this is separate from the URL field.
+- `FUN_01206710` reads the 4-byte value at `+0xE0`; property semantics remain unknown.
+- `FUN_01206510` returns the address `this + 0xDC`; property semantics remain unknown.
+- `FUN_0120a2c0` returns the address `this + 0xF0`; property semantics remain unknown.
+- `FUN_01206850` constructs the string `Content-Type` and passes it to a virtual call. Its complete semantic role remains unverified.
+- `FUN_01203250` is a scalar deleting destructor that calls `FUN_01202d30` and conditionally frees the allocation.
+
+**Still unresolved:** no setter/writer for offsets `+0x0C` and `+0x10` has been identified. No MCP base hostname or direct MCP-dispatcher-to-this-WinINet-instance link has been established. The next investigation should target remaining request-interface methods and locate stores to both URL fields, then trace the request factory/caller that supplies the value. Do not infer the host from unrelated URL, XMPP, SSO, or certificate strings.
+
+
+## Follow-up — 2026-12-29: HTTP verb setter identified
+
+The next inspected virtual method, `FUN_0120cc90` (vtable entry at offset `+0x24`), is a setter for the request's HTTP verb string. It accepts a string-like structure through `param_2` and copies its UTF-16 contents into the request object:
+
+- destination pointer/member: `this + 0x94`;
+- input string pointer: `param_2[0]`;
+- input string length: `param_2[1]`;
+- destination length: `this + 0x98`;
+- destination capacity: `this + 0x9C`.
+
+When the incoming length differs from the stored capacity, and storage is required, the method resizes the destination buffer before copying. It then writes the new length to `+0x98` and capacity to `+0x9C`. This pairs with `FUN_01207760`, which reads the string at `+0x94` / length at `+0x98`; the transport path passes that member as the HTTP method to `HttpOpenRequestW`. The identification as the HTTP verb setter is therefore supported by both the setter's field writes and the transport consumer.
+
+This method does **not** write the confirmed raw URL fields at `+0x0C` / `+0x10`. The next vtable entry, `LAB_0120cb20` at offset `+0x28`, is the next candidate to inspect for URL assignment. Its role remains a hypothesis until its body or cross-references establish it.
+
+The MCP base hostname and direct link from a Fortnite MCP dispatcher to this particular WinINet request remain unresolved.
+
+
+## Follow-up — 2026-12-29: vtable entry at +0x28 remains unresolved
+
+The function at vtable entry `LAB_0120cb20` (object vtable offset `+0x28`) was inspected. Its visible body:
+
+- calls `FUN_012028e0(param_1)` and passes the returned value to `FUN_01203140`;
+- performs cleanup/free operations on several stack-local values;
+- calls `FUN_006ebab0(0)` and `FUN_025f3ac8()`;
+- contains no visible direct store to request-object offsets `+0x0C` or `+0x10`.
+
+This is **not identified as the URL setter**. The purpose of this method remains unresolved because the semantics of `FUN_012028e0` and `FUN_01203140` have not yet been established, and the decompiler output includes stack locals whose initialization/ownership is not clear from this function alone.
+
+**Next targeted inspection:** examine `FUN_012028e0` first, because it receives `param_1` from this vtable method. Determine whether it reads the request URL, constructs a temporary URL-related object, or performs another operation. Do not infer the meaning from the vtable slot alone. The raw URL writer at `+0x0C` / `+0x10` remains unidentified; MCP base hostname and direct MCP-to-WinINet linkage remain unresolved.
+
+
+## Follow-up — 2026-12-29: temporary string-backed structure initializer
+
+The helper `FUN_012028e0`, called by the vtable method `LAB_0120cb20`, was inspected. Its decompiler signature is `undefined4 *__thiscall FUN_012028e0(undefined4 *param_1, undefined4 *param_2)`. The visible body:
+
+- allocates/copies a UTF-16 string from the source structure (`param_2[0]` pointer, `param_2[1]` length) into the destination structure;
+- stores the string pointer, length, and capacity in destination members `param_1[0..2]`;
+- clears `param_1[3]` and zeroes a following 0x3c-byte region beginning at `param_1 + 4`;
+- initializes additional state fields, including `param_1[0x1d] = 0xffffffff`.
+
+This is consistent with initialization of a temporary string-backed parsing/state structure. It is not evidence that the HTTP request object's raw URL fields at `+0x0C` / `+0x10` are written: the function's destination is a separate structure, and the calling method's stack temporaries/thiscall argument mapping should be resolved before assigning a stronger semantic label. No claim is made that the copied input string is the final MCP URL.
+
+**Next targeted inspection:** examine `FUN_01203140`, the immediate consumer in `LAB_0120cb20`. Determine whether it parses or transforms this temporary string-backed structure, and whether it returns/produces any request URL data. The actual writer of request-object offsets `+0x0C` / `+0x10` remains unidentified. MCP base hostname and direct MCP-to-WinINet linkage also remain unresolved.
+
+
+## Follow-up — 2026-12-29: temporary structure copy/reset helper
+
+The immediate consumer `FUN_01203140` from the `LAB_0120cb20` branch was inspected. It copies a string-backed structure from `param_2` to `param_1`: it resizes the destination buffer when needed, copies the UTF-16 data, updates destination length/capacity (`param_1[1]` and `param_1[2]`), clears `param_1[3]`, calls `FUN_00d060d0()`, and zeroes a following 0x3c-byte region beginning at `param_1 + 4`.
+
+Together with `FUN_012028e0`, this indicates that the inspected `LAB_0120cb20` branch is manipulating/initializing a temporary string-backed structure. Neither inspected body demonstrates a write to the HTTP request object's confirmed raw URL members at `+0x0C` / `+0x10`. The branch is therefore not presently useful for locating the request URL setter and should not be pursued further without a new cross-reference.
+
+**Next direction:** stop expanding this temporary-structure branch. Continue with the remaining HTTP request vtable methods, beginning with `FUN_0120c730` (vtable offset `+0x2C`), and classify its actual field reads/writes. The goal remains to identify a method that writes both the URL pointer and length on the request object. The MCP base hostname and direct MCP-dispatcher-to-WinINet linkage remain unresolved.
+
+
+## Follow-up — 2026-12-29: HTTP request content buffer and string-to-map methods
+
+### Content buffer
+
+`FUN_0120c730` (vtable entry `+0x2C`) copies a supplied variable-length buffer into the request object's storage tuple:
+- `this+0xDC`: destination buffer pointer;
+- `this+0xE0`: current size;
+- `this+0xE4`: allocated capacity.
+
+This pairs with `LAB_01206510` (returns the address `this+0xDC`) and `FUN_01206710` (reads `this+0xE0`). The field's exact semantic role is not independently proven by the setter alone.
+
+`LAB_0120c8a0` (vtable entry `+0x30`) accepts a UTF-16 string-like input, passes it through `FUN_00ca16a0`, then copies a converted temporary buffer into the same `this+0xDC` storage using `this+0xE0` as the copy size. Together, the two methods are strongly consistent with the HTTP request content methods `SetContent` and `SetContentAsString`, respectively. Exact conversion behavior, output encoding, and full API naming are not proven by these bodies alone. Neither method writes the raw URL fields `+0x0C` / `+0x10`.
+
+### String-to-string map operation
+
+`FUN_0120ca70` (vtable entry `+0x34`) is a thin wrapper that delegates to `FUN_006d6320` with its arguments packaged in local storage. The helper clones two string-like values, hashes the first string with `FUN_00555cc0`, searches for an existing key, replaces an existing pair when found, or inserts a new entry into a hash bucket. Existing key/value allocations are freed before replacement. This is consistent with a generic string-to-string map add/update operation.
+
+Because the containing object is `FHttpRequestWinInet` and the class has a separately observed header collection at `+0xA0` that is enumerated by `FUN_01205c00`, the wrapper is a strong candidate for the HTTP header setter (`SetHeader`). This remains a structural interpretation rather than a proven recovered symbol: the exact relationship between the wrapper's arguments and the `+0xA0` collection should be confirmed by cross-references/callers.
+
+### Current boundary and next phase
+
+These findings extend the request object's interface map but do not identify a URL setter. Confirmed raw URL storage remains pointer `this+0x0C` and UTF-16 length `this+0x10`, read by `FUN_025b06c0` and consumed by `ProcessRequest`. No inspected method in this continuation writes those fields.
+
+The immediate research priority is no longer to enumerate generic interface methods indiscriminately. Search the complete program for writes/references to the specific offsets `+0x0C` and `+0x10` relative to the request object, inspect any candidate writer, then trace its callers back to the MCP URL producer. The MCP base hostname and direct MCP-dispatcher-to-WinINet linkage remain unresolved.

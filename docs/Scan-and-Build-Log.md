@@ -1,3 +1,1193 @@
+# Scan and Build Log
+
+This file defines the record format for meaningful project scans, inventories, builds, tests, and verification steps. Add dated entries as work is completed. Link related source files or commits when practical.
+
+## Recording rules
+
+- Record the actual date and time (including timezone), not an estimated date.
+- State the goal and exact scope. Identify the client/build only when it has been verified.
+- Record tool names and versions, commands or repeatable procedures, and relevant environment prerequisites.
+- Summarize results, including negative results and errors. Do not convert an absence of evidence into proof that something cannot exist.
+- Separate direct observations from interpretations, assumptions, and unresolved questions.
+- Record output paths relative to the project or as generic placeholders. Do not commit personal absolute paths.
+- Include SHA-256 hashes and file sizes for important generated outputs when appropriate.
+- Never commit proprietary game files, executables, PAKs, DLLs, cooked assets, personal saves, credentials, or private account data.
+- When a new scan or build supersedes an earlier result, preserve the earlier entry and add a correction/update explaining what changed.
+
+## Entry template
+
+Copy this section for each meaningful scan or build:
+
+### YYYY-MM-DD — Short operation name
+
+**Type:** Scan / Inventory / Build / Test / Verification  
+**Status:** Successful / Partial / Failed  
+**Goal:**  
+**Client/build identity:** Pending / verified details  
+**Scope:**  
+**Tools and versions:**  
+
+**Procedure**
+```text
+Exact commands or repeatable steps
+```
+
+**Results**
+- Observed:
+- Not found / failed:
+- Output files and hashes:
+
+**Interpretation:**  
+**Unresolved questions / next step:**  
+**Related commit or files:**  
+
+---
+
+## Entries
+
+### 2026-12-27 — FCB-001 baseline scanner prepared
+
+**Type:** Tool preparation (not a client scan)  
+**Status:** Successful  
+**Goal:** Prepare a repeatable, read-only first-pass inventory for a fresh client copy.  
+**Client/build identity:** Unknown at preparation time; discovery delegated to the scanner.  
+**Scope:** Supplied client root; expected Engine/game binary roots, build metadata, PAK directory, config directories, and root/binary launcher batch files.  
+**Tools and versions:** Windows PowerShell; exact version captured by the scan report.
+
+**Procedure**
+
+The scanner was committed at `tools/Scan-ClientBaseline.ps1`. Its command accepts the client root as a parameter. The resulting report is written under Documents.
+
+**Results**
+- Scanner was prepared and committed.
+- It records build descriptor, executable metadata, module/target manifests, PAK names and sizes, INI locations, and root/binary launcher batch files.
+- It hashes only the small `Engine/Build/Build.version` file.
+- It does not hash large PAKs or executables, extract content, change client files, alter launch configuration, or contact network services.
+- At the time this preparation entry was written, no fresh client scan had yet been reviewed.
+
+**Interpretation:** This was the initial evidence-collection instrument. FCB-001 below records its first completed run.
+
+**Related commit or files:** [Baseline scanner](../tools/Scan-ClientBaseline.ps1).
+
+---
+
+### 2026-12-27 — FCB-001: First fresh client baseline scan
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; baseline partially established  
+**Goal:** Identify the fresh client's build descriptor, executable set, PAKs, loose configuration paths, and module/target manifests before any backend work.  
+**Client/build identity:** Build descriptor reports UE 4.12.0, CL 2870186, branch `++Fortnite+Release-Live`. The enclosing directory label is `Fortnite (2252016-3240987)`; this discrepancy is unresolved.  
+**Scope:** Supplied client root; expected Engine/FortniteGame binary roots, `Engine/Build/Build.version`, `FortniteGame/Content/Paks`, expected Engine/FortniteGame Config directories, and root/FortniteGame-Binaries batch files.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; repository scanner `tools/Scan-ClientBaseline.ps1`.  
+**Scan timestamp:** 2026-12-27T23:10:18.3009932+02:00.
+
+**Procedure**
+
+The user ran the committed read-only scanner against the fresh client root and supplied its text report. The report did not include the exact command line, so the exact historical invocation is not reconstructed or claimed.
+
+**Results**
+- Top-level directories: `.lysEB`, `Engine`, `FortniteGame`.
+- `Engine/Build/Build.version` reports UE 4.12.0, CL 2870186, `++Fortnite+Release-Live`; its SHA-256 is `3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C`.
+- Five executables found under the expected binary roots: `wow_helper.exe` (67,072 bytes), `CrashReportClient.exe` (11,168,768), `UnrealCEFSubProcess.exe` (7,363,584), `FortniteClient-Win64-Shipping.exe` (50,140,608), and `FortniteLauncher.exe` (147,968; file version 1.0.0.0).
+- No `.modules` or `.target` manifests found under those binary roots.
+- One PAK found: `FortniteGame-WindowsClient.pak`, 13,434,345,568 bytes; last modified 2026-12-27T20:32:34.5977115Z. PAK hash and contents not examined.
+- No loose `.ini` files found under the expected `FortniteGame/Config` and `Engine/Config` paths.
+- No `.bat` files found at the client root or directly under `FortniteGame/Binaries`.
+- Original evidence report: 1,868 bytes, SHA-256 `21632736c82bb0d247b462c4b3ea02e16b145462784d6806b9f042e0cfc50158`.
+- Sanitized GitHub archive: [`reports/Fortnite-Client-Baseline-20261227-231018.txt`](../reports/Fortnite-Client-Baseline-20261227-231018.txt), 1,854 bytes, SHA-256 `89e778210b50526a37366f104faf524b195ca6c7c86e8bb7fe253e3161964a30`. Only the absolute local root path was redacted.
+
+**Interpretation:** Build descriptor is the verified build identity at this stage. Directory suffix `2252016-3240987` is not treated as build proof. No obvious separate server executable appeared in the scanned binary roots, but server code elsewhere or under another filename has not been ruled out. Missing loose INI files do not establish that the packaged client has no configuration.
+
+**Unresolved questions / next step:** Explain or corroborate the directory-label/build-descriptor discrepancy; inspect the PAK listing and extract only necessary config metadata into a separate work area; run a full-tree DLL/module inventory; later perform a controlled launch test. The scan did not inspect binary strings, network traffic, all DLLs, or runtime behavior.
+
+**Related commit or files:** [Baseline dossier](Client-Baseline-2026-12-27.md); [baseline scanner](../tools/Scan-ClientBaseline.ps1); [sanitized report](../reports/Fortnite-Client-Baseline-20261227-231018.txt).
+
+---
+
+### 2026-12-27 — FCB-002 audit tool prepared
+
+**Type:** Tool preparation (not a completed client scan)  
+**Status:** Successful  
+**Goal:** Prepare a recursive, read-only audit of native binaries and Unreal module/project descriptors across the entire supplied client root.  
+**Client/build identity:** FCB-001 build descriptor: UE 4.12.0 / CL 2870186; the folder label mismatch remains unresolved.  
+**Scope:** Entire supplied client directory tree, including nested folders.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Download and run the committed tool against the same client root used for FCB-001, or a newly verified root if the client has changed:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Scan-ClientModules.ps1" -ClientRoot "D:\Path\To\FortniteClient"
+```
+
+By default, the report is saved under Documents\\Fortnite-Research-Reports. Upload the generated Markdown report to the repository's `reports/` directory, preserving its filename.
+
+**Results**
+- Added `tools/Scan-ClientModules.ps1`.
+- The tool enumerates EXE/DLL files recursively, records file and product version metadata and PE architecture, finds Unreal .modules/.target manifests, parses .uproject/.uplugin module/plugin lists, and reports filenames containing server/dedicated/zone.
+- It does not hash game binaries, extract PAKs, patch files, launch the game, or contact network services.
+- No FCB-002 scan result is claimed yet.
+
+**Interpretation:** This scan broadens the previous search from two expected binary roots to the entire supplied client tree. It can identify promising files, but filename matches alone cannot prove server implementation.
+
+**Unresolved questions / next step:** Run the tool and upload the report to `reports/`. Review nested install content separately from the active root build and classify candidate server modules by metadata before drawing conclusions.
+
+**Related commit or files:** [FCB-002 scanner](../tools/Scan-ClientModules.ps1); [report archive instructions](../reports/README.md).
+
+---
+
+### 2026-12-27 — FCB-002: Recursive module and server-candidate audit
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; no dedicated server artifact identified by this scan  
+**Goal:** Search the entire client directory for native binaries, Unreal manifests, project/plugin descriptors, and filenames associated with server/dedicated/zone functionality.  
+**Client/build identity:** FCB-001 root descriptor reports UE 4.12.0 / CL 2870186; nested install identity still unknown.  
+**Scope:** Recursive full-tree scan, including `.lysEB/Install`.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; [`tools/Scan-ClientModules.ps1`](../tools/Scan-ClientModules.ps1).  
+**Scan timestamp:** 2026-12-27T23:26:03.4241265+02:00.
+
+**Procedure**
+
+The user ran the committed scanner on the same client root. The generated Markdown report was uploaded to the repository.
+
+**Results**
+- 1,484 files enumerated; 0 enumeration warnings/errors.
+- 166 DLLs and 9 EXEs.
+- No `.modules`, `.target`, `.uproject`, or `.uplugin` files.
+- Four INI files counted; this scanner version did not emit their individual paths.
+- Main client executable `FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe`: 50,140,608 bytes, PE machine x86.
+- Nested `.lysEB/Install/FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe`: 70,151,104 bytes, PE machine x64.
+- Nested install also includes its own Win64 engine binaries and runtime DLLs.
+- Server/dedicated/zone filename filter found only unrelated timezone/ICU/Slate asset false positives; no obvious server-named executable or module.
+- Report: [`Fortnite-Client-Module-Audit-20261227-232603.md`](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+**Interpretation:** The directory contains two distinct binary trees, with the main game's client PE header reporting x86 and the nested install's client PE header reporting x64. Filename suffix `Win64` in the main client path is not a reliable architecture indicator. The nested install may explain the folder suffix `2252016-3240987`, but its own Build.version has not yet been checked. Absence of server-named binaries/manifests does not prove that server code is absent under another name or embedded in a client binary.
+
+**Unresolved questions / next step:** FCB-003 will recursively inventory every Build.version, PAK container, and client/launcher executable. It will establish the nested build identity and whether it has its own PAK payload. Follow-up will list the exact paths of the four INI files.
+
+**Related commit or files:** [FCB-002 dossier](Client-Module-Audit-FCB-002.md); [generated report](../reports/Fortnite-Client-Module-Audit-20261227-232603.md); [scanner](../tools/Scan-ClientModules.ps1).
+
+---
 
 
-**FCB-015 continuation (2026-12-29):** `FUN_0120ca70` (vtable +0x34) is a thin forwarding wrapper: it copies its two inputs into local variables and delegates to `FUN_006d6320(&param_1, &local_8, 0)`. Its visible body does not directly write URL members `+0x0C` / `+0x10`, and the operation/property is not yet identified. Inspect `FUN_006d6320` next before assigning a semantic name. URL setter, MCP host, and direct MCP-to-WinINet linkage remain unresolved.
+### 2026-12-27 — FCB-003 build-layer scan prepared
+
+**Type:** Tool preparation (not a completed client scan)  
+**Status:** Successful  
+**Goal:** Resolve the distinction between the main binary tree and nested `.lysEB/Install` by identifying all build descriptors, game executables, content containers, and INI files.  
+**Client/build identity:** Main-tree descriptor FCB-001: UE 4.12.0 / CL 2870186; nested layer not yet identified.  
+**Scope:** Recursive full-tree search of the supplied client root.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Run the committed scanner on the same client root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Scan-ClientBuildLayers.ps1" -ClientRoot "D:\Path\To\FortniteClient"
+```
+
+The report is saved under Documents\\Fortnite-Research-Reports. Upload it to `reports/` in GitHub, preserving its filename.
+
+**Results**
+- Added `tools/Scan-ClientBuildLayers.ps1`.
+- The tool finds every `Build.version`, reports and hashes those small descriptors, inventories Fortnite client/launcher/server and UnrealPak executables with PE architecture and version metadata, lists all PAK/UTOC/UCAS paths and sizes, and lists every INI path and size.
+- It does not hash large containers or executables, inspect container contents, run game binaries, or contact external services.
+- No FCB-003 scan result is claimed yet.
+
+**Interpretation:** This is a focused follow-up to FCB-002. It is intended to identify the nested installation's own build descriptor and establish whether both binary trees have corresponding content containers and config sets.
+
+**Unresolved questions / next step:** Run the scanner and upload the Markdown report to `reports/`. Compare descriptor values and PAK paths by relative directory layer before selecting a target.
+
+**Related commit or files:** [FCB-003 scanner](../tools/Scan-ClientBuildLayers.ps1); [report archive](../reports/README.md).
+
+---
+
+
+### 2026-12-27 — FCB-003: Build-layer and content-container inventory
+
+**Type:** Scan / Inventory / Verification  
+**Status:** Completed; two separate engine/client layers established  
+**Goal:** Identify all build descriptors, client/launcher executables, game-content PAKs, and INI paths across the supplied client tree.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; nested `.lysEB/Install` UE 4.14.0 / CL 3240987.  
+**Scope:** Recursive full-tree search of the supplied client directory, including nested installation and CEF resource directories.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; [`tools/Scan-ClientBuildLayers.ps1`](../tools/Scan-ClientBuildLayers.ps1).  
+**Scan timestamp:** 2026-12-27T23:35:18.3052470+02:00.
+
+**Procedure**
+
+The user ran the committed read-only scanner against the client root. The generated Markdown report was uploaded to GitHub.
+
+**Results**
+- Two Build.version descriptors:
+  - Main `Engine/Build/Build.version`: UE 4.12.0 / CL 2870186; SHA-256 `3AB3B0FBED28F9E28587605B6DE43DBC8B9D7EE791AFA1A22C6EAB837AB88B3C`.
+  - Nested `.lysEB/Install/Engine/Build/Build.version`: UE 4.14.0 / CL 3240987; CompatibleChangelist 0; SHA-256 `1DD23C8B628577012610C5E74E56FDA530C97379DB01D1B2A469597293DC2D1C`.
+- Main client executable: 50,140,608 bytes, PE x86.
+- Nested client executable: 70,151,104 bytes, PE x64.
+- Both launchers are 147,968 bytes, PE x86, file/product version 1.0.0.0.
+- Two Fortnite game-content PAKs:
+  - Main: `FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak`, 13,434,345,568 bytes.
+  - Nested: `.lysEB/Install/FortniteGame/Content/Paks/FortniteGame-WindowsClient.pak`, 864,813,522 bytes.
+- Numerous additional PAK files are Chromium Embedded Framework resource/locale packs; they are not Fortnite game-content containers.
+- No `.utoc` or `.ucas` files reported.
+- Four INI files exist; all are under Engine/Programs/CrashReportClient/Config, two in the main layer and two in the nested layer. No FortniteGame gameplay INI appeared in the path list.
+- No matching FortniteServer or UnrealPak executable was found under the scanned client root. This does not establish that UnrealPak is not installed elsewhere.
+- Report: [`Fortnite-Client-Build-Layers-20261227-233518.md`](../reports/Fortnite-Client-Build-Layers-20261227-233518.md).
+
+**Interpretation:** The folder contains two distinct build layers. The main CL2870186 client is UE4.12 and x86; the nested CL3240987 client is UE4.14 and x64. The top-level folder suffix ends in 3240987, matching the nested descriptor, but the leading value 2252016 is not explained by either descriptor. The OT6.5 project target remains the main UE4.12 / CL2870186 layer; do not mix the nested layer's binaries or game PAK into it. The four loose INIs are CrashReportClient configs, so game config is likely packaged or generated, but this has not yet been verified.
+
+**Unresolved questions / next step:** FCB-004 will locate and version-check UnrealPak outside the client root, verify it can list the main CL2870186 PAK, and then extract only selected runtime config entries to a separate work area. No full PAK extraction or modification is planned.
+
+**Related commit or files:** [FCB-003 dossier](Client-Build-Layer-Audit-FCB-003.md); [generated report](../reports/Fortnite-Client-Build-Layers-20261227-233518.md); [scanner](../tools/Scan-ClientBuildLayers.ps1).
+
+---
+
+
+### 2026-12-27 — FCB-004 tool prepared: UnrealPak discovery and help probe
+
+**Type:** Tool preparation (not a completed tool scan)  
+**Status:** Successful  
+**Goal:** Discover UnrealPak installations outside the client folder, associate each candidate with its engine Build.version where possible, and test its command-line help without opening the game PAK.  
+**Client/build identity:** Target is main root UE 4.12.0 / CL 2870186; nested UE 4.14.0 / CL 3240987 remains separate.  
+**Scope:** Common Epic/Unreal install folders plus any additional directories explicitly supplied to the tool. This is not a full-disk search.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Run the committed tool:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Find-UnrealPak.ps1"
+```
+
+If UnrealPak may be installed in another folder, add one or more search roots:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Find-UnrealPak.ps1" -SearchRoots "D:\Tools" "E:\Unreal"
+```
+
+The report is saved under Documents\\Fortnite-Research-Reports. Upload the Markdown report to `reports/` in GitHub.
+
+**Results**
+- Added `tools/Find-UnrealPak.ps1`.
+- The tool searches common Epic/Unreal locations and optional user-supplied roots for `UnrealPak.exe`.
+- For each candidate, it records relative location, size, PE architecture, file/product version, and associated Engine Build.version metadata where discoverable.
+- It executes only `UnrealPak.exe -Help` with a timeout to capture CLI help. It does not open, list, extract, hash, or modify any PAK.
+- No FCB-004 scan result is claimed yet.
+
+**Interpretation:** A candidate with an associated UE 4.12 build descriptor is the preferred tool to test first against the main CL2870186 PAK. A successful help probe is not proof of PAK compatibility; actual listing will be a separate, logged verification.
+
+**Unresolved questions / next step:** Run the tool, inspect its report, and determine whether an appropriate UnrealPak build is already installed. If no candidate is found in the default roots, rerun with additional search paths.
+
+**Related commit or files:** [FCB-004 tool](../tools/Find-UnrealPak.ps1); [report archive instructions](../reports/README.md).
+
+---
+
+
+### 2026-12-28 — FCB-004: UnrealPak discovery and startup probe
+
+**Type:** Tool discovery / Verification  
+**Status:** Completed with limitation; two candidates found, no PAK tested  
+**Goal:** Locate UnrealPak binaries outside the client folder and record their associated engine builds.  
+**Client/build target:** Main client UE 4.12.0 / CL 2870186; nested UE 4.14.0 / CL 3240987 remains separate.  
+**Scope:** Two existing common search roots: Epic Games installations and Unreal Projects. Not a full-disk search.  
+**Tools and versions:** Windows PowerShell 5.1.26100.10248; [`tools/Find-UnrealPak.ps1`](../tools/Find-UnrealPak.ps1).  
+**Scan timestamp:** 2026-12-28T00:02:09.0709903+02:00.
+
+**Results**
+- Two UnrealPak candidates discovered:
+  - UE 4.12.5 / CL 3039270, branch `++UE4+Release-4.12`, PE x64, 6,216,640 bytes.
+  - UE 4.14.3 / CL 3249277, branch `++UE4+Release-4.14`, PE x64, 6,272,448 bytes.
+- The UE 4.12.5 candidate is the closest installed toolchain candidate for the main UE4.12.0 / CL2870186 client, but it is not an exact engine changelist/branch match.
+- Both tools were invoked with `-Help`; each exited with code 1 and logged `No files specified to add to pak file`. This was not a successful help display. It only confirms that the process started and emitted UnrealPak logs.
+- No PAK file was opened, listed, tested, extracted, or modified.
+- Generated report: [`Fortnite-UnrealPak-Discovery-20261228-000209.md`](../reports/Fortnite-UnrealPak-Discovery-20261228-000209.md).
+
+**Interpretation:** Use the UE4.12.5 UnrealPak candidate first for a read-only listing test against the main CL2870186 game PAK. Exact package compatibility remains unknown.
+
+**Related commit or files:** [FCB-004 dossier](UnrealPak-Discovery-FCB-004.md); [generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-000209.md); [discovery tool](../tools/Find-UnrealPak.ps1).
+
+---
+
+### 2026-12-28 — FCB-005 tool prepared: read-only main PAK listing
+
+**Type:** Tool preparation (not a completed PAK test)  
+**Status:** Successful  
+**Goal:** Test whether the closest installed UnrealPak candidate can parse/list the main CL2870186 Fortnite game PAK and identify packaged INI configuration candidates.  
+**Client/build target:** Main root UE 4.12.0 / CL 2870186 only. Do not select the nested UE4.14 PAK for this test.  
+**Scope:** One explicitly selected UnrealPak executable and one explicitly selected PAK file.  
+**Tools and versions:** Windows PowerShell 5.1 or later; exact version will be captured in the report.
+
+**Procedure**
+
+Download [`tools/List-FortnitePak.ps1`](../tools/List-FortnitePak.ps1) to Downloads. Run it with the UE4.12.5 UnrealPak path discovered by FCB-004 and the main root FortniteGame PAK path:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\List-FortnitePak.ps1" -UnrealPakPath "D:\Path\To\UE_4.12\Engine\Binaries\Win64\UnrealPak.exe" -PakPath "D:\Path\To\FortniteClient\FortniteGame\Content\Paks\FortniteGame-WindowsClient.pak" -ClientRoot "D:\Path\To\FortniteClient"
+```
+
+The paths above are placeholders; replace them with the actual locations. The script runs only `UnrealPak.exe "<PakPath>" -List`. It creates a Markdown summary and a sanitized full-output text file under Documents\\Fortnite-Research-Reports.
+
+Upload both generated files to the repository's `reports/` folder. Do not upload the game PAK itself.
+
+**Results**
+- Added `tools/List-FortnitePak.ps1`.
+- The tool records UnrealPak PE architecture, version metadata, associated engine Build.version where discoverable, executable SHA-256, PAK size, process exit code, parsed mount points, parsed entry count, INI candidates, error/warning lines, and the full output file SHA-256.
+- The tool does not extract or rewrite PAK contents. It does not hash the PAK.
+- No FCB-005 PAK result is claimed yet.
+
+**Interpretation:** Exit code 0 with a non-empty parsed entry list would demonstrate that this tool can read the PAK index. It would not prove every payload can be decompressed or that the game can load all assets.
+
+**Unresolved questions / next step:** Run the listing test on the main CL2870186 PAK. If listing succeeds, review the INI candidates and selectively extract only the necessary configuration files to a separate workbench. If it fails, preserve the raw error output and evaluate tool-version mismatch, encryption, or PAK-format incompatibility before trying the UE4.14.3 candidate.
+
+**Related commit or files:** [FCB-005 listing tool](../tools/List-FortnitePak.ps1); [report archive instructions](../reports/README.md).
+
+---
+
+
+### 2026-12-28 — FCB-004 tool correction
+
+**Type:** Tool revision  
+**Status:** Completed  
+**Goal:** Correct the UnrealPak command-line usage probe after the first FCB-004 run showed that `-Help` did not display usage.  
+**Change:** Updated `tools/Find-UnrealPak.ps1` so its usage probe invokes UnrealPak with no arguments, rather than passing `-Help`.  
+**Reason:** The FCB-004 report showed exit code 1 and `No files specified to add to pak file` for `-Help`. UnrealPak's documented usage is displayed when it is run without arguments. The revised tool aligns with that behavior.  
+**Evidence handling:** The original FCB-004 generated report is preserved unchanged; this is a source-tool correction, not a new scan result.  
+**Related files:** [Revised discovery tool](../tools/Find-UnrealPak.ps1); [FCB-004 dossier](UnrealPak-Discovery-FCB-004.md).
+
+---
+
+
+
+---
+
+### 2026-12-28 — FCB-005: main CL2870186 PAK index listing
+
+**Type:** Read-only package inventory / compatibility verification  
+**Status:** Index enumeration completed; nonzero exit code unexplained; no extraction performed  
+**Goal:** Determine whether the closest installed UnrealPak can enumerate the main target PAK and identify packaged configuration and project metadata.  
+**Client/build target:** Main root UE 4.12.0 / CL 2870186 only. The nested UE 4.14.0 / CL 3240987 PAK was not used.  
+**Scan timestamp:** 2026-12-28T01:09:25.2331823+02:00.  
+**Environment:** Windows PowerShell 5.1.26100.10248; 30-minute timeout.  
+**Tool:** UE 4.12.5 / CL 3039270 UnrealPak, x64, 6,216,640 bytes; executable SHA-256 0C6D323224CA5661D3D21EBD4CFCBD5863C2CC019B139EEE9D7B4F81C01A70BC.  
+**Input:** Main FortniteGame-WindowsClient.pak, 13,434,345,568 bytes. PAK hash was not calculated.
+
+**Procedure**
+
+The tool invoked the read-only listing operation:
+
+~~~text
+UnrealPak.exe "<main FortniteGame-WindowsClient.pak>" -List
+~~~
+
+No extraction, rewrite, patch, or content modification was performed.
+
+**Results**
+- Process status: Completed; exit code: **1**.
+- 42,280 file-entry lines parsed; the raw output ends with UnrealPak's own 42280 files (13426138260 bytes), (13426138260 filtered bytes) summary.
+- 47 INI entries found.
+- No explicit Mount point: message was present.
+- The raw output size is 6,183,472 bytes; SHA-256: 86AA98564030996FA18A778BFFA63D4A8A71C9D1E1F8064F8BCD15FD0F1B7B54.
+- The raw output has no separate --- STDERR --- section and strict severity-prefix review found no Error/Warning/Fatal log lines.
+
+**Important packaged metadata discovery**
+
+The PAK index includes:
+- FortniteGame/FortniteGame.uproject — 3,041 bytes.
+- FortniteGame/Plugins/OnlineGameplayFramework/OnlineGameplayFramework.uplugin — 512 bytes.
+- FortniteGame/Plugins/Social/Social.uplugin — 440 bytes.
+
+FCB-002's no-descriptor finding applied to the loose filesystem scan. FCB-005 extends the scope to packaged PAK entries; the results do not contradict the earlier report.
+
+Selected non-empty game configuration entries include DedicatedServerEngine.ini (317 bytes), DefaultEngine.ini (61,636), DefaultGame.ini (39,644), DefaultGameUserSettings.ini (328), DefaultInput.ini (11,710), Fortnite/AssetMigrations.ini (5,880), and LocGatherConfig.ini (1,574). Two listed files, DefaultDeviceProfiles.ini and DefaultScalability.ini, have size 0.
+
+**Interpretation**
+
+The main PAK index was enumerated to a complete file-count summary. The nonzero process exit remains unexplained and is recorded separately; it must not be represented as a clean process pass or interpreted as proof of corruption. Index enumeration does not establish payload integrity, decompression success, or game playability. The missing explicit mount-point log line is also recorded without inferring an error.
+
+**Report archive**
+- [Generated summary](../reports/Fortnite-PAK-Listing-20261228-010925.md)
+- [Full raw output](../reports/Fortnite-PAK-Listing-20261228-010925-full-output.txt)
+- Raw output SHA-256: 86AA98564030996FA18A778BFFA63D4A8A71C9D1E1F8064F8BCD15FD0F1B7B54.
+
+**Report-tool correction**
+
+The generated summary's broad error/warning filter matched ordinary asset filenames containing words such as Error and Warning. Strict review of the raw file found no log lines with Error/Warning/Fatal severity prefixes and no separate stderr section. The archived report remains unchanged as the original generated evidence. tools/List-FortnitePak.ps1 has been corrected to filter on log severity prefixes and its interpretation has been updated so a non-empty complete listing is considered separately from the process exit code.
+
+**Unresolved questions / next step — FCB-006**
+
+Rerun the revised tools/Find-UnrealPak.ps1 to capture the UE4.12.5 command-line usage by launching it with no arguments. Inspect the exact version-specific usage for a path-filter option. Only then prepare a selective extraction of the non-empty gameplay INIs and the project/plugin descriptors to a separate workbench. Do not full-extract the PAK.
+
+**Related files:** [FCB-005 dossier](PAK-Listing-FCB-005.md); [generated summary](../reports/Fortnite-PAK-Listing-20261228-010925.md); [raw output](../reports/Fortnite-PAK-Listing-20261228-010925-full-output.txt); [listing tool](../tools/List-FortnitePak.ps1).
+
+---
+
+### 2026-12-28 — FCB-005 source-tool correction / FCB-006 preparation
+
+**Type:** Tool correction and next-test preparation  
+**Status:** Source changes committed; FCB-006 usage capture pending
+
+- Corrected tools/List-FortnitePak.ps1 so its diagnostic filter matches log severity prefixes (Error, Warning, Fatal) rather than arbitrary words anywhere in a line.
+- Updated the tool's interpretation text: a complete listing and final count are evidence of index enumeration; the process exit code is a separate result and must be reviewed independently.
+- Corrected tools/Find-UnrealPak.ps1 report wording to accurately state that its probe runs UnrealPak with no arguments, not -Help.
+- The generated FCB-005 evidence files were not edited.
+
+**FCB-006 procedure:** Download the revised tools/Find-UnrealPak.ps1 and execute:
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Find-UnrealPak.ps1"
+~~~
+
+The scanner searches the same common Epic/Unreal roots and captures no-argument usage output for each candidate. Upload the resulting Markdown report to reports/. Inspect the UE4.12.5 candidate's usage before selecting any extraction arguments. No PAK file is opened by this usage probe.
+
+
+---
+
+### 2026-12-28 — FCB-006: UE4.12.5 UnrealPak usage capture
+
+**Type:** Tool usage / version-specific extraction capability check  
+**Status:** Completed; no selective extraction option documented; no PAK opened  
+**Goal:** Capture exact command-line usage for the installed UnrealPak candidates before preparing any extraction.  
+**Scan timestamp:** 2026-12-28T01:45:43.4719053+02:00.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Scope:** Two existing common roots (Epic Games and Unreal Projects); no recursive search warnings.  
+**Evidence:** [Generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-014543.md).
+
+**Results**
+- UE4.12.5 / CL3039270 candidate: x64, 6,216,640 bytes.
+- UE4.14.3 / CL3249277 candidate: x64, 6,272,448 bytes.
+- Both no-argument processes completed with exit code 1 and printed usage. For this probe, exit 1 is expected because the tool reports that no PAK filename was supplied.
+- The target UE4.12.5 usage explicitly lists UnrealPak <PakFilename> -Extract <ExtractDir>.
+- The target usage does not list -Filter=<filename>, an include list, or a single-entry extraction syntax.
+- The UE4.14.3 usage showed the same extraction command and is not the selected build for the main UE4.12 / CL2870186 PAK.
+- No PAK file was opened, extracted, modified, or rewritten.
+
+**Version-specific decision**
+
+The usage printed by the actual UE4.12.5 target candidate is authoritative for the installed executable. Do not assume -Filter=<filename> from later UnrealPak releases applies to it. An Epic Developer Community usage example from February 2018 also lists -Extract <ExtractDir> without a filter option; later usage discussions list -Filter=<filename>. References:
+- https://forums.unrealengine.com/t/how-to-use-unrealpak-exe-to-build-pak/403533
+- https://forums.unrealengine.com/t/inspecting-pak-files/108559
+
+Do not start a full extraction of the 13.4 GB main PAK as the default next step. The decompressed output size is not yet known.
+
+**Next operation — FCB-007**
+
+Evaluate a byte-preserving PAK reader that can extract specific entry paths. First determine the archive's PAK format/version and compression methods; then establish parser support, use a metadata/list-only operation, and extract one small known INI entry to a separate workbench for byte-length and SHA-256 verification. Do not modify the source PAK. Only after this single-entry test passes should the other selected config and descriptor entries be extracted.
+
+**Related files:** [FCB-006 dossier](UnrealPak-Usage-FCB-006.md); [generated report](../reports/Fortnite-UnrealPak-Discovery-20261228-014543.md); [FCB-005 PAK dossier](PAK-Listing-FCB-005.md); [discovery tool](../tools/Find-UnrealPak.ps1).
+
+
+---
+
+### 2026-12-28 — FCB-007: repak reader candidate and read-only compatibility test prepared
+
+**Type:** Tool evaluation / read-only PAK parser test preparation  
+**Status:** Candidate selected; local test pending; no PAK extraction performed  
+**Goal:** Replace unsupported selective extraction in the installed UnrealPak with a reader that supports individual paths, while preserving the original PAK.
+
+**Candidate and provenance**
+- Project: https://github.com/trumank/repak
+- Release: v0.2.3
+- Windows x64 release ZIP: https://github.com/trumank/repak/releases/download/v0.2.3/repak_cli-x86_64-pc-windows-msvc.zip
+- GitHub release-published ZIP SHA-256: 6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa.
+- The project's compatibility table documents PAK version 3 read support for UE4.3–4.15. Target UE4.12 is inside that range, but the exact PAK version/compression must be confirmed from the actual archive.
+
+**Source review**
+- The CLI provides info/list operations, unpack with repeatable include filters, and get for one path to stdout.
+- The reader parses the index initially and reads payload data on demand.
+- unpack checks normalized output paths remain within the chosen output directory.
+- Compression support depends on configured features and the archive's actual method. Do not assume all possible compression backends are available in the Windows release.
+
+**Tool added**
+- Test-FortnitePakReader.ps1 independently checks the legacy v1–v3 44-byte footer and index SHA-1 when the archive exactly matches that layout.
+- It runs repak --version, info, and list, using the reported mount point for the list path prefix.
+- It records the actual archive version, mount point, encryption flag, used compression, entry count, selected entry paths, executable hash, raw list hash, and exit codes.
+- Output is a Markdown report and full text path list in Documents/Fortnite-Research-Reports.
+- It performs no extraction and opens the PAK read-only.
+
+**FCB-007 procedure**
+1. Download the pinned v0.2.3 x64 Windows ZIP.
+2. Verify its SHA-256 equals 6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa before expanding or executing.
+3. Download and run the committed read-only test script.
+4. Upload the Markdown report and full path listing to reports/.
+5. Compare actual version, mount point, compression/encryption, list count, and selected entry paths before any payload extraction.
+
+**Next operation — FCB-008**
+Only after FCB-007 passes, extract the 317-byte DedicatedServerEngine.ini entry alone into a separate workbench and verify its resulting length and SHA-256. Do not run a broad unpack or modify the original client/PAK.
+
+**Related files:** [FCB-007 dossier](PAK-Reader-Evaluation-FCB-007.md); [reader test script](../tools/Test-FortnitePakReader.ps1); [repak README](https://github.com/trumank/repak/blob/master/README.md); [repak CLI implementation](https://github.com/trumank/repak/blob/master/repak_cli/src/main.rs).
+
+
+### FCB-007 source review addendum — Oodle runtime dependency
+
+The selected repak CLI Windows build declares Oodle in its default feature set. Its Oodle loader source defines a specific Windows DLL name/version, downloads it on-demand if missing, checks the downloaded bytes against a hard-coded SHA-256, and writes the DLL beside the repak executable. The metadata-only info/list test does not decompress payloads and should not invoke this loader.
+
+Before any selected-file extraction, inspect the reported used-compression methods. If Oodle is present, record the external DLL behavior as a separate dependency and make an explicit decision before allowing the first decompression. Do not treat the DLL download as part of the read-only FCB-007 scan.
+
+Source: https://github.com/trumank/repak/blob/master/oodle_loader/src/lib.rs and https://github.com/trumank/repak/blob/master/repak_cli/Cargo.toml.
+
+
+---
+
+### 2026-12-28 — FCB-007 invocation correction
+
+**Type:** Procedure correction / user-run blocker diagnosis  
+**Status:** Corrected; no scan result produced by the failed invocation  
+**Observed error:** PowerShell reported a missing argument for mandatory parameter `RepakPath`.  
+**Cause:** The invocation supplied `$repak` from an earlier installation block/session. PowerShell variables do not persist into a separate PowerShell session; in the run that produced the error, `$repak` was empty. Argument binding stopped before Test-FortnitePakReader.ps1 inspected the PAK.  
+**Impact:** No repak metadata/list command was run and no PAK content was read, extracted, or modified by this failed attempt. This is not a PAK-format or repak compatibility failure.  
+**Correction:** Updated the FCB-007 dossier to include a single self-contained PowerShell block that locates repak.exe under `%USERPROFILE%\Tools\repak-0.2.3`, checks `repak --version`, verifies the test script and PAK paths, and invokes the script directly in the same PowerShell session.  
+**Next step:** Rerun the corrected command in [FCB-007 dossier](PAK-Reader-Evaluation-FCB-007.md). Only upload a generated report if the script actually reaches its report-writing stage.
+
+
+---
+
+### 2026-12-28 — FCB-007: repak metadata and index listing succeeded; footer probe corrected
+
+**Type:** Read-only PAK compatibility test  
+**Execution:** 2026-12-28T02:52:32.2350164+02:00 (local, +02:00)  
+**Status:** repak info/list passed; footer/index SHA-1 check pending corrected rerun  
+**Target:** Main root FortniteGame-WindowsClient.pak, UE4.12.0 / CL2870186 layer only.
+
+**Archived output**
+- Summary: [Fortnite-PAK-Reader-Test-20261228-025232.md](../reports/Fortnite-PAK-Reader-Test-20261228-025232.md)
+- Full listing: [Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt](../reports/Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt)
+- Summary Git blob SHA: abcdb62a4b152b44ecb6f3df090eeca224b69293
+- Full listing Git blob SHA: b3e56767926aa2a2d464ddf55264562be06434eb
+
+**Environment and inputs**
+- PowerShell 5.1.26100.10248.
+- repak_cli 0.2.3; executable size 4,541,952 bytes.
+- repak executable SHA-256: FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022.
+- Main PAK size: 13,434,345,568 bytes.
+
+**Results**
+- repak version probe exit code 0.
+- repak info exit code 0; format V3; mount point ../../../; encrypted index false; used compression methods None; 42,280 file entries.
+- repak list exit code 0; 42,280 non-empty listed paths.
+- The target FortniteGame config and project/plugin descriptors were present in the listing, including DedicatedServerEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin.
+- No PAK payload was decompressed or extracted. No client or PAK content was modified.
+- Earlier FCB-005 UnrealPak listing independently records DedicatedServerEngine.ini as 317 bytes.
+
+**Test-script defect**
+- Footer inspection failed before reading the footer because Windows PowerShell 5.1 could not bind [Math]::Min(256, 13434345568) to a common Int32 overload.
+- This is a script type-overload bug; it does not invalidate the successful repak info/list results and is not evidence of PAK corruption.
+- Corrected tools/Test-FortnitePakReader.ps1 to use 256 directly when the PAK is at least 256 bytes. The next rerun should produce the footer version, index offset/size, and stored-versus-computed index SHA-1 comparison.
+- Do not extract until that verification is complete.
+
+**FCB-008 target confirmed**
+- Exact PAK path: FortniteGame/Config/DedicatedServerEngine.ini.
+- Earlier UnrealPak listing reports stored size 317 bytes.
+- Next: after footer/index SHA-1 matches, extract only this entry to a separate workbench and independently hash the output.
+
+
+
+### 2026-12-28T03:21:04+02:00 — FCB-008 selective extraction tool prepared
+
+**Type:** Tool preparation / source review (not a completed client extraction)  
+**Status:** Prepared; local execution pending  
+**Goal:** Prepare a fail-closed, one-file payload extraction test for the main UE4.12 / CL2870186 PAK.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; main PAK is expected to be 13,434,345,568 bytes. The nested UE4.14 / CL3240987 PAK is not a valid input.  
+**Scope:** One path only: `FortniteGame/Config/DedicatedServerEngine.ini`.  
+**Tools and versions:** Windows PowerShell 5.1 target; repak_cli 0.2.3 source at tag v0.2.3 reviewed. The new script has not yet been executed on the owner's Windows machine.
+
+**Procedure prepared**
+
+Added `tools/Extract-FortnitePakFile.ps1`. Its command line uses repak v0.2.3's `unpack --include <path> --output <directory>` syntax. Source review of the pinned v0.2.3 CLI confirms that include filters are applied to paths after stripping the mount prefix, and that unpack checks output paths do not escape the destination.
+
+**Results**
+- The tool verifies the repak executable's SHA-256 against the binary recorded by FCB-007, then repeats the corrected legacy footer check and requires the stored index SHA-1 to match the computed index SHA-1 before extraction.
+- It requires repak 0.2.3, PAK V3, mount point `../../../`, unencrypted index, no used compression methods, and the exact target entry in the PAK listing.
+- It checks the input filename, expected main-PAK byte size, and `FortniteGame/Content/Paks` hierarchy to reject the known nested build.
+- It writes to a new timestamped workbench directory and refuses an output root inside the inferred client directory.
+- It verifies exactly one output file and the expected 317-byte size, then records the extracted file's SHA-256 in a sanitized Markdown report.
+- No local client PAK was opened or extracted during this tool-preparation step. No client file or payload was modified. No FCB-008 run report exists yet.
+
+**Interpretation:** FCB-008 now integrates the corrected footer/index verification as a precondition, so a separate FCB-007 footer rerun is not required before attempting the controlled extraction. The script's actual behavior still needs to be established by the owner's local run.
+
+**Unresolved questions / next step:** Run the documented command in [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md). Upload only its generated Markdown report to `reports/`. Review the extracted INI locally; do not upload the game payload.
+
+**Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [selective extraction tool](../tools/Extract-FortnitePakFile.ps1); [repak v0.2.3 CLI source](https://github.com/trumank/repak/blob/v0.2.3/repak_cli/src/main.rs).
+
+
+### 2026-12-28T03:35:02+02:00 — FCB-008 execution-policy invocation note
+
+**Type:** Operator-invocation correction (not a PAK test)  
+**Status:** Guidance corrected; extraction not yet run  
+**Goal:** Resolve a Windows PowerShell script-launch block without changing persistent machine or user policy.  
+**Environment:** User reported Windows PowerShell refusing to load `Downloads\\Extract-FortnitePakFile.ps1` because script execution was disabled. The error occurred at the invocation line, before the extraction script body ran.
+
+**Correction**
+- In the same PowerShell process, use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`, then rerun the existing `& $script -RepakPath $repakItem.FullName -PakPath $pak` command.
+- Process scope is temporary and disappears when that PowerShell process closes. Do not lower LocalMachine or CurrentUser policy for this test.
+- If an enforced Group Policy overrides the process setting, stop and report the effective policy rather than attempting to bypass organizational controls.
+
+**Results and limitations**
+- The reported error is a local script execution-policy block, not evidence of a PAK, repak, footer, or extraction failure.
+- The script did not execute, so no FCB-008 preflight or extraction result exists from this attempt.
+- No client file or PAK was opened or modified by this failed invocation.
+
+**Next step:** Apply the process-scope setting in the existing PowerShell window and rerun the FCB-008 command. Upload the generated report whether the test succeeds or its internal preflight fails.
+
+**Related file:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md).
+
+
+### 2026-12-28 — FCB-008: Selective PAK payload extraction passed
+
+**Type:** Verification / Selective extraction  
+**Status:** Successful  
+**Goal:** Verify the main PAK's legacy footer/index checksum, then extract one exact configuration payload to an isolated workbench and hash it.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186. Input PAK filename and size matched the main-client preconditions.  
+**Scope:** Footer and index verification plus only `FortniteGame/Config/DedicatedServerEngine.ini`.  
+**Tools and versions:** Windows PowerShell 5.1; repak_cli 0.2.3; committed `tools/Extract-FortnitePakFile.ps1`.  
+**Run timestamp:** 2026-12-28T03:36:16.6346618+02:00.
+
+**Procedure**
+
+The owner ran the committed FCB-008 script against the main PAK. The script checked the repak executable hash, PAK identity, footer/index bounds and digest, repak metadata, exact indexed path, isolated output directory, and exact one-file extraction before reporting success.
+
+**Results**
+- repak version: `repak_cli 0.2.3`.
+- repak executable SHA-256: `FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022`; matched the FCB-007 pinned value.
+- PAK size: 13,434,345,568 bytes.
+- Footer version: 3.
+- Index offset: 13,428,379,100.
+- Index size: 5,966,424 bytes.
+- Stored footer index SHA-1: `27372249e359120174f79fc56d0ea3719a4dd938`.
+- Computed index SHA-1: `27372249e359120174f79fc56d0ea3719a4dd938`.
+- Footer/index SHA-1 result: **MATCH**.
+- repak metadata: V3, mount point `../../../`, encrypted index false, used compression methods None.
+- The exact target path was listed; repak selective unpack exit code 0.
+- Extracted output count: 1 file.
+- Extracted payload size: 317 bytes, matching the earlier UnrealPak listing.
+- Extracted payload SHA-256: `527EEE35A59F7FCDFFB8BADD27A5CA2CB445346EB3A44E22F863362FDF0E1A2D`.
+- Sanitized report: [`reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md`](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md).
+- No extracted game payload was uploaded. The report states that the original PAK was opened read-only and not rewritten.
+
+**Interpretation:** The legacy footer/index digest verifies against the actual index bytes, and this one selected payload can be extracted by repak. This is stronger evidence than listing alone, but it does not certify every PAK payload or establish server availability.
+
+**Unresolved questions / next step:** Inspect the extracted INI locally. Its contents were intentionally not uploaded to GitHub. Use its sections and referenced settings to guide the next small, evidence-driven configuration and descriptor inspection. Keep API/profile emulation and actual mission/gameplay server research separate.
+
+**Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [FCB-008 extraction tool](../tools/Extract-FortnitePakFile.ps1); [FCB-008 report](../reports/Fortnite-PAK-Selective-Extraction-FCB-008-20261228-033616.md).
+
+
+### 2026-12-28T03:56:07+02:00 — FCB-008 configuration content reviewed
+
+**Type:** Configuration inspection / evidence correlation  
+**Status:** Partial; dedicated map path corroborated, game-mode implementation and custom MCP option unresolved  
+**Goal:** Interpret the owner-supplied contents of the extracted DedicatedServerEngine.ini and correlate its map reference against the main PAK path inventory.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; FCB-008 extraction passed.  
+**Scope:** Complete 317-byte `FortniteGame/Config/DedicatedServerEngine.ini` content as pasted by the owner; full main PAK path list; exact map asset size from the UnrealPak listing.
+
+**Observed configuration**
+- `ServerDefaultMap=/Game/Maps/FortniteEmptyDedicated`.
+- `GlobalDefaultServerGameMode="/Script/FortniteGame.FortGameModeEmptyDedicated"`.
+- `LogBeacon=verbose`, `LogNet=verbose`, `LogOnline=log`, and `LogOnlineGame=log`.
+- Under `[OnlineSubsystemMcp]`, `bEnableDefaultServiceTracker=false`.
+
+**Correlated archive evidence**
+- The repak full listing contains `FortniteGame/Content/Maps/FortniteEmptyDedicated.umap`.
+- The earlier UnrealPak full listing reports that map asset as 5,938 bytes.
+- The game-mode class reference identifies the `FortniteGame` script package and class name, but no class implementation has yet been confirmed.
+- No path named OnlineSubsystemMcp or MCP plugin appeared in the narrow 18-result path-name filter; this is only a filename observation, not proof that its code is absent or not embedded in another module.
+
+**Interpretation**
+- The client package contains both the dedicated-server configuration and the map asset it names. This is evidence of a configured dedicated-server startup path.
+- The script-class reference still needs module/binary verification.
+- Epic's [Online Beacons documentation](https://dev.epicgames.com/documentation/unreal-engine/using-online-beacons-in-unreal-engine) explains that `LogBeacon` logs beacon network traffic and `LogNet` is useful for network diagnostics. This is general Unreal behavior and does not prove which Fortnite runtime objects use beacons.
+- The precise meaning of the custom `bEnableDefaultServiceTracker=false` property remains unknown without its implementation or further configuration context.
+
+**Unresolved questions / next step:** Run FCB-009 to extract seven exact paths: Engine BaseEngine.ini, FortniteGame DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, Social.uplugin, and FortniteEmptyDedicated.umap. Review the text files locally; retain the map asset locally and report only its size/hash. Then identify modules, plugin dependencies, networking configuration and possible runtime class locations.
+
+**Related files:** [FCB-008 dossier](PAK-Selective-Extraction-FCB-008.md); [FCB-009 procedure](Configuration-and-Dependency-Inspection-FCB-009.md); [FCB-009 tool](../tools/Extract-FortniteDependencies-FCB009.ps1); [PAK path listing](../reports/Fortnite-PAK-Reader-Test-20261228-025232-full-list.txt).
+
+### 2026-12-28T04:19:41+02:00 — FCB-009: Configuration, descriptors, and dedicated map extraction passed
+
+**Type:** Verification / Selective PAK extraction  
+**Status:** Successful  
+**Goal:** Validate the main PAK footer/index identity and selectively extract seven exact configuration, project/plugin descriptor, and dedicated-map entries for local inspection.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186 only.  
+**Scope:** Footer/index verification; PAK metadata; seven allow-listed paths. No recursive extraction and no client modifications.  
+**Tools and versions:** repak_cli 0.2.3; committed tools/Extract-FortniteDependencies-FCB009.ps1. The report does not capture the exact PowerShell host version.
+
+**Procedure**
+
+The owner ran the committed FCB-009 extraction tool according to [the FCB-009 dossier](Configuration-and-Dependency-Inspection-FCB-009.md). The report records repak metadata/listing and one selective unpack operation covering the seven exact allow-listed paths.
+
+**Results**
+- Archived report: [Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md); Git blob SHA e7aeaab4cd06325e9208e8a1c6989cbcac9c50e5.
+- Run timestamp: 2026-12-28T04:19:41.2339243+02:00.
+- Main PAK size: 13,434,345,568 bytes.
+- repak executable SHA-256: FCD538E5994B9BB833622D425AE346F4E0692F02D4B0025114A559F9B6286022; matches the pinned FCB-007 value.
+- Footer version 3; stored and computed index SHA-1 both 27372249e359120174f79fc56d0ea3719a4dd938 (MATCH).
+- Index offset 13,428,379,100; index size 5,966,424 bytes.
+- PAK V3, mount point ../../../, unencrypted index, and no used compression methods reported.
+- repak list exit code 0; repak unpack exit code 0.
+- Exactly seven extracted files, total expected/output payload 301,000 bytes; every output size matched its expected size:
+  - Engine/Config/BaseEngine.ini — 189,789 bytes; SHA-256 8EDBD741D76296E5E83574EB35C4B2F2466941E4AEED2C8515E792436381F205.
+  - FortniteGame/Config/DefaultEngine.ini — 61,636 bytes; SHA-256 F2345F536903BB8CB0D8400B66589427F9534D5D15740C3F7BABED69DB012D40.
+  - FortniteGame/Config/DefaultGame.ini — 39,644 bytes; SHA-256 47D36F34B513F12F328D8CF575506DB4C394D3B4F793D92A39B7176C7453DAC8.
+  - FortniteGame/FortniteGame.uproject — 3,041 bytes; SHA-256 50A9831D76E0D2792FA3FBBE378098DBCF9780DCD4AF38FB78CA221D82B3A067.
+  - FortniteGame/Plugins/OnlineGameplayFramework/OnlineGameplayFramework.uplugin — 512 bytes; SHA-256 D895771894CBABE1BCEB6650BAA31F69B49EE628F61D2B94C4340B39895C6E29.
+  - FortniteGame/Plugins/Social/Social.uplugin — 440 bytes; SHA-256 B769DB52A53C00D30839254B0E26736E5AD6F76BCE415BF82CB975156A621B22.
+  - FortniteGame/Content/Maps/FortniteEmptyDedicated.umap — 5,938 bytes; SHA-256 E44358F91CDDFDF883C2686FB6B55A97BA417549089349653E3AE3B40D1939C0.
+- The extracted text content was not included in the report and has not yet been reviewed. The map is a binary cooked asset and was not uploaded.
+- The report states that the original PAK was opened read-only; the extraction did not patch or rewrite client files.
+
+**Interpretation**
+- This verifies successful reading and extraction of these seven indexed payloads and confirms their reported sizes. The file SHA-256 values identify the extracted outputs; they are not independent reference hashes from an external source.
+- The PAK footer/index digest verifies the archive index, not every payload in the archive.
+- Presence of the dedicated-map asset and a game-mode class reference in configuration still does not establish that the main client contains a runnable dedicated-server target or the implementation of FortGameModeEmptyDedicated.
+- Plugin descriptor presence does not establish that plugin binaries/modules are present or loadable.
+
+**Unresolved questions / next step:** Review the extracted text files locally: BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini, FortniteGame.uproject, OnlineGameplayFramework.uplugin, and Social.uplugin. Extract declared project/plugin modules, enabled-plugin dependencies, network driver definitions, OnlineSubsystem settings, relevant game/server defaults, and any MCP/service endpoint references. Then perform a bounded module/class investigation for FortGameModeEmptyDedicated and the required plugin implementations. Keep API/profile service work separate from the gameplay/mission server.
+
+**Related files:** [FCB-009 dossier](Configuration-and-Dependency-Inspection-FCB-009.md); [FCB-009 report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md); [FCB-009 extraction tool](../tools/Extract-FortniteDependencies-FCB009.ps1).
+
+### 2026-12-28 — FCB-010: Filtered configuration inspection tool prepared
+
+**Type:** Tool preparation / workflow correction  
+**Status:** Prepared; local execution pending  
+**Goal:** Replace an excessively long PowerShell console dump with a bounded Markdown report for FCB-009 configuration and Unreal descriptors.  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; inputs are the seven-file FCB-009 workbench extraction.  
+**Scope:** Three JSON descriptors and three INI files. The binary dedicated map is excluded. No game launch, network access, or client modification.
+
+**Procedure prepared**
+
+The committed `tools/Inspect-FortniteConfig-FCB010.ps1` parses the .uproject and two .uplugin descriptors, filters INI sections/settings for network, Beacon, OnlineSubsystem, MCP, server, map, game-mode and related keys, records line numbers and source file hashes, redacts common credential-like key names and URL query secrets, and writes a timestamped Markdown report under Documents\\Fortnite-Research-Reports. The combined INI match limit defaults to 220 and can be raised with `-MaxMatches`.
+
+**Results**
+- Tool committed: [Inspect-FortniteConfig-FCB010.ps1](../tools/Inspect-FortniteConfig-FCB010.ps1).
+- Procedure: [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md).
+- The tool prints only the report path, byte size, SHA-256, and match count; it does not dump configuration contents to the console.
+- The tool has not yet been run against the owner's local FCB-009 workbench. No FCB-010 findings are claimed.
+
+**Unresolved questions / next step:** Owner runs the tool, manually checks the generated report for any private values, uploads only the Markdown report to `reports/`, and asks for review. Then inspect declared modules, plugins, network driver definitions and online/MCP service settings. Do not upload extracted game files.
+
+**Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-009 extraction report](../reports/Fortnite-PAK-Dependency-Extraction-FCB-009-20261228-041941.md).
+
+**Post-commit implementation review (tool corrections; still not a local execution):**
+- The report writer uses UTF-8 without a BOM for Windows PowerShell 5.1 compatibility.
+- Credential redaction covers matching key names in JSON descriptors and INI settings, plus common URL query-secret parameters. Manual review is still required before upload.
+- The loop variable was renamed from PowerShell's automatic `$input` variable to `$sourceFile` to avoid automatic-variable shadowing.
+- These are source-level corrections only. The tool has not been run against the owner's workbench and no FCB-010 output or findings are claimed.
+- Final tool blob SHA: `6b3fd92ddd0bbc3e296065f7819c18ad411b6eb3`.
+### 2026-12-28T04:26:51+02:00 — FCB-010: First configuration and module triage report reviewed
+
+**Type:** Configuration inspection / descriptor analysis  
+**Status:** Partial — descriptor findings reviewed; INI candidate output truncated at the 220-line global cap  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186, inherited from FCB-009 verified extraction.  
+**Scope:** Three JSON descriptors and keyword-filtered candidates from BaseEngine.ini and DefaultEngine.ini. DefaultGame.ini was not reached because the global cap was exhausted.
+
+**Report and input identity**
+- Report: [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); Git blob SHA `c9337072ce9e8e9860cc38c4325992e8cdfcb6fd`.
+- PowerShell: 5.1.26100.10248. Run timestamp: `2026-12-28T04:26:51.1108953+02:00`.
+- The six text inputs' size and SHA-256 values match the FCB-009 extraction report, so this run analyzed the expected extracted files.
+
+**Observed descriptor findings**
+- `FortniteGame.uproject` declares six modules. Notably, `FortniteServer` is declared with module type `ServerOnly`; `FortniteGame` is `Runtime`.
+- `Social.uplugin` declares a `Social` Runtime module; the project plugin list explicitly enables Social.
+- `OnlineGameplayFramework.uplugin` is marked `EnabledByDefault: true` and describes online gameplay service code, but its descriptor declares only two Editor modules: `ExcelBridgeEditor` and `LootTables`. No Runtime module is declared in this descriptor.
+- The .uproject plugin list as extracted does not explicitly list OnlineGameplayFramework. The descriptor's EnabledByDefault field alone does not establish that a runtime module is available or loaded.
+
+**Observed INI findings**
+- BaseEngine generic default GameNetDriver and DemoNetDriver definitions were reported. Project DefaultEngine clears the inherited NetDriverDefinitions array, then declares GameNetDriver and BeaconNetDriver using `OnlineSubsystemUtils.IpNetDriver`.
+- BaseEngine defaults: OnlineSubsystemMcp bEnabled=false, Steam bEnabled=false, Null bEnabled=true. These are base defaults and may be overridden by project settings or runtime code.
+- BaseEngine generic URL ports are 7777 and 7778; BaseEngine BeaconHost ListenPort is 15000; `[Nadzorca]` records StartingEnginePort 5000 and StartingBeaconPort 15000. The custom Nadzorca section's owner and behavior are unresolved.
+- Project DefaultEngine identifies FortGameInstance, FortniteEntry, FortniteEmptyDedicated, FortniteTransition, FortniteServer.FortGameModeZone as GlobalDefaultGameMode, and FortniteGame.FortGameModeEmptyDedicated as GlobalDefaultServerGameMode.
+- Project-specific PartyBeaconHost and OnlineBeacon timeout configuration is present.
+- The FCB-010 report listed MCP-related section names in DefaultEngine.ini, including McpProfile, FortMcpProfileAccount, OnlineIdentityMcp, OnlineSessionMcp, OnlineGameAccessMcp, OnlineStoreMcp, and Xmpp, but the cap prevented the setting lines from being recorded.
+
+**Interpretation and limitations**
+- `FortniteServer` ServerOnly is a strong project-metadata lead for a server target, not evidence that a compatible server executable or module is included in the installed main client.
+- FCB-002 previously found no `.modules` or `.target` manifests and no separately named dedicated/server executable; the main root shipping executable was the client target. No FortniteServer implementation or either configured game-mode class has yet been located.
+- The 220-line output cap was reached during DefaultEngine.ini; DefaultGame.ini was not scanned in the report. This is a report-generation limitation, not evidence that DefaultGame.ini lacks relevant settings.
+
+**Superseded by the complete 04:32 run below:** rerun with `-MaxMatches 500` captured the remaining DefaultEngine MCP candidates and DefaultGame candidates. The follow-on task is the FCB-011 targeted binary/module inventory; keep any ServerOnly code discovery separate from runtime confirmation.
+
+**Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); [FCB-010 tool](../tools/Inspect-FortniteConfig-FCB010.ps1); [FCB-002 binary/module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+### 2026-12-28T04:32:18.6081804+02:00 — FCB-010: Complete filtered configuration and module triage reviewed
+
+**Type:** Configuration inspection / project and module dependency analysis  
+**Status:** Complete for the defined six text inputs; candidate filter is not a full semantic dump  
+**Client/build identity:** Main root UE 4.12.0 / CL 2870186; all six input hashes match the FCB-009 extraction report.  
+**Scope:** Three JSON descriptors and keyword/section candidates from BaseEngine.ini, DefaultEngine.ini, and DefaultGame.ini. No game launch, binary scan, or network activity.
+
+**Report**
+- Complete report: [Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); Git blob SHA `3246e0689f475193b045eb7098ca58080f06ce2e`.
+- First 220-line-capped report preserved: [Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md).
+- Complete run includes 189 BaseEngine, 82 DefaultEngine, and 198 DefaultGame candidate lines. No global limit message appeared.
+
+**Additional MCP/network findings**
+- Project DefaultEngine sets `OnlineSubsystem.DefaultPlatformService=MCP` and `bHasVoiceEnabled=false`.
+- Project MCP configuration sets `bEnabled=true`, `bEnableXmpp=true`, `bEnableNotificationHandler=true`, `bEnableNotificationTransportManager=true`, `bEnableNotificationTransportXmpp=true`, and `bEnableDefaultServiceTracker=true`.
+- MCP profile route templates include client profile, dedicated-server profile, cheat profile, storefront catalog, Homebase view, and Outpost view. These are relative API paths with account/profile substitutions, not complete base URLs.
+- The project config enables XMPP reconnect, supplies OnlineSession and OnlineGameAccess HTTP retry settings, and sets OnlineStoreMcp StoreNamespace=fn. XMPP configuration is friend-only for private chat.
+- `FortMcpWorlds.EnumerateWorldsUrl` points to `/api/matchmaking/session/search`.
+- Project DefaultEngine and the dedicated-server-specific INI disagree on `bEnableDefaultServiceTracker` (true in DefaultEngine, false in DedicatedServerEngine). The effective value depends on the loaded configuration set.
+- No base hostname for the relative MCP route templates is established by this filtered report.
+
+**Additional DefaultGame findings**
+- Game-mode aliases map `ded`, `zone`, `keep`, `manor`, and `outpost` to classes in the FortniteGame/FortniteServer script packages; `pvp` aliases point to cooked Blueprint assets.
+- `FortGameModeZone` has `bCriticalMissionEligible=true`; the reported PvP base and Outpost values are false.
+- `FortMcpWorlds` provides the session-search route. Game session MaxPlayers is 4 and default party size is 5.
+- Numerous QA/playtest CheatScript grant commands are present in DefaultGame.ini. They are test configuration, not the intended normal-progression baseline and must not be wired as default startup actions.
+
+**Interpretation**
+- FCB-010 confirms a server-only module declaration, server-mode aliases, MCP API route templates, and Beacon/IP network configuration. It materially narrows the architecture under investigation.
+- These descriptors/configuration references do not prove that the declared server module's object code is present in the installed main client. FCB-002 previously found no `.modules`/`.target` manifests and no separately named server executable.
+- The filtered output captures likely relevant settings but is not a complete dump of every INI entry.
+
+**Next step:** Target the main CL2870186 PE images and module directories for `FortniteServer`, `FortGameModeZone`, `FortGameModeEmptyDedicated`, and OnlineSubsystemMcp identifiers. Record both positive hits and bounded negative results. Keep client binary/runtime identity separate from the nested UE4.14 layer.
+
+**Related files:** [FCB-010 dossier](Configuration-and-Module-Triage-FCB-010.md); [complete FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [first FCB-010 report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-042651.md); [FCB-002 module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+### 2026-12-28 — FCB-011: FortniteServer binary and module scan prepared
+
+**Type:** Tool preparation / targeted binary investigation  
+**Status:** Superseded by the completed run at 2026-12-28T14:26:18.6724131+02:00, recorded below.  
+**Goal:** Test whether the main UE 4.12.0 / CL 2870186 client root contains a separate FortniteServer binary/module or embeds identifiers for the configured server-only module and classes.  
+**Scope:** Main-root `Engine/Binaries/Win32` and `FortniteGame/Binaries` EXE/DLL files; `.modules`/`.target` manifests and Fortnite/server-named file inventory outside the nested `.lysEB` layer; selected ASCII/UTF-16LE identifier strings.  
+**Tools:** Windows PowerShell 5.1; committed `tools/Scan-FortniteServerBinaries-FCB011.ps1`.
+
+**Procedure prepared**
+
+The tool first validates the main root's `Engine/Build/Build.version` against UE 4.12.0 / CL 2870186. It inventories EXE/DLL files under the two main binary roots, records PE machine architecture, size, and SHA-256, searches for module/target manifests and relevant filenames outside `.lysEB`, then scans the bounded binaries for known FortniteServer/game-mode/MCP identifiers encoded as ASCII or UTF-16LE. It writes a Markdown report under Documents and prints only the report path and summary metrics.
+
+**Safety/limits**
+- The nested `.lysEB` UE4.14 layer is excluded.
+- The PAK, binaries, and client configuration are not modified; no executable is launched.
+- Engine ThirdParty binaries and the PAK are outside the embedded string scan.
+- Positive string hits are not proof of class registration or server readiness; no hits are not proof of absence.
+
+**Results**
+- Tool: [Scan-FortniteServerBinaries-FCB011.ps1](../tools/Scan-FortniteServerBinaries-FCB011.ps1).
+- Procedure: [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md).
+- Final source blob SHA after zero-hit summary correction: `c033b2285fc251dbc59e68239e1894534102f968`.
+- The local scan subsequently completed; findings are recorded in the later FCB-011 execution entry.
+
+**Next step (superseded):** Run the documented command against the main CL2870186 client root. This was completed and archived in the later FCB-011 execution entry.
+
+**Related files:** [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md); [FCB-011 tool](../tools/Scan-FortniteServerBinaries-FCB011.ps1); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [FCB-002 module audit](../reports/Fortnite-Client-Module-Audit-20261227-232603.md).
+
+### 2026-12-28T14:26:18.6724131+02:00 — FCB-011: Main-root FortniteServer binary scan completed
+
+**Type:** PE inventory / embedded-string search / module inventory  
+**Status:** Successful bounded scan; dedicated server not located in the selected binary scope  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`, validated from the main root's Build.version.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Scope:** Main-root `Engine/Binaries/Win32` and `FortniteGame/Binaries` EXE/DLL files; `.modules`/`.target` and relevant filenames across the main root excluding nested `.lysEB`; exact ASCII/UTF-16LE identifier search in the four PE files found under those binary roots. Engine ThirdParty binaries and the PAK were not included in the string pass.
+
+**Report**
+- [Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); Git blob SHA `08a8540f185a362090ef50b7929cc9d4a1ea3f39`.
+- Tool: [Scan-FortniteServerBinaries-FCB011.ps1](../tools/Scan-FortniteServerBinaries-FCB011.ps1); final source blob SHA `c033b2285fc251dbc59e68239e1894534102f968`.
+
+**Observed results**
+- Exactly four PE files were found in the selected main-root binary directories: `Engine/Binaries/Win32/CrashReportClient.exe`, `Engine/Binaries/Win32/UnrealCEFSubProcess.exe`, `FortniteGame/Binaries/Win32/FortniteClient-Win64-Shipping.exe`, and `FortniteGame/Binaries/Win32/FortniteLauncher.exe`. All four are x86.
+- No `.modules` or `.target` manifests were found in the main root outside `.lysEB`.
+- No main-root filenames matched `FortniteServer`, `FortGameMode`, or `DedicatedServer` outside `.lysEB`.
+- Target identifier strings appeared only in `FortniteClient-Win64-Shipping.exe`.
+- Positive identifiers: `FortGameModeEmptyDedicated` (3 UTF-16LE); `FortGameModeFrontEnd` (3 UTF-16LE); `OnlineSubsystemMcp` (1,760 ASCII and 75 UTF-16LE); `McpDedicatedServerCommandUrl` (1 UTF-16LE); `McpClientCommandUrl` (1 UTF-16LE); `FortMcpProfileAccount` (3 UTF-16LE); `FortMcpWorlds` (42 ASCII and 5 UTF-16LE); `FortGameInstance` (16 ASCII and 7 UTF-16LE).
+- No identifier hits were reported for `FortniteServer`, `FortGameModeZone`, `FortGameModeKeep`, `FortGameModeManor`, `FortGameModeOutpost`, or `FortGamePvPBase` in the four PE files.
+
+**Interpretation**
+- The client shipping binary contains substantial MCP-related code identifiers and a dedicated-server profile command property name. This is a useful client-side lead, not proof that an MCP backend endpoint is available or that any API operates.
+- The `FortGameModeEmptyDedicated` reference appears in the client binary, but no separate server host binary or FortniteServer module was located in the searched binary directories.
+- The negative finding is bounded. The raw string scan did not include Engine ThirdParty or other PE files located outside `Engine/Binaries/Win32` and `FortniteGame/Binaries`; it therefore cannot establish that the module is absent from every file in the main root.
+
+**Next step:** FCB-012 should inventory all `.exe` and `.dll` files under the main root excluding `.lysEB`, including Engine ThirdParty and nonstandard locations, and search those PE files for the same FortniteServer/game-mode/MCP identifiers. Keep the 4.12.0 main root separate from nested UE4.14. Do not treat string matches as class registration proof.
+
+**Related files:** [FCB-011 dossier](FortniteServer-Binary-Investigation-FCB-011.md); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).
+
+### 2026-12-28 — FCB-012: Complete main-root PE inventory tool prepared
+
+**Type:** Tool preparation / expanded binary inventory  
+**Status:** Superseded by the completed FCB-012 execution recorded below.  
+**Goal:** Close the FCB-011 scope gap by inventorying and searching every EXE/DLL anywhere in the main UE 4.12.0 / CL 2870186 root outside the nested `.lysEB` UE4.14 layer.  
+**Scope:** All main-root files outside `.lysEB` for `.modules`/`.target` and server-name inventory; all main-root `.exe` and `.dll` files, including Engine ThirdParty and nonstandard locations, for PE metadata, hashes and embedded identifiers. The PAK is not opened.
+
+**Procedure prepared**
+
+The committed `tools/Scan-AllMainRootBinaries-FCB012.ps1` validates the main root's Build.version, enumerates all files outside `.lysEB`, inventories each EXE/DLL's size, PE architecture and SHA-256, searches every eligible PE for the FCB-011 FortniteServer/game-mode/MCP identifiers, and records `.modules`/`.target` manifests and Fortnite/server-named file candidates. The default embedded-string scan limit is 96 MiB per file; larger files still have PE architecture and SHA-256 inventoried but are explicitly skipped for string search. The tool reads eligible PE files into memory and decodes ASCII/UTF-16LE strings, so raise the cap only when a relevant PE was skipped and sufficient memory is available. The report is saved under Documents and the console receives only summary information.
+
+**Safety/limits**
+- No game executable is launched; no PE, PAK, or client configuration is modified.
+- The nested `.lysEB` build is excluded.
+- Exact ASCII/UTF-16LE string matches do not establish class registration or runtime behavior.
+- Any PE above the size limit is not string-scanned; the report records the skip.
+
+**Results**
+- Tool: [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1).
+- Procedure: [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md).
+- Final tool blob SHA after bounded-memory/large-file header correction: `09565adddbe7221d56a713adba164c49e4a7cf0f`.
+- This preparation entry is superseded by the completed execution recorded below.
+- Full-root findings are recorded only in the timestamped FCB-012 report.
+
+**Next step (superseded):** The owner ran the documented scan and uploaded the report; see the completed FCB-012 entry below.
+
+**Related files:** [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md); [FCB-012 tool](../tools/Scan-AllMainRootBinaries-FCB012.ps1); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [chronological scan/build log](Scan-and-Build-Log.md).
+
+
+---
+
+### 2026-12-28T16:54:46.4389463+02:00 — FCB-012: Complete main-root PE inventory and identifier scan completed
+
+**Type:** PE inventory / embedded-string search / module and filename inventory  
+**Status:** Successful complete scan within the defined main-root scope; no dedicated-server PE/module candidate identified  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`, verified by the scan from the main root's Build.version.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Scan-AllMainRootBinaries-FCB012.ps1](../tools/Scan-AllMainRootBinaries-FCB012.ps1); Git blob SHA `09565adddbe7221d56a713adba164c49e4a7cf0f`.  
+**Scope:** All files under the supplied root except the nested `.lysEB` UE4.14 installation. All main-root EXE/DLL files, including Engine ThirdParty and nonstandard locations, received PE metadata/hash inventory and the configured ASCII/UTF-16LE identifier scan. The PAK was not opened.
+
+**Report**
+- [Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md); Git blob SHA `723282ec2e948b5e6c66811da8731b3a7bad101a`.
+- Report records the exact run timestamp, PowerShell version, build identity, relative file paths, PE machine architecture, file sizes, SHA-256 values, string offsets, and bounded interpretation notes.
+
+**Observed results**
+- 1,484 files were observed under the supplied root; 224 nested `.lysEB` files were excluded and 1,260 main-root files were considered.
+- 64 main-root PE files were inventoried: 5 EXE and 59 DLL. 63 reported x86 architecture and one reported x64: `Engine/Binaries/ThirdParty/CEF3/Win32/wow_helper.exe`.
+- All 64 PE files were string-scanned under the default 96 MiB per-file ceiling; zero were skipped.
+- No `.modules` or `.target` manifests were found. No main-root filename matched `FortniteServer`, `FortGameMode`, or `DedicatedServer`.
+- Only three PE images contained any searched term. The client shipping image contained:
+  - `FortGameModeEmptyDedicated`: 3 UTF-16LE occurrences.
+  - `FortGameModeFrontEnd`: 3 UTF-16LE occurrences.
+  - `DedicatedServer`: 4 ASCII and 20 UTF-16LE occurrences.
+  - `OnlineSubsystemMcp`: 1,760 ASCII and 75 UTF-16LE occurrences.
+  - `McpDedicatedServerCommandUrl`: 1 UTF-16LE occurrence.
+  - `McpClientCommandUrl`: 1 UTF-16LE occurrence.
+  - `FortMcpProfileAccount`: 3 UTF-16LE occurrences.
+  - `FortMcpWorlds`: 42 ASCII and 5 UTF-16LE occurrences.
+  - `FortGameInstance`: 16 ASCII and 7 UTF-16LE occurrences.
+- CrashReportClient.exe and UnrealCEFSubProcess.exe each contained one UTF-16LE `DedicatedServer` occurrence only. These generic support-binary string hits do not identify Fortnite server implementation code.
+- No searched PE contained `FortniteServer`, `FortGameModeZone`, `FortGameModeKeep`, `FortGameModeManor`, `FortGameModeOutpost`, or `FortGamePvPBase`.
+
+**Interpretation**
+- FCB-012 closes FCB-011's explicit scope gap by scanning every main-root EXE/DLL outside `.lysEB`, including Engine ThirdParty. No identifiable dedicated-server PE or compiled FortniteServer module is present in those scanned formats/locations.
+- The client shipping executable does contain MCP implementation identifiers and client-side dedicated-server command URL metadata, but neither proves that a server host or MCP service is present or operational.
+- This remains a bounded negative finding. The script does not inspect the PAK/cooked content, disassemble code, resolve Unreal reflection/class registration, scan the nested UE4.14 build, or exclude a separate server distribution.
+- FCB-010's project descriptor still declares a `FortniteServer` ServerOnly module, but FCB-012 did not locate corresponding module/target manifests or PE string identifiers in the main root.
+
+**Next step:** Prepare FCB-013 as a read-only investigation of the client's MCP service contract: trace how relative API routes obtain their base URL, and identify the profile/account/session requests needed for ordinary client startup. Keep local API/profile emulation separate from any authoritative gameplay server implementation. Do not activate QA grant commands or assume runtime availability.
+
+**Related files:** [FCB-012 dossier](Complete-MainRoot-Binary-Inventory-FCB-012.md); [FCB-012 report](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md); [FCB-012 scan tool](../tools/Scan-AllMainRootBinaries-FCB012.ps1); [FCB-011 report](../reports/Fortnite-Server-Binary-Scan-FCB-011-20261228-142618.md); [chronological scan/build log](Scan-and-Build-Log.md).
+
+
+---
+
+### 2026-12-28 — FCB-013: MCP client service-contract inspection tool prepared
+
+**Type:** Tool preparation / read-only static configuration and PE string inspection  
+**Status:** Prepared; local execution pending  
+**Goal:** Determine whether the main client executable/configuration exposes an MCP service base URL and identify client-side identity, profile, session, catalog, matchmaking, notification, and XMPP contract clues.  
+**Client/build target:** Main root UE 4.12.0 / CL 2870186 only.  
+**Evidence basis:** FCB-010 complete configuration review and FCB-012 full main-root PE inventory.  
+**Scope:** One hash-pinned shipping client PE plus three hash-pinned FCB-009 INI inputs (BaseEngine.ini, DefaultEngine.ini, DefaultGame.ini). The nested .lysEB installation is excluded.
+
+**Procedure prepared**
+
+The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the main root Build.version, exact shipping-client size/SHA-256, and the three FCB-009 input sizes/SHA-256 values. It extracts printable ASCII and UTF-16LE runs matching HTTP(S), /api/, MCP, domain names, service/base URL, authentication/identity, profile/account, session/matchmaking, catalog/store, XMPP, and notification patterns. It records counts, encodings, and bounded byte offsets. It also emits relevant INI settings with source line numbers, including analytics and purchase-flow URL settings so they are not automatically mistaken for MCP endpoints.
+
+**Safety/limits**
+- No executable is launched; no server is contacted; no PAK or cooked asset is opened.
+- It does not read process command lines, registry, environment variables, launcher state, local saves, logs, credentials, or token files.
+- The binary string scan does not disassemble code or resolve call sites. A URL string is only a candidate until associated with MCP through code-path evidence.
+- The scan validates the exact main CL2870186 client PE and FCB-009 config hashes; it fails closed on identity mismatch.
+- Query strings in binary URL literals and common bearer/JWT-like values are redacted; manually review the generated report before upload.
+
+**Results**
+- Tool: [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); final source blob SHA: fa86864f405e809a13b939510191aeb1c3c09873.
+- Procedure: [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md).
+- No local FCB-013 scan has been run yet; no new hostname, login sequence, or required startup endpoint is claimed.
+
+**Next step:** Run the documented command against the main CL2870186 root and the original FCB-009 workbench. Review the generated Markdown locally and upload only that sanitized report under reports/. Keep API/profile work separate from mission/gameplay server implementation.
+
+**Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-013 scan tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); [FCB-010 complete report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md); [FCB-012 full-main-root report](../reports/Fortnite-All-MainRoot-Binaries-FCB-012-20261228-165446.md).
+
+
+### 2026-12-28 — FCB-013 tool correction: optional FCB-009 workbench
+
+**Type:** Tool correction / execution-path resilience  
+**Status:** Completed and committed; no local scan result claimed  
+**Trigger:** First owner execution stopped before scanning because the default FCB-009 workbench folder did not exist at the expected Documents path.  
+**Correction:** FCB-013 now treats the FCB-009 workbench as optional. When the default folder is present, all three INIs still undergo exact size/SHA-256 checks before reading. An explicitly supplied alternate path must exist and pass the same checks. When no default folder exists and no alternate path is supplied, the tool records the INI inspection as skipped and proceeds with the hash-pinned main client PE string scan. FCB-010 remains the source for previously verified INI findings.  
+**Safety:** The tool does not silently substitute loose INIs or read unverified configuration. No PAK re-extraction is required for the client executable scan.  
+**Tool update:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); blob SHA `d79c0a8259a8733421135cdd201a6217cfa5755b`.  
+**Dossier update:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md).  
+**Next step:** Download the updated tool and rerun the documented command. Only upload the generated Markdown report after checking it for private content.
+
+
+---
+
+### 2026-12-28T19:50:43.2318503+02:00 — FCB-013: First MCP client service-contract scan completed
+
+**Type:** Read-only PE string inventory / client service-contract reconnaissance  
+**Status:** Successful bounded client scan; optional configuration re-read skipped; output listing capped at 300 of 346 matches  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`; shipping client size 50,140,608 bytes; SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); archived updated source includes absolute build-path redaction.  
+**Report:** [Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); sanitized Git blob SHA `3cc88cb407a00ee837be6b0ed538fd50c434c28b`.
+
+**Scope and procedure**
+- The scanner verified the main client build descriptor and exact shipping PE size/hash before reading printable ASCII and UTF-16LE string runs.
+- The original FCB-009 workbench was not present at the expected location. Per the corrected tool design, it skipped the optional INI re-read and continued with the pinned executable. No configuration inputs were read or substituted; FCB-010 remains the source for those findings.
+- No executable was launched, no network request was made, no PAK/cooked asset was opened, and no client file was modified.
+
+**Observed results**
+- 346 unique strings matched; the report emitted the first 300 and recorded that 46 additional matches were omitted.
+- The emitted URL-like strings were references associated with certificates/OCSP/CRL, cURL documentation, W3C and Jabber/XMPP namespaces, and Google Talk/Jingle protocol integration. No evident Fortnite MCP absolute URL appeared in the emitted URL records.
+- Relevant markers identify client code areas named `OnlineIdentityMcp`, `OnlineSessionAsyncMcp`, `OnlineSessionInterfaceMcp`, `OnlineAccountMappingMcp`, `OnlineCatalogServiceMcp`, `OnlineGameAccessMcp`, `McpProfile`, `McpProfileGroup`, `FortMcpWorlds`, and `FortMcpContext`. Other visible service strings include identity/login/authentication operations, catalog queries, and backend-version queries.
+- These remain string/source-path observations; they do not prove call-site relationships, request ordering, required startup services, a working backend, or a live hostname.
+
+**Interpretation and limitations**
+- The output is not sufficient to rule out an MCP hostname. The scanner sorts standalone domain-like matches below explicit URLs and endpoint/auth property strings; the 46 omitted records may contain a relevant hostname.
+- No MCP base URL, required startup sequence, or service implementation is claimed.
+- The GitHub archival report was sanitized to replace embedded absolute Windows source/build paths with `[REDACTED_PATH]\\<filename>`. The original local generated report remains unchanged. The scanner was updated to apply this redaction to future outputs.
+- The scanner's maximum supported output is 600, sufficient to emit the current 346 matches.
+
+**Next step:** Rerun the same pinned client scan with `-MaxBinaryStrings 600`, upload the full report, and inspect all matches before a targeted static code-reference investigation. Do not start an API backend or contact a production service based on these string names alone.
+
+**Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-013 tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); [FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [FCB-010 complete config report](../reports/Fortnite-Configuration-Inspection-FCB-010-20261228-043218.md).
+
+
+---
+
+### 2026-12-28T20:00:13.1560284+02:00 — FCB-013: Complete MCP client string listing and hostname-candidate review
+
+**Type:** Read-only PE string inventory / hostname-candidate triage  
+**Status:** Successful complete listing; 346 of 346 matching strings emitted; no output cap  
+**Client/build identity:** UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`; shipping client size 50,140,608 bytes; SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`.  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Inspect-MCPClientServiceContract-FCB013.ps1](../tools/Inspect-MCPClientServiceContract-FCB013.ps1); the current committed tool includes absolute-path redaction.  
+**Report:** [Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md); sanitized Git blob SHA `22afdbb695680e00ce702fdaebab94ec16df83e0`.
+
+**Observed results**
+- The report emitted all 346 unique matching strings with `MaxBinaryStrings=600`; no additional records were omitted.
+- Absolute URL candidates are certificate/OCSP/CRL and certificate-policy references, cURL documentation, W3C/Jabber/XMPP namespaces, and Google Talk/Jingle protocol references.
+- Standalone host strings `talk.google.com`, `talkx.l.google.com`, `xmpp.google.com`, and `xmppx.l.google.com` correspond to the Google Talk/Jingle/XMPP integration clues. They are not identified as Fortnite MCP API hosts.
+- Other certificate-related host strings include Valicert, UserTrust, VeriSign, StartSSL, Thawte, Symantec, Entrust and related OCSP/CRL resources.
+- `errors.com.epicgames.modules.matchmaking.too_few_players` is a dotted game error/resource identifier, not a hostname.
+- `OnlineIdentity.QuerySSODomains` appears as a method-name string. Its name alone does not reveal its endpoint or returned domains.
+- No literal or standalone domain in the complete set identifies an MCP REST API base URL. FCB-010's route templates remain relative paths.
+
+**Configuration and safety**
+- The original FCB-009 workbench remained unavailable; its optional INI re-read was skipped. No unverified or loose configuration was substituted; FCB-010 remains authoritative for the previously verified settings.
+- No executable was launched, no network request was made, no PAK/cooked asset was opened, and no client file was modified.
+- The uploaded raw report contained 71 embedded absolute Windows source/build path occurrences. The GitHub archival copy now replaces these with `[REDACTED_PATH]\\<filename>`; the original local report is unchanged. The user ran an older local copy of the scanner, while the repository's current scanner already contains the path-redaction rule.
+
+**Interpretation and next step**
+- The prior caveat about 46 omitted strings is closed: all 346 candidates were reviewed. The MCP hostname remains unresolved, but it is no longer possible to attribute this uncertainty to the output cap.
+- This static scan cannot exclude a host supplied dynamically, fetched through runtime configuration, or composed by code. It does not resolve the values read by `McpClientCommandUrl`/`McpDedicatedServerCommandUrl` or the SSO-domain query result.
+- FCB-014 should perform offline static analysis on the hash-pinned x86 client, resolving references to `McpClientCommandUrl`, `McpDedicatedServerCommandUrl`, `FortMcpConfig.cpp`, and `OnlineIdentity.QuerySSODomains`. First verify whether Ghidra or another suitable PE disassembler is installed. Keep MCP REST, SSO/auth, and XMPP hosts distinct. Do not contact a production service.
+
+**Related files:** [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [first FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-195043.md); [complete FCB-013 report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md); [FCB-013 scan tool](../tools/Inspect-MCPClientServiceContract-FCB013.ps1).
+
+
+---
+
+### 2026-12-28 — FCB-014: Static-analysis tool inventory prepared
+
+**Type:** Tool preparation / read-only environment discovery  
+**Status:** Prepared; local execution pending  
+**Goal:** Identify an existing disassembler or PE inspection tool capable of opening the verified 32-bit x86 Fortnite OT6.5 shipping client before beginning targeted static analysis.  
+**Evidence basis:** FCB-013 complete string scan, including MCP URL property names, MCP configuration source-path marker, and SSO-domain query symbol.  
+**Target:** Main root UE 4.12.0 / CL 2870186 only; no game binary is read during this inventory.
+
+**Tool and scope**
+- Tool: [Test-StaticAnalysisTools-FCB014.ps1](../tools/Test-StaticAnalysisTools-FCB014.ps1).
+- Dossier: [FCB-014 static-analysis tool inventory](Static-Analysis-Tool-Inventory-FCB-014.md).
+- Checks PATH for Ghidra, Rizin/radare2, IDA, Binary Ninja, RetDec, LLVM, GNU binutils, Microsoft PE tools, and Java runtime command names.
+- Checks immediate child directory names only under Program Files, Program Files (x86), LocalAppData Programs, User Tools, C:\Tools, C:\Ghidra, and explicitly supplied additional roots. It then checks a fixed list of likely executable filenames.
+- Reads executable version metadata only; it does not launch tools to request versions. It does not recurse through drives/folders.
+
+**Safety boundaries**
+- Does not inspect, hash, open, or launch any Fortnite executable or game data.
+- Does not query registry/package managers, install software, modify PATH, access process command lines, or contact a network.
+- Writes only a timestamped tool-inventory report. User-profile path prefixes are replaced with %USERPROFILE%.
+
+**Next step:** Run the documented script in Windows PowerShell 5.1. If a disassembler is in a custom extracted folder under Downloads, pass Downloads as AdditionalSearchRoot; the script only inspects that folder's immediate subdirectories. Upload the reviewed report under reports/. Do not begin PE disassembly until the selected tool is identified and its ability to import the 32-bit target is confirmed.
+
+**Related files:** [FCB-014 dossier](Static-Analysis-Tool-Inventory-FCB-014.md); [FCB-014 tool](../tools/Test-StaticAnalysisTools-FCB014.ps1); [FCB-013 complete report](../reports/Fortnite-MCP-Service-Contract-FCB-013-20261228-200013.md).
+
+
+---
+
+### 2026-12-28T20:46:09.5535660+02:00 — FCB-014: Static-analysis tool inventory completed
+
+**Type:** Read-only environment discovery  
+**Status:** Successful bounded inventory; no matching disassembler or Java command found in checked locations  
+**Environment:** Windows PowerShell 5.1.26100.10248.  
+**Tool:** [Test-StaticAnalysisTools-FCB014.ps1](../tools/Test-StaticAnalysisTools-FCB014.ps1); source blob SHA `fc88d631b7020fa993bcb3032dfc845611cfce88`.  
+**Report:** [Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md](../reports/Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md); Git blob SHA `d6a26ee154ee38d8e4daf1e3df3977db55d1b055`.
+
+**Observed results**
+- PATH checks included Ghidra, Rizin/radare2, IDA, Binary Ninja, RetDec, LLVM, GNU binutils, Microsoft PE tools, and Java.
+- Bounded folder checks included Program Files, Program Files (x86), User Tools, and Downloads (explicit additional root).
+- No matching command or candidate executable was found. Java was not found as an application command on PATH.
+- This is not a full-drive audit and does not prove the absence of tools in unsearched custom locations.
+
+**Safety**
+- No discovered executable was launched.
+- No Fortnite executable, DLL, PAK, cooked asset, configuration, save, or log was opened.
+- No registry, package manager, network, or environment-value collection was performed.
+
+**Selected static-analysis environment**
+- Official Ghidra release page lists Ghidra 12.2 as latest. Windows ZIP: `ghidra_12.2_PUBLIC_20261016.zip`, size 569,712,708 bytes, SHA-256 `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`. Release: https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.2_build.
+- Ghidra 12.2 requires JDK 25 64-bit. Selected Windows x64 JDK: Amazon Corretto 25.0.5.1.2 MSI; SHA-256 `ded32dedfc8a2e3d15017700e29ecb08edb29b3a852c82ee3d6443dc9c354b61`. Official install guide: https://docs.aws.amazon.com/corretto/latest/corretto-25-ug/windows-install.html.
+- Neither package has been installed on the user's PC. These are pinned recommendations; verify the downloaded hashes before installing/extracting.
+
+**Next step:** Install the verified JDK 25 x64 MSI, extract the official Ghidra 12.2 ZIP to a new folder, confirm Java and Ghidra launch, and then prepare the separate offline static pass against the pinned x86 shipping client. Target MCP URL-property and SSO-query references only; no production endpoint requests.
+
+**Related files:** [FCB-014 dossier](Static-Analysis-Tool-Inventory-FCB-014.md); [FCB-014 inventory report](../reports/Fortnite-Static-Analysis-Tool-Inventory-FCB-014-20261228-204609.md); [FCB-014 inventory tool](../tools/Test-StaticAnalysisTools-FCB014.ps1).
+
+
+---
+
+### 2026-12-29 — FCB-015: Targeted Ghidra MCP call-path analysis
+
+**Type:** Owner-operated offline static analysis / reverse-engineering observation  
+**Status:** Partial; MCP-specific operation paths and generic WinINet transport identified; MCP hostname and exact call-chain bridge remain unresolved  
+**Time:** Exact session time was not captured; no time-of-day is asserted  
+**Client/build identity:** Main-root UE 4.12.0 / CL 2870186 / `++Fortnite+Release-Live`; x86 PE; 50,140,608 bytes; SHA-256 `FF41A6CFEB4FD6E72959D9FDF3BA9E031259832432713E12B21CF3F2E4C528A6`  
+**Tools:** Ghidra 12.2; Amazon Corretto OpenJDK 25.0.5.1.2 x64; Ghidra GUI heap launched at 15 GB after an initial Java heap exhaustion  
+**Evidence source:** Ghidra import metadata, imports, references, Listing excerpts, and selected decompiler output supplied by the owner in the analysis session. The Ghidra project database is local and is not committed.
+
+**Scope and safety**
+- Selected references to `McpClientCommandUrl` and `McpDedicatedServerCommandUrl), associated Fortnite reflected operations, selected callbacks, WinINet imports, and the engine HTTP transport were inspected.
+- No game executable was launched, no client file was modified, no network request was made, and no production service was contacted.
+- No proprietary executable, DLL, PAK, cooked asset, save, credential, or Ghidra database was uploaded.
+
+**Observed results**
+- Ghidra imported the pinned executable as 32-bit x86 PE; its reported SHA-256 matched FCB-013.
+- The owner supplied approximately 60 references to `McpClientCommandUrl` (string address `0x027204e0)). One inspected path in `FUN_00864400` associates it with reflected operation `AssignWorkerToBuilding`.
+- The owner supplied 15 references to `McpDedicatedServerCommandUrl` (string address `0x02668be0`). `FUN_00924710` is associated with reflected operation `ConsumeItems`; callers include the explicitly labelled `Cheat Consume Items` path and `FUN_0056aed0`, whose decompiler output includes `FortAbilityTask_CommitAccountCosts.cpp` and a `Commit Ability ` operation label.
+- Ability-cost callback `FUN_005830b0` logs an MCP out-of-sync diagnostic on failure. Its success path conditionally dispatches reflected `ClientForceProfileQuery`; completion handling logs when items were consumed but the ability has disappeared.
+- WinINet imports include `InternetConnectW`, `InternetCrackUrlW`, `HttpOpenRequestW`, and `HttpSendRequestW`. The call at `0x0120df64` is inside `FUN_0120dc60`, whose decompiler output identifies Unreal's `HttpWinInet.cpp`. The function extracts a host string, calls `InternetConnectW`, opens an HTTP request, and sends it.
+- `FUN_01203480` calls `InternetCrackUrlW` and parses query information. `FUN_01206ef0` copies a wide string from a URL-related structure; in the inspected transport caller this is passed as the hostname argument to `InternetConnectW`.
+- The `FHttpRequestWinInet` virtual table was identified at `0x02b02228`; entry `0x02b02260` points to the request-processing implementation at `LAB_0120a5a0`. Its diagnostics and call into `FUN_0120dc60` are consistent with `ProcessRequest`.
+
+**Interpretation and limitations**
+- The evidence establishes Fortnite-specific MCP-labelled reflected operations and a generic Unreal WinINet HTTP implementation. It does **not** yet establish that the inspected MCP operations reach the specific `InternetConnectW` call shown, nor does it reveal the runtime MCP base hostname.
+- No URL is to be inferred from unrelated XMPP, SSO, analytics, certificate, or purchase-flow strings.
+- Earlier helper-function interpretations were narrowed; FCB-015 records which methods remain semantically unverified to avoid treating guesses as facts.
+- The first Ghidra Auto Analysis attempt exhausted heap. A later launch with a 15 GB heap proceeded to a summary showing a missing-PDB warning. Final analysis statistics were not captured.
+
+**Next step:** The continued Ghidra session confirmed the raw URL fields: `FUN_025b06c0` reads the UTF-16 URL pointer at `this+0x0C` and length at `this+0x10`; `FUN_012033b0` uses this getter in its cancellation log. The writer/setter for those fields is still unknown. Inspect remaining request-interface methods for stores to both offsets, then trace the HTTP request factory/caller and the MCP URL source. Do not claim a host until the MCP-specific producer is connected to the transport request.
+
+**Related files:** [FCB-015 dossier](Ghidra-MCP-Call-Path-Analysis-FCB-015.md); [FCB-015 report](../reports/Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md); [FCB-013 dossier](MCP-Client-Service-Contract-FCB-013.md); [FCB-014 tool inventory](Static-Analysis-Tool-Inventory-FCB-014.md).
+
+
+**FCB-015 continuation (2026-12-29):** `FUN_0120cc90` was identified as the HTTP verb setter. It copies the supplied UTF-16 string to `this+0x94`, updates length `this+0x98` and capacity `this+0x9C`. This agrees with `FUN_01207760` reading the same field and the WinINet transport using it as the `HttpOpenRequestW` method. It does not write URL fields `+0x0C`/`+0x10`. Next inspect `LAB_0120cb20` (vtable offset `+0x28`) as the next candidate URL setter; this is not yet confirmed. MCP host and direct MCP-to-request linkage remain unresolved.
+
+
+**FCB-015 continuation (2026-12-29):** Inspected vtable entry `LAB_0120cb20` (+0x28). It calls `FUN_012028e0(param_1)`, passes the result to `FUN_01203140`, then performs cleanup. No direct writes to request URL offsets `+0x0C` / `+0x10` are visible. Function role is unresolved; next inspect `FUN_012028e0` because it receives the request object. URL setter and MCP host remain unknown.
+
+
+**FCB-015 continuation (2026-12-29):** `FUN_012028e0` was inspected. It copies a UTF-16 string from a source string structure into a separate destination structure, stores pointer/length/capacity in destination members 0–2, clears member 3, zeroes a 0x3c-byte following region, and initializes additional state fields. This is consistent with a temporary string-backed parser/state object; it does not establish a write to the HTTP request URL fields at `+0x0C` / `+0x10`. Next inspect `FUN_01203140`, its immediate consumer in `LAB_0120cb20`. The URL setter and MCP host remain unknown.
+
+
+**FCB-015 continuation (2026-12-29):** Inspected `FUN_01203140`, called in the `LAB_0120cb20` branch. It copies a UTF-16 string-backed structure, updates length/capacity, clears a member and zeroes a following 0x3c-byte region. Along with `FUN_012028e0`, this is temporary structure copy/initialization, not evidence of writes to HTTP request URL fields `+0x0C` / `+0x10`. Stop pursuing this branch absent new cross-references; inspect `FUN_0120c730` (vtable +0x2C) next. MCP host and direct dispatch-to-transport linkage remain unresolved.
+
+
+**FCB-015 continuation (2026-12-29):** `FUN_0120c730` writes the request object's variable-length buffer tuple at `+0xDC` (pointer), `+0xE0` (size), and `+0xE4` (capacity); its exact content semantics are inferred, not fully proven. `LAB_0120c8a0` converts a UTF-16 string through `FUN_00ca16a0` and copies it into the same buffer, consistent with `SetContentAsString`. `FUN_0120ca70` delegates to `FUN_006d6320`, which appears to add/replace a string-to-string hash-map entry. In the HTTP request context this is a strong candidate for `SetHeader`, given the separate header collection observed at `+0xA0`; exact caller/member linkage remains to be confirmed. Neither is the URL setter. The raw URL getter reads `+0x0C` / `+0x10`; the writer and MCP base hostname remain unresolved. Next use cross-references to find writes to that exact URL field pair instead of enumerating unrelated methods.
