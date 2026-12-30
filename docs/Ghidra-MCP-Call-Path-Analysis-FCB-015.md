@@ -672,3 +672,23 @@ This is a more direct MCP operation-dispatch stage than the earlier health-check
 ### Next targeted inspection
 
 Inspect `FUN_0091b370`, which this wrapper calls both with `param_5` and with the local temporary structure `&local_20`. Determine its actual behavior before assigning meaning to the callback/data argument. Then continue tracing the object virtual call at `+0xD0` toward the MCP request implementation.
+
+
+## Follow-up — 2026-12-30: FUN_0091b370 classified as object/string assignment helper
+
+The owner supplied the decompiler output for `FUN_0091b370`, which is called twice by the reflected MCP dispatch wrapper `FUN_0091f790`.
+
+The function compares destination (`param_1`) and source (`param_2`) structures. For the object-like member at the start of the structure:
+
+- If the source has a non-null object and a nonzero state/count field, it calls the source object's virtual method at byte offset `+0x28), passing the destination address.
+- If the source is empty, it releases an existing destination object through its virtual method at byte offset `+0x24), passes zero to that method, clears/frees the destination pointer, and resets the destination state field.
+
+It then copies a UTF-16 string-like member from the source structure into the destination, updates its length/capacity fields, and copies an additional 32-bit field.
+
+This is consistent with a structure assignment/copy helper that manages an object-like reference together with a string. The exact interface/type and the semantic meaning of the two virtual methods are not recovered. Do not rename this helper as a specific Unreal type based on this evidence alone.
+
+### Relevance to MCP tracing
+
+In `FUN_0091f790`, this helper is used during preparation/cleanup around the reflected operation dispatch. It does not construct an HTTP URL, invoke WinINet, or prove a connection to the HTTP request object. The useful next target remains the caller object's virtual method at byte offset `+0xD0`, which receives the reflected operation identifier and prepared local data.
+
+**Next targeted inspection:** identify the concrete target of the `+0xD0` virtual call in `FUN_0091f790`. Trace the object at `*param_1` back through `FUN_00864400) to its initialization/vtable, then resolve the `+0xD0` entry. Avoid further generic expansion of `FUN_0091b370` unless a new call-site dependency requires it.
