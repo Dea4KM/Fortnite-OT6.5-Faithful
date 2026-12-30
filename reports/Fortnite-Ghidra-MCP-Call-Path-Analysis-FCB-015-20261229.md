@@ -560,3 +560,19 @@ The owner supplied `FUN_0084e810`, the profile hero lookup called by `FUN_008644
 A type/ABI discrepancy must be resolved before tracing the dispatch target: `FUN_0084e810` writes a string-like output structure, while `FUN_0091f790` treats its first parameter as an object pointer, dereferences its first word, and calls a virtual method at `+0xD0). The caller `FUN_00864400` passes `&local_24`, which is also the hero lookup output location. This could reflect an incorrect or incomplete decompiler prototype/calling-convention inference or argument mapping. Do not assume the `+0xD0) target is HTTP transport.
 
 Next, in the Decompiler for `FUN_00864400`, click the call line for `FUN_0091f790` so the Listing jumps to the actual call instruction. Capture approximately 8–12 instructions before and 3–5 after it to verify ECX and stack arguments.
+
+
+## Follow-up — 2026-12-30: hidden this argument at the MCP dispatch call site
+
+The owner supplied Listing instructions around `FUN_00864400:0x00864570`. Immediately before the call, the caller executes `MOV ECX,ESI`, then pushes four explicit stack arguments before calling `FUN_0091f790). This verifies the hidden `__thiscall` argument is the object pointer in ECX/ESI.
+
+The actual argument mapping is:
+- `param_1) / this = ESI, the object used by `FUN_00864400`;
+- `param_2) = `&local_24), the hero lookup's string-like output;
+- `param_3) = `&local_30), the building lookup's string-like output;
+- `param_4) = the forwarded original caller argument;
+- `param_5) = `&local_18), the callback-related structure.
+
+This resolves the apparent ABI/type mismatch. `FUN_0084e810)'s output is indeed a string-like structure and is passed as `param_2), not as the vtable-bearing object. The virtual call at offset `+0xD0) in `FUN_0091f790) dispatches on ESI/the calling object. Its concrete target and class are still unknown; no HTTP semantics are assigned to it.
+
+Next find callers/references to `FUN_00864400) and inspect how its ECX/this object is supplied, to identify the object class and its `+0xD0) vtable implementation.
