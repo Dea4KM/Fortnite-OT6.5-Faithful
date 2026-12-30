@@ -551,3 +551,12 @@ The owner supplied the caller `FUN_00864400`. Before creating the MCP callback w
 Only after both checks pass does it create a callback wrapper with `FUN_00562d60`, initialize `McpClientCommandUrl`, and call `FUN_0091f790(&local_24, &local_30, param_4, local_18)`. Thus the reflected `AssignWorkerToBuilding` MCP path is gated by local hero and building lookup results, rather than being a generic connectivity check.
 
 The first dispatcher argument `&local_24` is populated by `FUN_0084e810`, then dereferenced by `FUN_0091f790` before its virtual call at `+0xD0`. The output structure's type and the concrete vtable target remain unresolved. Next inspect `FUN_0084e810` to determine what it writes to `local_24`; do not infer that the `+0xD0` target is HTTP transport without resolving the object.
+
+
+## Follow-up — 2026-12-30: hero lookup output and dispatcher argument discrepancy
+
+The owner supplied `FUN_0084e810`, the profile hero lookup called by `FUN_00864400`. It iterates records, retrieves each candidate's `hero_name` field, and compares that UTF-16 value with the requested name supplied in `param_3`. On a match, it copies the associated UTF-16 string at the matched record's `+0x14) field (length at `+0x18)) into a three-word output structure (pointer, length, capacity). If no match is found, it returns an empty structure. This is a profile lookup that resolves the hero name to an associated profile string; the exact meaning of that string remains unknown.
+
+A type/ABI discrepancy must be resolved before tracing the dispatch target: `FUN_0084e810` writes a string-like output structure, while `FUN_0091f790` treats its first parameter as an object pointer, dereferences its first word, and calls a virtual method at `+0xD0). The caller `FUN_00864400` passes `&local_24`, which is also the hero lookup output location. This could reflect an incorrect or incomplete decompiler prototype/calling-convention inference or argument mapping. Do not assume the `+0xD0) target is HTTP transport.
+
+Next, in the Decompiler for `FUN_00864400`, click the call line for `FUN_0091f790` so the Listing jumps to the actual call instruction. Capture approximately 8–12 instructions before and 3–5 after it to verify ECX and stack arguments.
