@@ -737,3 +737,35 @@ The call site in `FUN_00864400` passes `&local_24`, which is also the output loc
 ### Next targeted inspection
 
 In the Decompiler for `FUN_00864400`, click the line containing the call to `FUN_0091f790`. Ghidra should synchronize the Listing to that call instruction. Supply the Listing instructions around the call (approximately 8–12 instructions before and 3–5 after). This will establish how `&local_24` is actually passed (ECX versus a stack argument) and let us correct the function prototype/ABI interpretation before proceeding.
+
+
+## Follow-up — 2026-12-30: FUN_0091f790 hidden this argument resolved at call site
+
+The owner supplied Listing instructions around the call at `FUN_00864400:0x00864570`. The sequence is:
+
+```asm
+0086455B  LEA EAX,[ESP+0x2C]       ; local_18
+0086455F  MOV ECX,ESI
+00864561  PUSH EAX                 ; final stack argument
+00864562  PUSH [ESP+0x54]           ; forwarded caller argument
+00864566  LEA EAX,[ESP+0x1C]       ; local_30
+0086456A  PUSH EAX
+0086456B  LEA EAX,[ESP+0x2C]       ; local_24
+0086456F  PUSH EAX
+00864570  CALL FUN_0091f790
+```
+
+This confirms the hidden `__thiscall` argument is passed in ECX. Therefore `FUN_0091f790` receives:
+- `param_1` (this) = `ESI`, the calling object in `FUN_00864400`;
+- `param_2` = address of `local_24`, the hero lookup's string-like output;
+- `param_3` = address of `local_30`, the building lookup's string-like output;
+- `param_4` = the forwarded caller argument loaded from the stack;
+- `param_5` = address of `local_18`, the callback-related structure.
+
+This resolves the apparent type discrepancy. `FUN_0084e810` writes a string-like structure to `local_24), and that structure is passed as `param_2), not as the dispatch object's `this` pointer. Inside `FUN_0091f790`, the object dereferenced through `param_1` and used for the virtual call at byte offset `+0xD0) is the original calling object carried in ESI.
+
+The `+0xD0) virtual call is therefore an operation-dispatch method on that object. Its concrete implementation and the object's exact class remain unknown; it is not established as an HTTP method.
+
+### Next targeted inspection
+
+Find the callers/references to `FUN_00864400` and inspect the context that supplies its ECX/this pointer. This should help identify the class or object whose vtable contains the `+0xD0) dispatch entry. Do not treat the hero/building string structures as the vtable-bearing object.
