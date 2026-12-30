@@ -712,3 +712,28 @@ The function's error strings and branch order establish that this MCP path is ga
 
 The first argument passed to `FUN_0091f790` is `&local_24`, which was populated by `FUN_0084e810`. The dispatcher later dereferences its first word and invokes a virtual method at offset `+0xD0`. The exact structure/type produced by `FUN_0084e810`, and the concrete target vtable, are not yet established. Therefore the next useful step is to inspect `FUN_0084e810` and determine what it places in `local_24` (and why `local_20` is tested against 2). Avoid guessing that the virtual target is an HTTP object.
 
+
+
+## Follow-up — 2026-12-30: hero lookup returns a profile-associated string; dispatcher ABI needs verification
+
+The owner supplied the decompiler output for `FUN_0084e810`, the hero lookup used by `FUN_00864400`.
+
+Observed behavior:
+
+- It resolves the enum `FortniteGame.EFortItemType` and iterates a collection of profile-related records.
+- For each candidate record, it looks up the field `hero_name`.
+- It compares that field's UTF-16 value against the caller-supplied name in `param_3`.
+- On a match, it allocates/copies the associated string stored at the matched record's `+0x14), with the UTF-16 length read from `+0x18), into the output structure `param_1[0..2]`.
+- If no match is found, the output pointer/length/capacity are set to zero.
+
+This is consistent with a profile lookup that resolves a hero display/name field to an associated profile string value. The exact semantic identity of that returned string (for example, an identifier versus another profile field) is not established by this function alone.
+
+### Important ABI/type discrepancy
+
+The output written by `FUN_0084e810` has the layout of a string-like structure (data pointer, length, capacity). However, the decompiler output for `FUN_0091f790` treats its first parameter as an object pointer: it dereferences the first word and performs an indirect call at byte offset `+0xD0`.
+
+The call site in `FUN_00864400` passes `&local_24`, which is also the output location populated by `FUN_0084e810`. These interpretations do not straightforwardly agree. A wrong/incomplete prototype, calling-convention inference, or stack/register argument mapping may be involved. Do not assign a concrete type to this dispatch object or interpret the `+0xD0` target until the actual Listing instructions at the call site and callee entry are checked.
+
+### Next targeted inspection
+
+In the Decompiler for `FUN_00864400`, click the line containing the call to `FUN_0091f790`. Ghidra should synchronize the Listing to that call instruction. Supply the Listing instructions around the call (approximately 8–12 instructions before and 3–5 after). This will establish how `&local_24` is actually passed (ECX versus a stack argument) and let us correct the function prototype/ABI interpretation before proceeding.
