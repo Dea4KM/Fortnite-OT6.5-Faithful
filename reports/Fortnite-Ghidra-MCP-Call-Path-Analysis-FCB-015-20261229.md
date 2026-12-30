@@ -576,3 +576,12 @@ The actual argument mapping is:
 This resolves the apparent ABI/type mismatch. `FUN_0084e810)'s output is indeed a string-like structure and is passed as `param_2), not as the vtable-bearing object. The virtual call at offset `+0xD0) in `FUN_0091f790) dispatches on ESI/the calling object. Its concrete target and class are still unknown; no HTTP semantics are assigned to it.
 
 Next find callers/references to `FUN_00864400) and inspect how its ECX/this object is supplied, to identify the object class and its `+0xD0) vtable implementation.
+
+
+## Follow-up — 2026-12-30: caller object traced to EDI
+
+The owner supplied Listing around the only identified call to `FUN_00864400`, at `0x00A44219`. The caller executes `MOV ECX,EDI` immediately before the call, confirming EDI is the hidden `__thiscall` object argument to `FUN_00864400).
+
+Inside `FUN_00864400`, the same object parameter is passed onward in ECX (the `MOV ECX,ESI` at `0x0086455F)) to `FUN_0091f790). Therefore the vtable call at `+0xD0) in `FUN_0091f790) dispatches on the object originally held in EDI at the outer call site. The concrete class and `+0xD0) implementation are still unresolved.
+
+Next inspect the Decompiler output for the enclosing function containing `0x00A44219) to trace how EDI is obtained and identify the owning object/class.
