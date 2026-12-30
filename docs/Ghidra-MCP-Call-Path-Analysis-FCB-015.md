@@ -769,3 +769,16 @@ The `+0xD0) virtual call is therefore an operation-dispatch method on that objec
 ### Next targeted inspection
 
 Find the callers/references to `FUN_00864400` and inspect the context that supplies its ECX/this pointer. This should help identify the class or object whose vtable contains the `+0xD0) dispatch entry. Do not treat the hero/building string structures as the vtable-bearing object.
+
+
+## Follow-up — 2026-12-30: outer caller supplies the MCP dispatcher object in EDI
+
+The owner supplied Listing instructions around the only identified call site to `FUN_00864400`, at `0x00A44219). Immediately before the call, the caller executes `MOV ECX,EDI`, then calls `FUN_00864400`. This confirms that EDI is the hidden `__thiscall` object argument (`param_1)) received by `FUN_00864400`.
+
+Inside `FUN_00864400`, this parameter is preserved/referred to as the function's object pointer and is passed onward by the `MOV ECX,ESI` instruction at `0x0086455F` before calling `FUN_0091f790). Thus the object dispatched through `FUN_0091f790)'s vtable slot `+0xD0) is the same caller-supplied object originally held in EDI at `0x00A44219). Its concrete class and the implementation behind the `+0xD0) slot remain unknown.
+
+The surrounding instructions in the outer caller also update a field at `[ESI+0x10]` and prepare the explicit inputs, but the semantic meaning of that field is not established by this call-site excerpt.
+
+### Next targeted inspection
+
+Keep the Listing at `0x00A44219) and use the Decompiler panel to inspect the enclosing function (the function that calls `FUN_00864400`). Supply that enclosing function's decompiled code. We need to trace how its EDI object is obtained/initialized and identify the owning class before following its `+0xD0) virtual slot.
