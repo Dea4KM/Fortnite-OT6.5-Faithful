@@ -542,3 +542,12 @@ The owner supplied `FUN_0091b370`, called twice by `FUN_0091f790`. The function 
 This is consistent with an object/string structure assignment helper. The exact interface/type and the semantics of the two virtual methods are not recovered. The helper is not itself URL construction or HTTP transport.
 
 Next, identify the concrete target of the `+0xD0) virtual call in `FUN_0091f790`, which receives the reflected operation identifier and prepared local data. Trace the object at `*param_1` back through `FUN_00864400) to its initialization/vtable and resolve that entry.
+
+
+## Follow-up — 2026-12-30: local profile checks gate AssignWorkerToBuilding
+
+The owner supplied the caller `FUN_00864400`. Before creating the MCP callback wrapper or dispatching, it calls `FUN_0084e810(&local_24, iVar1, param_2)` and checks `local_20 < 2`; failure displays `Unable to find a hero by that name.` If that check passes, it calls `FUN_0084e300(&local_30, iVar1, param_3)` and checks `local_2c < 2`; failure displays `No building of that type found in the profile`.
+
+Only after both checks pass does it create a callback wrapper with `FUN_00562d60`, initialize `McpClientCommandUrl`, and call `FUN_0091f790(&local_24, &local_30, param_4, local_18)`. Thus the reflected `AssignWorkerToBuilding` MCP path is gated by local hero and building lookup results, rather than being a generic connectivity check.
+
+The first dispatcher argument `&local_24` is populated by `FUN_0084e810`, then dereferenced by `FUN_0091f790` before its virtual call at `+0xD0`. The output structure's type and the concrete vtable target remain unresolved. Next inspect `FUN_0084e810` to determine what it writes to `local_24`; do not infer that the `+0xD0` target is HTTP transport without resolving the object.
