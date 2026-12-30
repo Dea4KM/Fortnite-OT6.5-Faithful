@@ -509,3 +509,14 @@ This confirms that `FUN_0070dbd0` submits HTTP GET health checks. In `FUN_006faf
 The health-check verb and the Internet endpoint are confirmed. The dynamic FortniteService and IdentityService endpoint values remain unknown. No evidence yet identifies either endpoint as an MCP host or MCP route; the direct MCP-to-HTTP request edge remains unresolved.
 
 The health-check verb subtask is complete. Continue tracing MCP-specific route/config consumers separately.
+
+
+## Follow-up — 2026-12-30: MCP callback wrapper and weak object reference
+
+The owner supplied `FUN_00562d60`, called by the Fortnite MCP operation path `FUN_00864400`. The helper allocates a 0x20-byte object, stores the supplied callback pointer (`param_3)) in an object field at slot `+0x0C), initializes another member through `FUN_00d9f4c0(param_2)`, obtains an additional 8-byte value from `FUN_00c71df0`, and installs its final vtable pointer.
+
+The owner also supplied `FUN_00d9f4c0`: it reads a pointer from `param_2 + 8`, stores that pointer, calls `FUN_00da02d0) with it, and stores the returned serial/identity value beside it. A null input is represented by `0xFFFFFFFF` plus zero. In combination with the previously identified UObject serial-number helper, the pointer-plus-serial pair is strongly consistent with an Unreal weak UObject reference; the exact type name is not recovered.
+
+This establishes callback-object bookkeeping: the wrapper remembers a weak reference to the associated Unreal object and holds the supplied callback. It does not construct an HTTP URL or establish the MCP-to-HTTP edge.
+
+Next inspect `FUN_0091f790`, the reflected-operation dispatch path used by `FUN_00864400`, and determine how the `McpClientCommandUrl` key, operation data, and callback wrapper are passed through it.
