@@ -692,3 +692,23 @@ This is consistent with a structure assignment/copy helper that manages an objec
 In `FUN_0091f790`, this helper is used during preparation/cleanup around the reflected operation dispatch. It does not construct an HTTP URL, invoke WinINet, or prove a connection to the HTTP request object. The useful next target remains the caller object's virtual method at byte offset `+0xD0`, which receives the reflected operation identifier and prepared local data.
 
 **Next targeted inspection:** identify the concrete target of the `+0xD0` virtual call in `FUN_0091f790`. Trace the object at `*param_1` back through `FUN_00864400) to its initialization/vtable, then resolve the `+0xD0` entry. Avoid further generic expansion of `FUN_0091b370` unless a new call-site dependency requires it.
+
+
+## Follow-up — 2026-12-30: MCP operation is gated by local hero/building lookups
+
+The owner supplied the caller `FUN_00864400`, which invokes `FUN_0091f790`.
+
+Before the MCP dispatch, `FUN_00864400` retrieves a Fortnite-related object/context from `param_1 + 0x18`, then calls `FUN_0084e810(&local_24, iVar1, param_2)`. It checks `local_20 < 2`; on that branch it reports `Unable to find a hero by that name.` If the check passes, it calls `FUN_0084e300(&local_30, iVar1, param_3)` and checks `local_2c < 2`; on failure it reports `No building of that type found in the profile`.
+
+Only when both lookup checks pass does the routine:
+- create the callback wrapper with `FUN_00562d60(&local_3c, param_1, FUN_008636c0)`;
+- initialize the `McpClientCommandUrl` key through `FUN_00565c00`;
+- call `FUN_0091f790(&local_24, &local_30, param_4, local_18)`;
+- perform cleanup through `FUN_0064f6d0` / `FUN_00568bd0` and release local strings/references.
+
+The function's error strings and branch order establish that this MCP path is gated by finding a hero and a building in the local profile. It is the `AssignWorkerToBuilding` gameplay operation, not a generic connectivity check.
+
+### Relevance to the +0xD0 target
+
+The first argument passed to `FUN_0091f790` is `&local_24`, which was populated by `FUN_0084e810`. The dispatcher later dereferences its first word and invokes a virtual method at offset `+0xD0`. The exact structure/type produced by `FUN_0084e810`, and the concrete target vtable, are not yet established. Therefore the next useful step is to inspect `FUN_0084e810` and determine what it places in `local_24` (and why `local_20` is tested against 2). Avoid guessing that the virtual target is an HTTP object.
+
