@@ -520,3 +520,16 @@ The owner also supplied `FUN_00d9f4c0`: it reads a pointer from `param_2 + 8`, s
 This establishes callback-object bookkeeping: the wrapper remembers a weak reference to the associated Unreal object and holds the supplied callback. It does not construct an HTTP URL or establish the MCP-to-HTTP edge.
 
 Next inspect `FUN_0091f790`, the reflected-operation dispatch path used by `FUN_00864400`, and determine how the `McpClientCommandUrl` key, operation data, and callback wrapper are passed through it.
+
+
+## Follow-up — 2026-12-30: reflected MCP operation dispatch wrapper
+
+The owner supplied decompiler output for `FUN_0091f790`, called from the Fortnite MCP operation path `FUN_00864400`.
+
+The function initializes local string-like structures and supplies the literal `McpClientCommandUrl` to `FUN_00565c00`. It copies two supplied string-like inputs (`param_2` and `param_3`) into local temporary storage and assigns `param_4` to a local field. It calls `FUN_0091b370(param_5)`, then resolves a reflected function identifier through `FUN_00da3580(DAT_0318a424, DAT_0318a428)`; those globals were previously associated with the reflected operation `AssignWorkerToBuilding`.
+
+The function then calls the virtual method at byte offset `+0xD0) on the object referenced by `*param_1`, passing the resolved reflected identifier and a pointer to the prepared local data structure beginning at `local_34`. It later calls `FUN_0091b370(&local_20)` and `FUN_00919650()`. The semantics of `FUN_0091b370`, the exact role of `param_5`, and the target virtual implementation are not yet resolved.
+
+This is a Fortnite-side reflected-operation dispatch stage associated with `McpClientCommandUrl` and `AssignWorkerToBuilding`. It is not yet proof that the `+0xD0) call is HTTP transport: the function contains no direct WinINet call and does not reveal the final request URL. The direct MCP-to-HTTP edge remains unresolved.
+
+Next inspect `FUN_0091b370` and then trace the object's virtual method at `+0xD0) toward the MCP request implementation.
