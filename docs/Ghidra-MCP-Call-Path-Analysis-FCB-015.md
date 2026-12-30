@@ -647,3 +647,28 @@ The pair of an object pointer and a separately obtained object-identity/serial v
 **Interpretation:** the MCP callback wrapper retains a weak reference to the associated Unreal object and stores the callback function pointer. This is callback/lifetime bookkeeping, not URL construction and not the HTTP transport call itself. The direct MCP-dispatcher-to-HTTP request edge remains unresolved.
 
 **Next targeted inspection:** return to `FUN_00864400` and follow its dispatch call into `FUN_0091f790`, which resolves and dispatches the reflected MCP operation `AssignWorkerToBuilding`. Focus on the point where the operation key, request data, and callback wrapper are combined; do not expand unrelated UObject reference helpers.
+
+
+## Follow-up — 2026-12-30: reflected MCP operation dispatch wrapper
+
+The owner supplied the decompiler output for `FUN_0091f790`, which is called from the previously examined Fortnite MCP path `FUN_00864400`.
+
+Observed actions:
+
+- It initializes local string-like structures and calls `FUN_00565c00` with the literal `McpClientCommandUrl`.
+- It copies the two supplied string-like inputs (`param_2` and `param_3`) into local temporary storage.
+- It assigns `param_4` to a local field.
+- It calls `FUN_0091b370(param_5)`; the helper's semantics and the exact role of `param_5` remain unresolved.
+- It resolves a reflected function identifier through `FUN_00da3580(DAT_0318a424, DAT_0318a428)`. The referenced globals were previously correlated with the reflected operation name `AssignWorkerToBuilding`.
+- It reads the object pointer from `*param_1`, then calls the object's virtual method at byte offset `+0xD0`, passing the resolved reflected identifier and the address of the prepared local data structure beginning at `local_34`.
+- It subsequently calls `FUN_0091b370(&local_20)` and `FUN_00919650()`; the exact cleanup/ownership semantics of these helpers are not assigned from this function alone.
+
+### Interpretation and boundary
+
+This function is a Fortnite-side reflected-operation dispatch wrapper associated with the `McpClientCommandUrl` key and the `AssignWorkerToBuilding` reflected operation. It prepares input data and invokes an object-level virtual method with the resolved operation identifier and prepared data.
+
+This is a more direct MCP operation-dispatch stage than the earlier health-check code. However, the virtual call at `+0xD0` is not yet demonstrated to be an HTTP request method, and this function does not itself show a WinINet call or the final URL. The direct MCP-operation-to-HTTP transport edge remains unresolved.
+
+### Next targeted inspection
+
+Inspect `FUN_0091b370`, which this wrapper calls both with `param_5` and with the local temporary structure `&local_20`. Determine its actual behavior before assigning meaning to the callback/data argument. Then continue tracing the object virtual call at `+0xD0` toward the MCP request implementation.
