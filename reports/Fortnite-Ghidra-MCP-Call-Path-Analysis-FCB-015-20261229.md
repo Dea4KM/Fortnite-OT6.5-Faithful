@@ -533,3 +533,12 @@ The function then calls the virtual method at byte offset `+0xD0) on the object 
 This is a Fortnite-side reflected-operation dispatch stage associated with `McpClientCommandUrl` and `AssignWorkerToBuilding`. It is not yet proof that the `+0xD0) call is HTTP transport: the function contains no direct WinINet call and does not reveal the final request URL. The direct MCP-to-HTTP edge remains unresolved.
 
 Next inspect `FUN_0091b370` and then trace the object's virtual method at `+0xD0) toward the MCP request implementation.
+
+
+## Follow-up — 2026-12-30: object/string assignment helper
+
+The owner supplied `FUN_0091b370`, called twice by `FUN_0091f790`. The function compares a destination and source structure. If the source contains an object-like reference, it invokes that object's virtual method at byte offset `+0x28), passing the destination address. If the source is empty, it releases any existing destination object using virtual method offset `+0x24) with a zero argument, then clears the destination pointer/state. It also copies a UTF-16 string-like member, updates its length/capacity, and copies an additional 32-bit field.
+
+This is consistent with an object/string structure assignment helper. The exact interface/type and the semantics of the two virtual methods are not recovered. The helper is not itself URL construction or HTTP transport.
+
+Next, identify the concrete target of the `+0xD0) virtual call in `FUN_0091f790`, which receives the reflected operation identifier and prepared local data. Trace the object at `*param_1` back through `FUN_00864400) to its initialization/vtable and resolve that entry.
