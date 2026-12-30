@@ -634,3 +634,16 @@ Both dynamic service URL values remain unrecovered. These checks are FortniteGam
 ### Next direction
 
 The health-check verb subtask is complete. Continue the separate MCP investigation rather than assuming these diagnostic URLs are MCP hosts. A later pass may identify the concrete implementations behind the two service-object virtual methods if their endpoint values become relevant.
+
+
+## Follow-up — 2026-12-30: MCP callback wrapper stores a weak object reference
+
+The owner supplied decompiler output for `FUN_00562d60`, a constructor-like helper used by the Fortnite MCP caller `FUN_00864400`. It allocates a 0x20-byte object, assigns an initial vtable pointer, initializes a reference-like member through `FUN_00d9f4c0(param_2)`, stores the supplied callback pointer (`param_3)) at object slot `+0x0C`, obtains an additional 8-byte value from `FUN_00c71df0`, then changes the object's vtable pointer to a second table.
+
+The owner then examined `FUN_00d9f4c0`. It reads a pointer from `param_2 + 8` and stores it in the first word of the destination pair. It passes that pointer to `FUN_00da02d0` and stores the returned value in the second word. If `param_2` is null, it instead stores `0xFFFFFFFF` and zero.
+
+The pair of an object pointer and a separately obtained object-identity/serial value is strongly consistent with Unreal's weak UObject reference representation. This interpretation is supported by the previously classified role of `FUN_00da02d0` in UObject serial-number bookkeeping, but the exact recovered type name is not present in the target binary.
+
+**Interpretation:** the MCP callback wrapper retains a weak reference to the associated Unreal object and stores the callback function pointer. This is callback/lifetime bookkeeping, not URL construction and not the HTTP transport call itself. The direct MCP-dispatcher-to-HTTP request edge remains unresolved.
+
+**Next targeted inspection:** return to `FUN_00864400` and follow its dispatch call into `FUN_0091f790`, which resolves and dispatches the reflected MCP operation `AssignWorkerToBuilding`. Focus on the point where the operation key, request data, and callback wrapper are combined; do not expand unrelated UObject reference helpers.
