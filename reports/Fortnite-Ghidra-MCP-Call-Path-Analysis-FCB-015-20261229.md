@@ -585,3 +585,12 @@ The owner supplied Listing around the only identified call to `FUN_00864400`, at
 Inside `FUN_00864400`, the same object parameter is passed onward in ECX (the `MOV ECX,ESI` at `0x0086455F)) to `FUN_0091f790). Therefore the vtable call at `+0xD0) in `FUN_0091f790) dispatches on the object originally held in EDI at the outer call site. The concrete class and `+0xD0) implementation are still unresolved.
 
 Next inspect the Decompiler output for the enclosing function containing `0x00A44219) to trace how EDI is obtained and identify the owning object/class.
+
+
+## Follow-up — 2026-12-31: outer wrapper prepares the AssignWorkerToBuilding inputs
+
+The owner supplied `FUN_00a44130`, the enclosing function for the observed call site into `FUN_00864400`. It reads fields at offsets `+0x0C), `+0x10), and `+0x54) from its `param_1) value. Depending on the state at `+0x10), it populates temporary string-like structures using either `FUN_00db0950` with a value selected through `+0x54) or `FUN_00db0930` with the pointer at `+0x0C). It prepares two local string-like structures and another temporary value, increments/updates the state field at `+0x10), then invokes `FUN_00864400`. Listing confirms ECX/EDI supplies the hidden this pointer to that call.
+
+This is an outer value-preparation wrapper for the hero/building action. The semantics of the fields and helper-produced values are not yet established; they should not be labelled as URLs or service names without evidence.
+
+Next find callers/references to `FUN_00a44130` and inspect what they pass as `param_1), to trace the source object and its initialization.
