@@ -1063,3 +1063,18 @@ The decompiler output previously supplied for `FUN_00d47c50` shows that a matchi
 **Interpretation boundary:** This establishes Unreal's native-function binding mechanism for the registered handler array. It does not establish that the binder is called per incoming network request, nor does it by itself prove the MCP request parser invokes one of these handlers. The exact symbolic meaning of flag `0x400` is also still unknown.
 
 **Next targeted inspection:** inspect the remaining Listing from `0x00d47ca5` through approximately `0x00d47d80` to capture the successful-match store and the no-match diagnostic together. Then stop expanding the generic binder unless that tail changes the interpretation; return to tracing the Fortnite MCP operation/request dispatch path.
+
+## Follow-up — 2026-12-31: native-function binding match and miss branches confirmed in Listing
+
+The owner supplied the remaining Listing range `0x00d47ca5–0x00d47d77` for `FUN_00d47c50`, completing the examination of both lookup outcomes.
+
+- If the name comparison finds a matching 12-byte registry entry, control reaches `0x00d47d6b`. The instructions load the third dword of the entry (`[EAX+0x08]`), then write that pointer to the bound function object's `[ESI+0x74]`. This directly confirms installation of the registered native handler pointer.
+- If no entry matches, the function reaches the diagnostic path. It checks flag bit `0x100` at function-object offset `+0x58`; if that bit is set, the diagnostic is skipped. It also checks `DAT_031c1a90` against level `3`; when below 3 the diagnostic is skipped. Otherwise it constructs the function/class names and emits `Failed to bind native function %s.%s` through `FUN_00cec730`.
+- The diagnostic path releases temporary strings and returns without installing a registry handler.
+- Earlier Listing at `0x00d47c5c–0x00d47c6e` established the separate branch: when flag bit `0x400` at `[ESI+0x58]` is clear, `FUN_00daa110` is installed at `[ESI+0x74]` and the function returns. When the bit is set, the registry lookup runs.
+
+The complete function therefore has three observed outcomes: (1) non-`0x400` path installs the fallback pointer; (2) `0x400` path with matching key installs the registered handler pointer; (3) `0x400` path with no key optionally logs a binding failure and leaves this function without a matched handler pointer. The symbolic names/semantics of flag bits `0x400` and `0x100` remain unrecovered.
+
+Combined with the earlier FortniteGame registrations, this completes the static analysis of the `FortCheatManager` name-to-native-handler registration and CoreUObject binding mechanism. It does **not** show an incoming MCP HTTP request selecting/invoking these functions. The direct MCP request-to-operation dispatch path, target-build redirect validation, and auth/profile startup sequence remain open. Phase 1 remains incomplete.
+
+**Next direction:** stop expanding `FUN_00d47c50`; its registry lookup and handler-pointer store are now covered. Return to the Fortnite-specific MCP request path and determine what consumes the reflected `McpClientCommandUrl` operation and how it invokes the registered UFunction/native handler. Keep this separate from proving base-host configuration and profile/auth bootstrap.

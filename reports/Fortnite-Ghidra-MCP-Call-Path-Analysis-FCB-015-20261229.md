@@ -745,3 +745,13 @@ The owner supplied Listing instructions around `FUN_00d47c50:0x00d47c57`. The bi
 This Listing directly proves the data flow from the function object, through its containing/owner object, to the native-handler array. Earlier decompiler output shows that a match installs the third dword (handler pointer) into function-object offset `+0x74) and a miss may log `Failed to bind native function`; the Listing excerpt supplied so far stops before those final branches, so request the tail around `0x00d47ca5–0x00d47d80` to verify them in Listing as well.
 
 Combined with the earlier registration sequence, this ties the binder to the `FortCheatManager` class-owned registry. It proves native-function binding, **not** the incoming MCP request parser or the final invocation path. The exact symbolic identity of flag `0x400` remains unknown.
+
+## FCB-015 continuation — 2026-12-31: binding success and failure branches verified
+
+The owner supplied Listing through `0x00d47d77`, confirming both final outcomes of `FUN_00d47c50`:
+
+- On a name-key match, control reaches `0x00d47d6b`, reads the third dword of the matched 12-byte entry at `[EAX+0x08]`, and writes it to the function object's `[ESI+0x74]). This is the registered native handler pointer.
+- On a miss, the function may log `Failed to bind native function %s.%s`. Logging occurs only when flag bit `0x100` at object `+0x58) is clear and `DAT_031c1a90` is at least 3. It frees temporary name strings and returns without a matched handler pointer.
+- The earlier Listing established that if flag bit `0x400` at object `+0x58) is clear, the binder installs fallback `FUN_00daa110` at `+0x74` and returns; if set, it searches the registry.
+
+Thus the static registration/binding routine is now fully examined at the Listing level: fallback, successful handler installation, and optional miss diagnostic are all observed. The exact symbolic meanings of flag bits `0x400` and `0x100` remain unknown. This does not prove that incoming MCP requests directly invoke the bound native handlers. Next return to Fortnite-specific MCP request dispatch and identify the consumer of the reflected `McpClientCommandUrl` operation. Phase 1 remains open pending this and the separate redirect/auth/profile research.
