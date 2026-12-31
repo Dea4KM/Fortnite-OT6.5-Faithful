@@ -661,3 +661,9 @@ This matches the record format written by `FUN_00d47270` and is a concrete read/
 The supplied `FUN_00d4fd50` walks a chain through object offset `+0x18) and checks metadata associated with `/Script/CoreUObject`. Its returned EAX value is consumed as the registry-bearing object by the caller, although Ghidra currently labels the function `void`; its prototype is therefore unresolved. The traversal is consistent with an Unreal outer/containment walk, but the exact test and returned object type have not been established.
 
 Next: inspect `FUN_00d4fe50`, the helper used for the `/Script/CoreUObject` lookup. The direct incoming MCP request-to-handler invocation path is still unproven.
+
+## FCB-015 continuation — 2026-12-31: CoreUObject Class metadata initializer
+
+The owner supplied `FUN_00d4fe50`, which returns an `int *` and lazily initializes/caches `DAT_031c22d8`. Its first-run path constructs name metadata from the literal `Class`, resolves package-related objects using `/Script/CoreUObject`, initializes the metadata object through virtual calls, and writes an additional value at object offset `+0x7C`. This is consistent with the static class metadata accessor for Unreal's CoreUObject `Class` type (the metadata object describing UClass itself); exact virtual method names and field `+0x7C` semantics are not recovered.
+
+This supports the role of `FUN_00d4fe50` in the class/outer-chain test used by `FUN_00d4fd50` before the native-function registry scan. However, Ghidra's current prototype for `FUN_00d4fd50` is inconsistent with its caller: the callee is displayed as returning `void`, but `FUN_00d47c50` uses EAX as a pointer. The displayed argument mapping also requires confirmation in Listing. Next inspect a short Listing window around the call from `FUN_00d47c50` to `FUN_00d4fd50`. The incoming MCP request-to-handler invocation path remains unproven.
