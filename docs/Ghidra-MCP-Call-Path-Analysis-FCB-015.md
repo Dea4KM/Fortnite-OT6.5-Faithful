@@ -1044,3 +1044,22 @@ For each candidate, it obtains the CoreUObject `Class` metadata through `FUN_00d
 This resolves the prior ABI uncertainty: `FUN_00d4fd50` does return the candidate object pointer expected by `FUN_00d47c50`; its previous `void) signature was a decompiler/prototype error. The function itself is a general object/outer-chain class test (it has multiple unrelated callers), not the MCP request dispatcher. The native-function registry binding interpretation remains based on `FUN_00d47c50` scanning the FortCheatManager-compatible 12-byte name/handler entries.
 
 **Next targeted inspection:** inspect the Listing at the call site `FUN_00d47c50:0x00d47c57`, not the body of `FUN_00d4fd50`. Copy the few instructions before and after the CALL so we can identify the object passed in ECX by the native-function binder. This will clarify which object's outer chain is searched; it will not alone prove incoming MCP execution.
+
+## Follow-up — 2026-12-31: native-function binder Listing confirms owner and registry lookup
+
+The owner supplied the Listing around the call at `FUN_00d47c50:0x00d47c57`. This directly resolves the object/argument question:
+
+- At `0x00d47c55`, the incoming ECX object is saved in ESI.
+- At `0x00d47c57`, the binder calls `FUN_00d4fd50` with that same object still in ECX. The returned pointer is saved in EBP.
+- The binder tests bit `0x400` in the original function object at `ESI+0x58`. When the bit is clear, it writes fallback pointer `FUN_00daa110` to `ESI+0x74` and returns.
+- When the bit is set, it reads the entry count from `[EBP+0x17C]` and array pointer from `[EBP+0x178]`.
+- It reads the function object's two-word name from `[ESI+0x10]` and `[ESI+0x14]`.
+- It computes the end of the array using count × 12 bytes, then walks entries in 12-byte steps, comparing the first two dwords of each record to the function object's name pair.
+
+This is direct Listing evidence that the object passed to `FUN_00d4fd50` is the function object being bound, and that the returned containing/class object supplies the name-to-handler array. Combined with the earlier `FortCheatManager` registration sequence and `FUN_00d47270` writer, this ties the binder's lookup to the same class-owned native-handler registry.
+
+The decompiler output previously supplied for `FUN_00d47c50` shows that a matching record's third dword (the native handler pointer) is assigned to function-object offset `+0x74`; a missing entry may produce the `Failed to bind native function` diagnostic. The supplied Listing excerpt ends during the search loop, before the match and no-match blocks, so those final branch effects are retained from the earlier decompiler output rather than claimed as independently re-shown in this Listing excerpt.
+
+**Interpretation boundary:** This establishes Unreal's native-function binding mechanism for the registered handler array. It does not establish that the binder is called per incoming network request, nor does it by itself prove the MCP request parser invokes one of these handlers. The exact symbolic meaning of flag `0x400` is also still unknown.
+
+**Next targeted inspection:** inspect the remaining Listing from `0x00d47ca5` through approximately `0x00d47d80` to capture the successful-match store and the no-match diagnostic together. Then stop expanding the generic binder unless that tail changes the interpretation; return to tracing the Fortnite MCP operation/request dispatch path.
