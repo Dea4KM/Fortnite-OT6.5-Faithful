@@ -1166,3 +1166,17 @@ When combined with the previously supplied Listing later in this same function (
 **Still open:** identify the concrete class of the incoming object, map the concrete +0xD0 virtual implementation, determine whether this operation reaches the FortCheatManager native-handler registry, and trace the operation to HTTP request construction/send. The incoming MCP request parser also remains untraced.
 
 **Next:** trace the incoming object at the call site/callers of FUN_00864400 to identify its concrete class, then map that class's +0xD0 slot. Do not repeat the already completed helper lookup analysis in FUN_00da3580.
+
+## Follow-up — 2027-01-01: caller register identifies operation target source
+
+The owner supplied Listing from the `FUN_00864400` call site at `0x00A44219`, within the caller function's displayed range `0x00A441AF–0x00A4423F`.
+
+At `0x00A44217`, `MOV ECX,EDI` is immediately followed by `CALL FUN_00864400` at `0x00A44219`. This establishes that the object passed as `FUN_00864400`'s incoming `this` pointer is the value held in EDI at that point. By contrast, the nearby helper calls at `0x00A441C0`, `0x00A441DD` and `0x00A441F5` are invoked with ECX=ESI. The snippet therefore distinguishes the EDI target passed to `FUN_00864400` from the separate ESI-based state/context used by the wrapper's preparation logic.
+
+The shown block also reads/writes fields at ESI offsets `+0x0C`, `+0x10` and `+0x54`, but their exact semantic names are not established. The snippet begins at `0x00A441AF`, after the function prologue and any earlier assignments to EDI; it does not yet show where EDI originates. Therefore it identifies the immediate target register but not the target's concrete class or ownership.
+
+**Resolved:** `FUN_00864400` receives EDI as its incoming object pointer at call site `0x00A44219`.
+
+**Still open:** trace the definition/source of EDI earlier in the enclosing function; identify the object's concrete class; map its vtable slot `+0xD0` implementation; and trace the reflected operation toward HTTP request construction/send. Do not infer the meaning of the ESI fields or a concrete class from this partial block.
+
+**Next targeted inspection:** inspect the Listing from the entry of the enclosing function `FUN_00A44130` through `0x00A441AF`, including the prologue and the first assignments to EDI. This should reveal whether EDI is a parameter, a field-derived pointer, or the result of another lookup.

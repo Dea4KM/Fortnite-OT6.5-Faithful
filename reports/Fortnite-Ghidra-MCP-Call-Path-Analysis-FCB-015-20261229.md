@@ -805,3 +805,15 @@ This completes the target-object preservation check when combined with the earli
 **Unresolved:** concrete runtime class and its +0xD0 implementation; relationship to FortCheatManager registration; outbound operation-to-WinINet send edge; inbound MCP request parser.
 
 Next trace the incoming object through FUN_00864400's callers to establish its concrete class, then identify the +0xD0 implementation. Do not repeat the completed FUN_00da3580 lookup-context check.
+
+## FCB-015 continuation — 2027-01-01: EDI is the immediate target at FUN_00864400 call site
+
+The owner supplied Listing covering `0x00A441AF–0x00A4423F`, including call site `0x00A44219`. At `0x00A44217`, `MOV ECX,EDI` is followed by `CALL FUN_00864400`; therefore EDI is the incoming object/this pointer for that call. The other nearby calls to FUN_00DB0950 and FUN_00DB0930 load ECX from ESI, distinguishing the ESI-based wrapper state/context from the EDI target passed to FUN_00864400.
+
+The block accesses ESI fields at `+0x0C`, `+0x10`, and `+0x54`, but their precise meanings are not established. As the supplied range starts after the function entry, it does not show where EDI is initially assigned. No concrete target class can yet be assigned from this evidence.
+
+**Resolved:** the object passed into FUN_00864400 at 0x00A44219 is the current EDI value.
+
+**Unresolved:** EDI's definition/source; concrete runtime class; implementation behind the target's vtable `+0xD0` slot; relationship to FortCheatManager native registration; and the operation-to-WinINet request edge. The inbound MCP request parser remains untraced.
+
+Next inspect the Listing from the enclosing FUN_00A44130 entry through 0x00A441AF, especially the prologue and EDI assignments, to determine where the target pointer comes from.
