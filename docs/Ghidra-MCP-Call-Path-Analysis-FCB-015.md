@@ -1188,3 +1188,21 @@ The target object is now strongly linked to the `FortCheatManager` native-functi
 The reflected `AssignWorkerToBuilding` lookup and the subsequent `+0xD0` virtual invocation therefore act on that same receiver object. This links the registered native handler to the distinct reflected function name; it does not mean the names `McpHeroAssignToBuilding` and `AssignWorkerToBuilding` are aliases.
 
 The remaining work is to identify the concrete runtime class/vtable implementation, verify the `+0xD0` slot target, and connect this reflected operation to HTTP request construction/send. The incoming MCP request parser is also still untraced. See the latest dated follow-up in [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
+
+## Follow-up — 2027-01-01: FortCheatManager bulk native-handler registration callback
+
+The owner supplied the complete decompiler output for `LAB_00962820` (600 displayed lines), a callback previously passed into `FUN_00D507B0` during the lazy registration/accessor path for the `/Script/FortniteGame` `FortCheatManager` class.
+
+The callback enumerates **291 named native-handler registrations** in the supplied decompiler output: 32 names beginning `Mcp`, 12 beginning `MyFort`, and 247 other names (including general cheat, debug, gameplay and utility commands). The text contains 256 distinct handler-symbol labels, indicating that some named actions reuse handler implementations. These counts describe the supplied decompiler listing, not a separately measured runtime registry count.
+
+Each decompiler entry follows the visible source-like pattern of obtaining `uVar1` through `FUN_0093A270` with `/Script/FortniteGame` and an action-name/handler pair, then passing `uVar1` to `FUN_00D59420`. The body of `FUN_0093A270` was previously inspected: it lazily initializes/resolves the `FortCheatManager` class metadata using the package path and returns `DAT_0318C108`. The registry append path through `FUN_00D59420` / `FUN_00D47270` stores the action-name key and native handler pointer in the class-owned array. A previously supplied Listing at `0x00963800` established the relevant stack choreography: the package path is consumed by `FUN_0093A270`, while the action name and handler pointer remain for the following registration wrapper. Therefore do not treat the decompiler's apparent three-argument rendering of each `FUN_0093A270` expression as proof that all three values are consumed by that accessor; its inspected body uses the package argument to resolve the class, and the following wrapper completes registration.
+
+The supplied callback includes the exact entry `McpHeroAssignToBuilding` → `FUN_00A44130`, corroborating the earlier targeted registration finding. It also shows a wider FortCheatManager command registry containing MCP-oriented commands (for example `McpRefreshProfile`, `McpRefreshCatalog`, `McpHeroCreate`, `McpHeroDelete`, and `McpHeroRename`), MyFort commands, and many cheat/debug/gameplay utilities. The 291 registrations should not all be described as MCP operations.
+
+**Interpretation correction:** `LAB_00962820` is a bulk native-handler registration callback, not an inheritance-discovery or vtable-implementation routine. This output confirms the registry's breadth and the `McpHeroAssignToBuilding` mapping, but it does not establish FortCheatManager's parent class, the concrete runtime subclass of the receiver, or the implementation behind vtable slot `+0xD0`.
+
+**Resolved:** the supplied callback enumerates the FortCheatManager native-handler registration set; `McpHeroAssignToBuilding` maps to `FUN_00A44130` within it. Counts from the listing: 291 named entries, 32 `Mcp*`, 12 `MyFort*`, 247 other entries.
+
+**Still open:** exact class inheritance and dynamic receiver class; concrete implementation at vtable `+0xD0`; operation-to-HTTP construction/send edge; incoming MCP request parser. The action-registration table is not itself proof of a server-side MCP request parser or successful HTTP transport.
+
+**Next targeted inspection:** stop pursuing `LAB_00962820` for inheritance. Return to the target receiver's virtual dispatch: inspect the `FortCheatManager` class metadata/vtable setup or resolve which function pointer is installed at slot `+0xD0`, then trace the reflected operation toward the HTTP request object and WinINet transport.

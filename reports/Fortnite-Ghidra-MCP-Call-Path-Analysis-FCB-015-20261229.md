@@ -843,3 +843,19 @@ This is a strong link between the `McpHeroAssignToBuilding` native-handler regis
 **Still open:** exact dynamic runtime class; concrete implementation behind vtable slot `+0xD0`; direct mapping from that slot to a recovered `ProcessEvent` symbol; the path from the reflected invocation to HTTP request construction/send; and the incoming MCP request parser. `McpHeroAssignToBuilding` and `AssignWorkerToBuilding` remain distinct names with different roles in the observed path.
 
 **Next targeted inspection:** identify the target object's `+0xD0` slot implementation through the `FortCheatManager` class/vtable or inspect the call target at runtime/static vtable initialization. Then continue tracing from the reflected call toward the HTTP request object and WinINet transport.
+
+## FCB-015 continuation — 2027-01-01: bulk FortCheatManager native-handler registration callback
+
+The owner supplied the complete decompiler output for `LAB_00962820` (600 displayed lines), the callback passed into the `FortCheatManager` class-registration helper. The output contains 291 `FUN_0093A270` registration expressions with distinct action names: 32 names prefixed `Mcp`, 12 prefixed `MyFort`, and 247 other cheat/debug/gameplay utility names. The text contains 256 distinct handler-symbol labels, showing that some action names share handler targets. These are counts from the supplied decompiler listing; they are not an independent runtime count.
+
+The callback repeatedly presents `FUN_0093A270(L"/Script/FortniteGame", actionName, handler)` followed by `FUN_00D59420(uVar1)`. Reconcile this decompiler presentation with the previously inspected body of `FUN_0093A270`, which lazily resolves the `FortCheatManager` class metadata from the package argument and returns `DAT_0318C108`, and the earlier raw Listing at `0x00963800`, where the package string is consumed by that accessor while the action name and handler pointer remain on the stack for the following `FUN_00D59420` registration wrapper. The registration append helper `FUN_00D47270` stores the name key and handler pointer in the class-owned registry.
+
+The full list explicitly includes `McpHeroAssignToBuilding` → `FUN_00A44130`, confirming the targeted registration already documented. It also shows multiple other MCP and MyFort commands, plus a much larger set of unrelated cheat/debug and utility handlers.
+
+**Clarification/correction:** `LAB_00962820` is a bulk native-handler registration callback, not an inheritance or vtable-setup routine. It does not reveal the parent class or concrete virtual implementation. Its evidence establishes the broad handler registration set and confirms the action-to-handler mapping.
+
+**Resolved:** 291 named registration expressions in the supplied decompiler listing (32 `Mcp*`, 12 `MyFort*`, 247 other); `McpHeroAssignToBuilding` maps to `FUN_00A44130`.
+
+**Unresolved:** FortCheatManager parent class and exact dynamic receiver class; implementation behind slot `+0xD0`; reflected operation to HTTP send edge; inbound MCP request parser.
+
+Next inspect the FortCheatManager class metadata/vtable setup or identify the implementation installed at vtable `+0xD0`. Do not continue treating `LAB_00962820` as a likely inheritance-discovery function.
