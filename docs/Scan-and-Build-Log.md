@@ -1315,3 +1315,6 @@ The committed tools/Inspect-MCPClientServiceContract-FCB013.ps1 validates the ma
 
 
 **FCB-015 continuation (2026-12-31):** Listing around DATA reference `0x00963800) shows a registration sequence that pushes handler `FUN_00a44130`, action name `McpHeroAssignToBuilding`, and module name `/Script/FortniteGame`, then calls `FUN_0093a270`; the returned EAX value is passed to `FUN_00d59420). This directly associates `FUN_00a44130` with the named FortniteGame MCP action `McpHeroAssignToBuilding`. Adjacent registrations include `McpGrantSchematicXP`, `McpHeroCreate`, `McpHeroDelete`, and `McpHeroRename`, each paired with a handler pointer. The exact responsibilities of `FUN_0093a270` and `FUN_00d59420` remain unverified. Next inspect `FUN_00d59420` to determine how the resolved value is consumed/stored.
+
+
+**FCB-015 continuation (2026-12-31):** The owner supplied `FUN_00d59420`, called after the registration helper `FUN_0093a270`. Its body ignores `param_1` and forwards `param_2` and `param_3` to `FUN_00d47270`; it performs no other visible work. Next inspect `FUN_00d47270` to determine how the registration value/metadata are consumed or stored. Keep parameter roles provisional until the call-site ABI is reconciled.
