@@ -755,3 +755,11 @@ The owner supplied Listing through `0x00d47d77`, confirming both final outcomes 
 - The earlier Listing established that if flag bit `0x400` at object `+0x58) is clear, the binder installs fallback `FUN_00daa110` at `+0x74` and returns; if set, it searches the registry.
 
 Thus the static registration/binding routine is now fully examined at the Listing level: fallback, successful handler installation, and optional miss diagnostic are all observed. The exact symbolic meanings of flag bits `0x400` and `0x100` remain unknown. This does not prove that incoming MCP requests directly invoke the bound native handlers. Next return to Fortnite-specific MCP request dispatch and identify the consumer of the reflected `McpClientCommandUrl` operation. Phase 1 remains open pending this and the separate redirect/auth/profile research.
+
+## FCB-015 continuation — 2027-01-01: reflected lookup result passed to Fortnite operation vtable slot +0xD0
+
+The owner supplied Listing from `FUN_0091f790`. It shows the object vtable loaded from `[EBX]`, then `FUN_00da3580` called with EBX as ECX, the two reflected-name globals `DAT_0318a424)/`DAT_0318a428`, and `&local_34`. The function's EAX result is then pushed as the only explicit argument, EBX is restored to ECX, and the code calls the virtual method at vtable offset `+0xD0`.
+
+This directly establishes a Fortnite-side reflected-lookup-then-virtual-dispatch stage: the +0xD0 method is called on the operation object and receives the lookup result. The surrounding code temporarily copies a caller-supplied state/string-like structure before the call and copies it back afterward, but its precise semantics remain unknown.
+
+The call is indirect through the operation object's vtable; it is not a direct call to the returned EAX pointer. The concrete +0xD0 implementation, object class, the full semantics/output of `FUN_00da3580`, and whether the method reaches the registered native handler are not yet established. Next inspect `FUN_00da3580`'s decompiler output and then identify the concrete vtable implementation. The incoming MCP request parser/network linkage remains unresolved.

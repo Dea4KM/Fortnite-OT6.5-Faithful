@@ -1078,3 +1078,18 @@ The complete function therefore has three observed outcomes: (1) non-`0x400` pat
 Combined with the earlier FortniteGame registrations, this completes the static analysis of the `FortCheatManager` name-to-native-handler registration and CoreUObject binding mechanism. It does **not** show an incoming MCP HTTP request selecting/invoking these functions. The direct MCP request-to-operation dispatch path, target-build redirect validation, and auth/profile startup sequence remain open. Phase 1 remains incomplete.
 
 **Next direction:** stop expanding `FUN_00d47c50`; its registry lookup and handler-pointer store are now covered. Return to the Fortnite-specific MCP request path and determine what consumes the reflected `McpClientCommandUrl` operation and how it invokes the registered UFunction/native handler. Keep this separate from proving base-host configuration and profile/auth bootstrap.
+
+## Follow-up — 2027-01-01: Fortnite MCP reflected lookup immediately before virtual dispatch
+
+The owner supplied Listing instructions from `FUN_0091f790` at `0x0091f870–0x0091f8c4`. The sequence around the indirect call is:
+
+- `0x0091f886`: load the vtable pointer from the object at EBX into ESI.
+- `0x0091f88c–0x0091f89b`: pass the object EBX as ECX to `FUN_00da3580`, together with the two globals `DAT_0318a424)/`DAT_0318a428` and an output/local structure address `&local_34`.
+- `0x0091f8a0`: push the EAX result from `FUN_00da3580` as the sole explicit stack argument to the next call.
+- `0x0091f8a1–0x0091f8a3`: restore EBX as ECX and invoke the virtual method at byte offset `+0xD0` in the EBX object's vtable.
+
+This confirms that the `+0xD0` method is invoked on the same operation object (EBX) and receives the result of the reflected lookup keyed by the two globals previously associated with the `AssignWorkerToBuilding` reflected name. The surrounding function also copies an input state/string-like structure to a local temporary before this call and copies that temporary back to the caller-provided structure afterward. The exact role of that structure is not established by this excerpt.
+
+**Interpretation boundary:** this is a concrete Fortnite-side reflected-lookup-then-virtual-dispatch sequence associated with the MCP operation path. The instruction is an indirect call through the operation object's vtable; it is not itself a direct call to the returned pointer. Therefore the concrete target function at vtable slot `+0xD0`, its class, and whether it eventually invokes the bound native handler remain unresolved. The exact return/output behavior of `FUN_00da3580` should also be confirmed from its body. The MCP request parser/network request linkage remains open.
+
+**Next targeted inspection:** inspect the decompiler output for `FUN_00da3580`. Establish what object/value it returns, what it writes through `&local_34`, and whether the two global name words are used as a reflected function key. Then trace the concrete implementation of the operation object's vtable slot `+0xD0` by identifying the object's class/vtable. Do not equate this call with native-handler invocation until the callee is identified.
