@@ -792,3 +792,16 @@ Together with the caller Listing at FUN_0091f790, this resolves the prior ambigu
 **Still open:** the operation instance's concrete class, the concrete implementation at vtable slot +0xD0, any link to the separately analyzed FortCheatManager native-handler registry, the inbound MCP request parser, and the operation-to-WinINet request edge. This does not yet prove an HTTP send.
 
 **Next:** identify the operation instance/class at FUN_0091f790 and map its +0xD0 vtable implementation. Do not repeat the completed Listing inspection of FUN_00da3580.
+
+
+## FCB-015 continuation — 2027-01-01: FUN_0091f790 entry preserves target instance
+
+The owner supplied Listing from the function entry through 0x0091f81F. The prologue saves the incoming ECX pointer into EBX at 0x0091f7A9. The function then initializes local storage using the `McpClientCommandUrl` literal and copies a caller-supplied string-like structure into local_34, including a possible allocation through FUN_00ca6c50 followed by memcpy. The exact semantic role of FUN_00565c00 and the local URL/config data is not inferred from this partial block.
+
+This completes the target-object preservation check when combined with the earlier supplied Listing at 0x0091f886–0x0091f8A3: the same EBX value is used as the target instance for the reflected lookup helper and then for its vtable +0xD0 call. The entry Listing therefore confirms that the object used later in the function is the incoming ECX instance, not a local replacement.
+
+**Resolved:** incoming object pointer preservation at FUN_0091f790 entry.
+
+**Unresolved:** concrete runtime class and its +0xD0 implementation; relationship to FortCheatManager registration; outbound operation-to-WinINet send edge; inbound MCP request parser.
+
+Next trace the incoming object through FUN_00864400's callers to establish its concrete class, then identify the +0xD0 implementation. Do not repeat the completed FUN_00da3580 lookup-context check.

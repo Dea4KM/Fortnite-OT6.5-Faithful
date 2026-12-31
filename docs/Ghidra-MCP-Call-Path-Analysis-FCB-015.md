@@ -1153,3 +1153,16 @@ The combined sequence is now strongly consistent with the normal Unreal pattern:
 **What remains open:** the concrete class of the target instance, the implementation behind its +0xD0 vtable slot, whether this reflected operation reaches the earlier FortCheatManager native-handler registry, and the connection from this operation path to HTTP request construction/send. This still does not establish the incoming network request parser.
 
 **Next targeted inspection:** identify the target instance/class used by FUN_0091f790, then resolve the implementation behind that instance's vtable slot +0xD0. The earlier proposed Listing check inside FUN_00da3580 is complete and should not be repeated.
+
+
+## Follow-up — 2027-01-01: operation instance preserved at FUN_0091f790 entry
+
+The owner supplied the beginning of the Listing for FUN_0091f790 (0x0091f790–0x0091f81F). The prologue reserves local stack space and saves EBX/ESI/EDI. At 0x0091fA9, `MOV EBX,ECX` preserves the incoming object pointer in EBX. The function then initializes local string-like storage and calls FUN_00565c00 with the literal `McpClientCommandUrl`; it also copies a caller-supplied string-like value into local_34 (including a capacity allocation path through FUN_00ca6c50 and memcpy). These operations prepare local data; this partial Listing does not establish additional semantics for FUN_00565c00 or the configuration value.
+
+When combined with the previously supplied Listing later in this same function (0x0091f886 onward), the preserved EBX value is the object used for class-based reflected lookup and then for the virtual invocation at byte offset +0xD0. Thus the same object pointer supplied in ECX at function entry is retained across the setup and dispatch sequence. This confirms the target-instance dataflow inside FUN_0091f790; it does not identify the instance's concrete runtime class or the implementation behind its +0xD0 vtable slot.
+
+**Resolved:** FUN_0091f790 saves its incoming ECX object pointer in EBX at entry, and the later reflected lookup/invocation sequence uses that preserved object.
+
+**Still open:** identify the concrete class of the incoming object, map the concrete +0xD0 virtual implementation, determine whether this operation reaches the FortCheatManager native-handler registry, and trace the operation to HTTP request construction/send. The incoming MCP request parser also remains untraced.
+
+**Next:** trace the incoming object at the call site/callers of FUN_00864400 to identify its concrete class, then map that class's +0xD0 slot. Do not repeat the already completed helper lookup analysis in FUN_00da3580.
