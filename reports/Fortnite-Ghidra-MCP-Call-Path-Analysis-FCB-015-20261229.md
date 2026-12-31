@@ -699,3 +699,11 @@ The owner supplied Listing around the indirect call in `FUN_0091f790`. The code 
 This strongly matches Unreal's `UObject::ProcessEvent(UFunction*, void*)` calling pattern: find a reflected function by name, then invoke it on the object with a parameter block. The parameter order is consistent with UFunction pointer first and parameter data second. The exact symbol behind virtual slot `+0xD0` is not recovered from this binary, so retain this as a high-confidence structural identification, not a directly named symbol.
 
 This establishes the local reflected-function invocation stage in the observed Fortnite MCP client operation path. It does not yet demonstrate how the invoked implementation constructs/sends the HTTP request or resolves the MCP base hostname. Next follow the concrete reflected function identified by the two name globals and trace its implementation toward the HTTP request builder/transport.
+
+## FCB-015 continuation — 2026-12-31: AssignWorkerToBuilding name initializer
+
+The owner supplied the body at `0x00479c60`: it calls only `FUN_00d0ac30(L"AssignWorkerToBuilding", 1, 1)` and returns. This is a generated reflected-name/FName initialization wrapper, not the gameplay implementation or an HTTP dispatcher. Earlier references to this address as a registration wrapper should be narrowed to name metadata construction.
+
+The observed outbound sequence in `FUN_0091f790` resolves a reflected function using `DAT_0318a424`/`DAT_0318a428`, then calls the returned function on `EBX` through vtable slot `+0xD0`, strongly matching `UObject::ProcessEvent`. The concrete UFunction object, owning class, and native implementation remain unidentified.
+
+Next inspect Listing around the call in `0x00479c60` to determine the ECX destination passed to `FUN_00d0ac30`, then trace references to the two name globals. Do not treat the initializer as the operation body.
