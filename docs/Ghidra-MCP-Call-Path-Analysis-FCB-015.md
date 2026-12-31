@@ -972,3 +972,18 @@ The Listing evidence for `FUN_00d47c50` requires a terminology refinement to the
 The observed Fortnite registration maps the reflected name `McpHeroAssignToBuilding` to native implementation `FUN_00a44130`. That implementation reaches `FUN_00864400`, which sets up `McpClientCommandUrl` and the reflected MCP operation `AssignWorkerToBuilding`. This indicates that the registered native method is part of the **outbound client-to-MCP operation path**. The registration/binding mechanism and the network request path are distinct layers.
 
 **Research direction correction:** do not spend further effort trying to prove that `FUN_00d47c50` receives incoming MCP requests. The useful unresolved edge is outbound: from the prepared `McpClientCommandUrl` operation in `FUN_00864400` / `FUN_0091f790` to the actual HTTP request. The next targeted inspection is the Listing around the indirect virtual call through vtable offset `+0xD0` in `FUN_0091f790`, including the argument pushes and register setup. The concrete implementation behind that virtual slot is still unknown.
+
+## Follow-up — 2026-12-31: reflected MCP operation invoked through ProcessEvent
+
+The owner supplied the Listing around the indirect call in `FUN_0091f790`. The sequence at `0x0091f88c`–`0x0091f8a3` is:
+
+- `LEA EAX,[ESP+0x14]` / `PUSH EAX`: push a pointer to the prepared parameter data (`local_34` in the Listing).
+- Push the two name-key words `DAT_0318a428` and `DAT_0318a424`, with `ECX=EBX), then call `FUN_00da3580`.
+- Push the EAX result of that lookup.
+- Set `ECX=EBX) and call the object's virtual slot at `[ESI+0xD0]`, where `ESI=[EBX]` is its vtable pointer.
+
+This call pattern strongly matches Unreal `UObject::ProcessEvent(UFunction*, void*)`: resolve a reflected function by its two-word name, then invoke it on object `EBX` with the prepared parameter block. The parameter ordering is consistent with the reflected function pointer being the first stack argument at the virtual call and the parameter-data pointer being the second. The exact symbol name for virtual slot `+0xD0` has not been recovered from this binary, so the identification is high-confidence by calling pattern, not a directly recovered symbol.
+
+This materially advances the previously observed outbound MCP sequence. The Fortnite code associated with `McpClientCommandUrl` now has a demonstrated reflected-function lookup followed by a ProcessEvent-style invocation. In the known `AssignWorkerToBuilding` path, that is the local reflected operation invocation stage. This does **not** yet show the implementation's subsequent construction of an HTTP request, nor identify the MCP base hostname; the reflected operation's implementation-to-WinINet edge remains open.
+
+**Next targeted direction:** follow the concrete reflected function/operation being resolved by `DAT_0318a424` / `DAT_0318a428` and determine what implementation is invoked and how it constructs/sends the MCP request. Keep the ProcessEvent identification labelled as a strong inference until an independent vtable/source cross-check is available.

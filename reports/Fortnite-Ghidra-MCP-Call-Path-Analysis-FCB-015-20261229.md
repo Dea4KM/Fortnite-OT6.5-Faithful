@@ -691,3 +691,11 @@ The table written by `FUN_00d47270` and read by `FUN_00d47c50` should be describ
 The Fortnite registration entry `McpHeroAssignToBuilding` maps to native implementation `FUN_00a44130`. That implementation leads into `FUN_00864400`, which prepares a client MCP operation using `McpClientCommandUrl` and operation name `AssignWorkerToBuilding`. Thus this is part of the outbound client-to-MCP gameplay path; the native-function table itself is not proof of an inbound network dispatcher.
 
 Next research target: inspect Listing around the indirect vtable call at offset `+0xD0` in `FUN_0091f790`, with its preceding register setup and argument pushes, to identify the concrete outbound MCP dispatch method. Do not continue treating `FUN_00d47c50` as an inbound request path.
+
+## FCB-015 continuation — 2026-12-31: reflected MCP operation invoked through ProcessEvent
+
+The owner supplied Listing around the indirect call in `FUN_0091f790`. The code pushes a pointer to prepared parameter data (`local_34`), calls `FUN_00da3580` with the two reflected-name words `DAT_0318a424`/`DAT_0318a428`, pushes the returned EAX pointer, sets ECX to object `EBX), and calls the virtual slot at `[ESI+0xD0]` where `ESI=[EBX]` is the object's vtable.
+
+This strongly matches Unreal's `UObject::ProcessEvent(UFunction*, void*)` calling pattern: find a reflected function by name, then invoke it on the object with a parameter block. The parameter order is consistent with UFunction pointer first and parameter data second. The exact symbol behind virtual slot `+0xD0` is not recovered from this binary, so retain this as a high-confidence structural identification, not a directly named symbol.
+
+This establishes the local reflected-function invocation stage in the observed Fortnite MCP client operation path. It does not yet demonstrate how the invoked implementation constructs/sends the HTTP request or resolves the MCP base hostname. Next follow the concrete reflected function identified by the two name globals and trace its implementation toward the HTTP request builder/transport.
