@@ -1222,3 +1222,28 @@ The previously recorded `FUN_0093A270` call for FortCheatManager supplies multip
 **Still open:** exact callback-to-argument mapping; whether `LAB_00913540` is the superclass accessor; the actual FortCheatManager parent class; concrete dynamic receiver class; concrete implementation at operation receiver vtable slot `+0xD0`; operation-to-HTTP send edge; incoming MCP request parser.
 
 **Next targeted inspection:** inspect `LAB_00913540` in the decompiler. Its result may identify the class pointer passed to `FUN_00D507B0` as the superclass. If the callback mapping is unclear from its body, verify it with Listing around the `FUN_00D507B0` call in `FUN_0093A270`. Do not infer the parent class from this helper's current decompiler prototype alone.
+
+## Correction — 2027-01-01: LAB_00913540 is not established as the superclass accessor
+
+The owner supplied the decompiler output for `LAB_00913540`:
+
+```cpp
+void UndefinedFunction_00913540(int *param_1)
+{
+  if (*param_1 != 0) {
+    FUN_0083ff50(param_1);
+  }
+}
+```
+
+This function returns `void`, accepts an `int *`, checks whether the first 32-bit value is nonzero, and conditionally calls `FUN_0083FF50` with the same pointer. It does not return a class/UClass pointer. Therefore the prior hypothesis that `LAB_00913540` itself is the superclass accessor is not supported and is withdrawn. Its actual purpose may be an initialization/registration callback or another pointer-based helper, but the available output does not establish that role.
+
+The earlier observation inside `FUN_00D507B0` remains: a callback loaded from stack location `in_stack_00000034` is invoked, and its result is passed to the newly created class-like object's virtual slot `+0x114` (or null when it equals the new object). This still suggests that some callback may provide superclass-like metadata, but the supplied output for `LAB_00913540` does not identify that callback. The inconsistent decompiler prototype for `FUN_00D507B0` means the actual caller Listing/stack mapping is required.
+
+**Resolved:** `LAB_00913540` is a void, pointer-accepting conditional delegate to `FUN_0083FF50`; it is not shown to return superclass metadata.
+
+**Superseded:** the preceding note's suggestion to treat `LAB_00913540` as the likely superclass accessor. That suggestion is withdrawn; the historical note is retained.
+
+**Still open:** purpose of `LAB_00913540` / `FUN_0083FF50`; exact mapping of `FUN_00D507B0`'s stack callbacks; FortCheatManager parent class; concrete receiver class and vtable `+0xD0` implementation; operation-to-HTTP send edge; incoming MCP request parser.
+
+**Next targeted inspection:** inspect the decompiler output for `FUN_0083FF50`, the only function called by `LAB_00913540`. This should identify what this callback actually does. After that, verify the `FUN_00D507B0` callback argument mapping from Listing rather than guessing which callback supplies superclass metadata.

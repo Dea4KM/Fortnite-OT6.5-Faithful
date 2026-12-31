@@ -874,3 +874,14 @@ The inferred prototype is demonstrably unreliable: `param_3` is typed as `code *
 **Unresolved:** exact callback argument mapping and parent class; precise virtual method at `+0x114`; concrete class of the runtime receiver; target receiver's `+0xD0` implementation; HTTP request/send edge; inbound MCP request parser.
 
 Next inspect `LAB_00913540` in the decompiler as the likely class/superclass accessor. If needed, use Listing around the `FUN_00D507B0` call in `FUN_0093A270` to map the stack callback arguments. Do not assign the parent class from the current `FUN_00D507B0` prototype.
+## FCB-015 correction — 2027-01-01: LAB_00913540 callback role remains unclassified
+
+The owner supplied the decompiler output for `LAB_00913540`. It has a void return type, accepts an `int *`, tests the first 32-bit value, and conditionally calls `FUN_0083FF50` with the same pointer. It does not return a class pointer. The prior suggestion that `LAB_00913540` was likely the superclass accessor is withdrawn; the available output does not support that interpretation.
+
+The separate `FUN_00D507B0` observation remains: one callback found on the stack is invoked and its returned class-like pointer is passed to a virtual method at offset `+0x114` on the new class object. A superclass-relationship interpretation remains plausible for that unknown callback result, but the callback cannot be identified as `LAB_00913540` from this evidence. The decompiler prototype and callback stack mapping need verification in Listing.
+
+**Resolved:** `LAB_00913540` is a conditional pointer-based delegate to `FUN_0083FF50`; no superclass return is visible.
+
+**Unresolved:** exact callback purpose and stack mapping; FortCheatManager parent class; target vtable `+0xD0` implementation; MCP operation-to-HTTP edge; incoming MCP request parser.
+
+Next inspect `FUN_0083FF50`, then map the `FUN_00D507B0` callback arguments in Listing. This corrects the previous next-step assumption without deleting the historical note.
