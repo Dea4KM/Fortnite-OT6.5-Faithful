@@ -795,3 +795,33 @@ This shows `FUN_00a44130` is an outer value-preparation/wrapper path for the her
 ### Next targeted inspection
 
 Find references/callers to `FUN_00a44130` (click the function label in Listing and press X). Inspect the caller(s) to establish what is passed as `param_1` and where the wrapper's input state originates. This is the next useful step toward identifying the object that ultimately receives the reflected MCP dispatch at vtable offset `+0xD0).
+
+
+## Follow-up — 2026-12-31: MCP gameplay action handler registration found
+
+The owner supplied Listing instructions around `0x00963800), a DATA reference to `FUN_00a44130`. The surrounding sequence is:
+
+```asm
+00963800  PUSH FUN_00a44130
+00963805  PUSH "McpHeroAssignToBuilding"
+0096380A  PUSH "/Script/FortniteGame"
+0096380F  CALL FUN_0093a270
+00963814  ADD ESP,0x4
+00963817  PUSH EAX
+00963818  CALL FUN_00d59420
+```
+
+This directly associates the handler function `FUN_00a44130` with the named action `McpHeroAssignToBuilding` in the `/Script/FortniteGame` module. The returned value from `FUN_0093a270` is then passed onward to `FUN_00d59420`. The exact semantics and division of responsibility between those two helpers have not yet been established, so this is recorded as a registration sequence rather than assigning unverified names to either helper.
+
+Adjacent registration sequences in the same code area include:
+- `McpGrantSchematicXP` → `LAB_00a44d60`
+- `McpHeroAssignToBuilding` → `FUN_00a44130`
+- `McpHeroCreate` → `FUN_00a44250`
+- `McpHeroDelete` → `LAB_00a44330`
+- `McpHeroRename` → `FUN_00a443c0`
+
+These entries establish a group of named FortniteGame MCP gameplay action handlers. Combined with the earlier `FUN_00864400` and `FUN_0091f790` findings, `McpHeroAssignToBuilding` is now tied to a concrete registered gameplay handler, local hero/building lookups, and a reflected dispatch call. The actual HTTP request/transport edge and MCP URL resolution remain unresolved.
+
+### Next targeted inspection
+
+Inspect `FUN_00d59420`, called immediately after the `FUN_0093a270` result is pushed. Determine what it does with the resolved value and how the handler registration is stored. Do not infer the helper's exact name/role from its position alone.
