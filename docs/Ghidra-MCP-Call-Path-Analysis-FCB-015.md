@@ -1107,3 +1107,19 @@ This advances the Fortnite-specific path beyond a generic reflected lookup: `FUN
 **Interpretation boundary:** this confirms a reflected function lookup followed by a ProcessEvent-compatible invocation. It does not by itself prove that the looked-up function is the same `FortCheatManager` native handler registered under `McpHeroAssignToBuilding`; those are distinct observed names and the target object's precise class/outer chain is not yet established. Nor does it identify the incoming network request parser. The registration/binding mechanism and this operation-side reflection invocation are now documented as related but not yet fully joined pieces of the path.
 
 **Next targeted inspection:** inspect `FUN_00d4cd90` to confirm its lookup semantics and check whether it returns a UFunction-like object. Then identify the concrete vtable implementation for the target object at slot `+0xD0), ideally by finding its vtable pointer/class. Do not assume that `McpHeroAssignToBuilding` and `AssignWorkerToBuilding` are the same registered name.
+
+## Follow-up — 2027-01-01: reflected function-map lookup internals
+
+The owner supplied the decompiler output for `FUN_00d4cd90`, called by `FUN_00da3580` before the operation object's virtual call at byte offset `+0xD0`. The routine returns a pointer-sized result and performs a name-based lookup:
+
+- It calls `FUN_017a3080` using the supplied two-word name structure to obtain a lookup/index result.
+- It uses that result to locate a `0x14)-byte entry in a map/table rooted at object offset `+0xAC). The pointer returned from entry offset `+0x08) is the immediate function-lookup result.
+- If the direct lookup misses and the include/recursive option (`param_4 == 1`) is enabled, it checks additional structures, including a second `0x14)-byte-entry map rooted at `+0x124), a `0x0C)-byte-entry array rooted at `+0x160) with count at `+0x164), and another map rooted at `+0xE8).
+- The extended path performs recursive function lookups and calls `FUN_016650d0` to store/cache lookup results. Another branch is gated by a nonzero field at object offset `+0x20).
+- It returns a nonzero function pointer when any lookup path succeeds, otherwise zero.
+
+The primary map is consistent with a class-owned reflected function map, with entries containing a name-key/index structure and a function pointer at +8. The extended path is consistent with additional class/interface/inheritance-related lookup and caching, but the roles of the secondary maps, the +0x160 array, and the +0x20 gate have not yet been individually identified. Do not label these structures as a specific Unreal field until their consumers or exact class layout are verified.
+
+Together with `FUN_00da3580` (which wraps this lookup and can emit the CoreUObject `ScriptCore.cpp` diagnostic `Failed to find function %s in %s`) and the caller Listing in `FUN_0091f790`, this further supports the interpretation that the MCP-associated operation path resolves a reflected function object, then passes that result and a parameter-frame pointer to the same target object's virtual slot `+0xD0`. That call remains a high-confidence `ProcessEvent(UFunction*, Parameters))-compatible invocation; the concrete vtable implementation and target object's class are not yet independently verified.
+
+**Next targeted inspection:** inspect the Listing for `FUN_00da3580` around its call to `FUN_00d4cd90`. The decompiler signatures show two explicit parameters for `FUN_00da3580`, while its caller also sets ECX to the target object and supplies an additional stack value (`&local_34`) that remains for the subsequent virtual call. Confirm the register/stack mapping at the helper call so we know whether the reflected lookup is performed against the target object's class or another object. Avoid naming the secondary lookup structures until that mapping is clear.
