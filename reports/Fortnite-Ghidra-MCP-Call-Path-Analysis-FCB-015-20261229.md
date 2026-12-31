@@ -885,3 +885,18 @@ The separate `FUN_00D507B0` observation remains: one callback found on the stack
 **Unresolved:** exact callback purpose and stack mapping; FortCheatManager parent class; target vtable `+0xD0` implementation; MCP operation-to-HTTP edge; incoming MCP request parser.
 
 Next inspect `FUN_0083FF50`, then map the `FUN_00D507B0` callback arguments in Listing. This corrects the previous next-step assumption without deleting the historical note.
+## FCB-015 continuation — 2027-01-01: constructor thunk and likely base constructor
+
+The owner supplied the decompiler output for `LAB_00913540`. It checks the first word of its pointer argument and, when nonzero, calls `FUN_0083FF50` with that pointer. It has a void return and does not provide superclass metadata, withdrawing the earlier superclass-accessor hypothesis.
+
+The owner then supplied `FUN_0083FF50`. It is declared by Ghidra as `__thiscall`, receives an object pointer plus a second argument, calls `FUN_015AA7E0(param_2)` first, then writes `PTR_FUN_027B8FAC` into the object's first word (vtable pointer), initializes numerous member fields, performs one-time asset-like initialization, and returns the object pointer. The sequence of calling `FUN_015AA7E0` before assigning the current vtable is a strong structural match for a derived constructor invoking a base constructor before installing its own vtable.
+
+Because `LAB_00913540` delegates to this routine, it is likely a guarded constructor callback/thunk for the class being initialized by `FUN_0093A270` / `FUN_00D507B0`. The exact callback-slot mapping in `FUN_00D507B0` has not yet been confirmed, and therefore the association with FortCheatManager's class constructor remains a strong hypothesis pending caller Listing verification.
+
+`FUN_0083FF50` also contains a one-time initialization block guarded by `DAT_031889FC` that builds the path-like string `/Game/Building/TextureData/WallOuter/Diffuses/AIDebugTrans`, calls `FUN_008B4650`, and invokes `FUN_025F3A9B(&LAB_02616140)`. It initializes fields including `param_1[0x29] = 0xBF800000`, updates flags at `param_1[0x1C]`, writes values from globals `DAT_031889E4` through `DAT_031889EC`, and invokes `FUN_00D44B80(&DAT_031889F0)`. These are recorded as observed constructor actions only; their exact field meanings are not assigned.
+
+**Resolved:** `LAB_00913540` conditionally delegates to constructor-like `FUN_0083FF50`; that routine calls `FUN_015AA7E0` before writing its own vtable and initializing fields. `FUN_015AA7E0` is the strongest current candidate for the base-class constructor.
+
+**Unresolved:** verify `LAB_00913540`'s exact constructor callback slot; identify the class/base represented by `FUN_015AA7E0`; identify the separate superclass accessor; map the receiver's runtime class and virtual slot `+0xD0`; trace the MCP operation to HTTP send; locate the incoming request parser.
+
+Next inspect `FUN_015AA7E0` decompiler output. If its body does not reveal the parent class, inspect its vtable/global references and confirm the callback slot from the `FUN_00D507B0` caller Listing.

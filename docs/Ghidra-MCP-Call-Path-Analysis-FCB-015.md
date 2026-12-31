@@ -1247,3 +1247,41 @@ The earlier observation inside `FUN_00D507B0` remains: a callback loaded from st
 **Still open:** purpose of `LAB_00913540` / `FUN_0083FF50`; exact mapping of `FUN_00D507B0`'s stack callbacks; FortCheatManager parent class; concrete receiver class and vtable `+0xD0` implementation; operation-to-HTTP send edge; incoming MCP request parser.
 
 **Next targeted inspection:** inspect the decompiler output for `FUN_0083FF50`, the only function called by `LAB_00913540`. This should identify what this callback actually does. After that, verify the `FUN_00D507B0` callback argument mapping from Listing rather than guessing which callback supplies superclass metadata.
+
+## Follow-up — 2027-01-01: LAB_00913540 delegates to a constructor-like routine; base-constructor lead
+
+The owner supplied the decompiler output for `LAB_00913540`:
+
+```cpp
+void UndefinedFunction_00913540(int *param_1)
+{
+  if (*param_1 != 0) {
+    FUN_0083ff50(param_1);
+  }
+}
+```
+
+This confirms that `LAB_00913540` is not a superclass accessor: it returns no value and conditionally delegates to `FUN_0083FF50` when its first pointed-to word is nonzero. Its actual role is now more likely a guarded constructor thunk/wrapper, although the exact callback slot in `FUN_00D507B0` still needs to be confirmed from the caller Listing.
+
+The owner then supplied the decompiler output for `FUN_0083FF50`:
+
+```cpp
+undefined4 * __thiscall FUN_0083ff50(undefined4 *param_1,undefined4 param_2)
+{
+  FUN_015aa7e0(param_2);
+  *param_1 = &PTR_FUN_027b8fac;
+  // initialize multiple fields on param_1
+  ...
+  return param_1;
+}
+```
+
+The order is significant: `FUN_015AA7E0(param_2)` is called first, then the current object's vtable pointer is set to `PTR_FUN_027B8FAC`, followed by initialization of numerous members. This is strongly consistent with a derived-class constructor calling a base-class constructor on the same object before installing the derived vtable. Accordingly, `FUN_015AA7E0` is now the primary candidate for the `FortCheatManager` base-class constructor, assuming `LAB_00913540` is indeed the class-constructor callback supplied in the `FUN_0093A270` registration sequence. The parent class name is not yet known.
+
+The constructor also performs one-time initialization guarded by `DAT_031889FC`, including constructing/copying the asset-like path `/Game/Building/TextureData/WallOuter/Diffuses/AIDebugTrans`, calls `FUN_008B4650`, `FUN_025F3A9B(&LAB_02616140)`, initializes fields including `param_1[0x29] = 0xBF800000`, and calls `FUN_00D44B80(&DAT_031889F0)`. The path and field values are recorded as observed initialization details; their exact semantic purposes are not established here.
+
+**Resolved:** `LAB_00913540` conditionally calls `FUN_0083FF50`; `FUN_0083FF50` is constructor-like and calls `FUN_015AA7E0` before installing its own vtable pointer and initializing its fields. This is a strong base-constructor lead.
+
+**Still open:** confirm that `LAB_00913540` occupies the class-constructor callback slot in `FUN_00D507B0`; inspect `FUN_015AA7E0` to identify its base class; map the parent-class accessor callback separately; identify the runtime receiver class and implementation of its `+0xD0` slot; trace the reflected operation to HTTP request construction/send; trace the incoming MCP request parser.
+
+**Next targeted inspection:** inspect the decompiler output for `FUN_015AA7E0`. It is the function called before `FUN_0083FF50` installs `PTR_FUN_027B8FAC` and is the best next lead for identifying the parent class. If the returned class name is not obvious from that function, then inspect its vtable/global references and verify the constructor callback argument position in Listing at the `FUN_00D507B0` call.
