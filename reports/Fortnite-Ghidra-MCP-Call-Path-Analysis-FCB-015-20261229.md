@@ -611,3 +611,10 @@ Adjacent entries register other named handlers:
 The MCP hero assignment path is now tied to a concrete named gameplay handler and its prior local hero/building lookups and reflected operation dispatch. The HTTP transport edge and base URL resolution are still open.
 
 Next inspect `FUN_00d59420` to see how the value produced by `FUN_0093a270` is consumed/stored.
+
+
+## Follow-up — 2026-12-31: forwarding wrapper in the handler registration path
+
+The owner supplied `FUN_00d59420`. Its body ignores `param_1` and forwards `param_2` and `param_3` to `FUN_00d47270`, then returns. This wrapper contains no further visible registration logic. The next substantive helper in the sequence is `FUN_00d47270`.
+
+Next inspect `FUN_00d47270` and establish how it consumes or stores the handler registration value and related metadata. Parameter roles should remain provisional until the call-site ABI is reconciled.
