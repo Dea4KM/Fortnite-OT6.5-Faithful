@@ -917,3 +917,22 @@ This ties the MCP gameplay handler registrations (including `McpHeroAssignToBuil
 ### Next targeted inspection
 
 Trace the class-owned registry's read/use side rather than continuing through generic class-construction internals. Search references to `DAT_0318c108` and inspect the functions that read the array fields at offsets `+0x178), `+0x17C), and `+0x180`. The goal is to find the runtime action-name lookup and handler invocation path that complements `FUN_00d47270)'s registration/write path.
+
+## Follow-up — 2026-12-31: native-function binding reads the handler registry
+
+The owner supplied the decompiler output for `FUN_00d47c50`. Its source diagnostic identifies the routine as part of Unreal's `CoreUObject/Private/UObject/Class.cpp` native-function binding path. The function:
+
+- obtains a candidate containing object through `FUN_00d4fd50`;
+- reads the registry array pointer at candidate offset `+0x178` and the entry count at `+0x17C`;
+- walks the array in 12-byte steps (three 32-bit words per entry);
+- compares the first two words of each entry with the two-word name stored at function-object offsets `+0x10` and `+0x14`;
+- on a match, writes the third word (the registered native handler pointer) to function-object offset `+0x74`;
+- if no entry matches, can emit the diagnostic `Failed to bind native function %s.%s`.
+
+This is a strong structural match to the array written by `FUN_00d47270`: two-word function/action name key plus handler pointer. It establishes a **native function binding reader** for that registry, rather than merely another unrelated access to offset `+0x17C`.
+
+The owner then supplied `FUN_00d4fd50`. Its body follows a pointer chain by repeatedly reading offset `+0x18), while checking metadata associated with the literal `/Script/CoreUObject`. It returns a pointer consumed by `FUN_00d47c50` as the registry-bearing object. The decompiler currently labels its return type `void`, although the caller consumes EAX as a pointer; the return type/prototype is therefore not trusted yet. The repeated `+0x18` traversal is consistent with following an Unreal object's outer/containment chain, but the exact selection condition and returned object's precise type remain unverified.
+
+**Interpretation boundary:** The named `FortCheatManager` registration sequence and this `Class.cpp` reader now appear to describe the write and native-binding sides of a name-to-handler table. This is meaningful progress toward understanding how Fortnite MCP gameplay handlers are registered and bound. It does **not** yet prove that an incoming MCP HTTP request directly performs this lookup or invokes the resulting pointer; the runtime request-to-operation path remains open.
+
+**Next targeted inspection:** examine `FUN_00d4fe50`, the helper that receives `/Script/CoreUObject`, to determine what object/metadata it returns. If necessary, inspect the Listing at the call from `FUN_00d47c50` to `FUN_00d4fd50` to confirm the implicit ECX argument and repair the latter's return type. Avoid searching all uses of numeric offset `0x17C` again; this specific 12-byte name/handler table is now identified.

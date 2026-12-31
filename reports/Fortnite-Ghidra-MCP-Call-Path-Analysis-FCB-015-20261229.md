@@ -651,3 +651,13 @@ The owner supplied `FUN_0093a270`. It lazily invokes `FUN_00d507b0` to initializ
 The call-site stack arrangement leaves the action name and handler pointer for `FUN_00d59420), while the return value from `FUN_0093a270` is supplied as the first argument/hidden this value used by `FUN_00d47270). That function appends the two-word action-name key and handler pointer to the class-owned array. This identifies the owner of the registered `McpHeroAssignToBuilding` and adjacent gameplay MCP handler records as `FortCheatManager` in `/Script/FortniteGame`.
 
 The class registry's runtime read/lookup side remains unresolved, as does the upstream MCP HTTP request/base-URL path. Next search references to `DAT_0318c108` and inspect readers of the array fields at `+0x178), `+0x17C), and `+0x180` to find the name lookup and handler invocation path.
+
+## FCB-015 continuation — 2026-12-31: registry native-function binding reader
+
+The owner supplied `FUN_00d47c50`, whose embedded source path and diagnostic identify it as part of Unreal CoreUObject's `Class.cpp` native-function binding. It obtains a candidate registry-bearing object from `FUN_00d4fd50`, reads the array at `+0x178) and count at `+0x17C), then scans 12-byte records. Each record contains a two-word name key and a handler pointer. The routine compares the first two words with the function object's name pair at `+0x10)/`+0x14); on a match it stores the third word at function-object offset `+0x74). On a miss it may log `Failed to bind native function %s.%s`.
+
+This matches the record format written by `FUN_00d47270` and is a concrete read/bind counterpart to the earlier registration finding. It is best classified as **native UFunction binding**, not yet as an incoming MCP request dispatcher.
+
+The supplied `FUN_00d4fd50` walks a chain through object offset `+0x18) and checks metadata associated with `/Script/CoreUObject`. Its returned EAX value is consumed as the registry-bearing object by the caller, although Ghidra currently labels the function `void`; its prototype is therefore unresolved. The traversal is consistent with an Unreal outer/containment walk, but the exact test and returned object type have not been established.
+
+Next: inspect `FUN_00d4fe50`, the helper used for the `/Script/CoreUObject` lookup. The direct incoming MCP request-to-handler invocation path is still unproven.
