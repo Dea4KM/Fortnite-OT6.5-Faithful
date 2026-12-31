@@ -1180,3 +1180,11 @@ The shown block also reads/writes fields at ESI offsets `+0x0C`, `+0x10` and `+0
 **Still open:** trace the definition/source of EDI earlier in the enclosing function; identify the object's concrete class; map its vtable slot `+0xD0` implementation; and trace the reflected operation toward HTTP request construction/send. Do not infer the meaning of the ESI fields or a concrete class from this partial block.
 
 **Next targeted inspection:** inspect the Listing from the entry of the enclosing function `FUN_00A44130` through `0x00A441AF`, including the prologue and the first assignments to EDI. This should reveal whether EDI is a parameter, a field-derived pointer, or the result of another lookup.
+
+### 2027-01-01 checkpoint update
+
+The target object is now strongly linked to the `FortCheatManager` native-function registration path. `McpHeroAssignToBuilding` is registered to handler `FUN_00A44130` in `/Script/FortniteGame`; that class registry is populated on the `FortCheatManager` class and read by the native-function binder. At handler entry, `FUN_00A44130` copies incoming `ECX` to `EDI` (`0x00A44139`), and the later call site copies that same `EDI` back to `ECX` immediately before calling `FUN_00864400` (`0x00A44217–0x00A44219`). This strongly indicates the operation target is the `FortCheatManager` receiver instance, or a derived instance compatible with that native function.
+
+The reflected `AssignWorkerToBuilding` lookup and the subsequent `+0xD0` virtual invocation therefore act on that same receiver object. This links the registered native handler to the distinct reflected function name; it does not mean the names `McpHeroAssignToBuilding` and `AssignWorkerToBuilding` are aliases.
+
+The remaining work is to identify the concrete runtime class/vtable implementation, verify the `+0xD0` slot target, and connect this reflected operation to HTTP request construction/send. The incoming MCP request parser is also still untraced. See the latest dated follow-up in [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).

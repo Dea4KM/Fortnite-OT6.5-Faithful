@@ -817,3 +817,29 @@ The block accesses ESI fields at `+0x0C`, `+0x10`, and `+0x54`, but their precis
 **Unresolved:** EDI's definition/source; concrete runtime class; implementation behind the target's vtable `+0xD0` slot; relationship to FortCheatManager native registration; and the operation-to-WinINet request edge. The inbound MCP request parser remains untraced.
 
 Next inspect the Listing from the enclosing FUN_00A44130 entry through 0x00A441AF, especially the prologue and EDI assignments, to determine where the target pointer comes from.
+
+## FCB-015 continuation — 2027-01-01: handler receiver traced to FortCheatManager registration
+
+The owner supplied the Listing from the entry of `FUN_00A44130` through `0x00A441AF`. The prologue/entry instructions show:
+
+```asm
+00a44130  SUB ESP,0x18
+00a44133  PUSH ESI
+00a44134  MOV ESI,dword ptr [ESP + Stack[0x4]]
+00a44138  PUSH EDI
+00a44139  MOV EDI,ECX
+```
+
+This establishes that `FUN_00A44130` saves its incoming `ECX` receiver in `EDI`. `ESI` is loaded from the first stack argument and then used as a separate parameter/state structure; its exact type and semantic field names remain unverified.
+
+The previously documented registration chain associates `FUN_00A44130` with the native action name `McpHeroAssignToBuilding` in `/Script/FortniteGame`. `FUN_0093A270` resolves the `FortCheatManager` class metadata; the registration wrapper appends the two-word action key and handler pointer to the class-owned registry; and `FUN_00D47C50` reads that registry and writes the matching handler pointer into the reflected function object's native-handler slot (`+0x74`). Thus `FUN_00A44130` is the registered native implementation for `McpHeroAssignToBuilding` on the `FortCheatManager` class.
+
+The previously supplied call-site Listing at `0x00A44217–0x00A44219` shows `MOV ECX,EDI` immediately before `CALL FUN_00864400`. Since `EDI` is the unchanged incoming `ECX` receiver saved at `0x00A44139`, the same native-handler receiver is passed into `FUN_00864400`. `FUN_0091F790` in turn preserves its incoming receiver and performs the class-based lookup of the distinct reflected name `AssignWorkerToBuilding`, then invokes the returned function on that same receiver through virtual slot `+0xD0` with the prepared parameter frame.
+
+This is a strong link between the `McpHeroAssignToBuilding` native-handler registration and the `AssignWorkerToBuilding` reflected invocation. Under the normal UE native-function receiver convention, the target is an instance compatible with `FortCheatManager` (potentially a derived runtime class). The concrete dynamic class is not yet proven from a runtime object or vtable dump, so do not claim the exact class identity beyond the class-registration relationship.
+
+**Resolved:** `FUN_00A44130` receives the native-handler receiver in `ECX`, saves it in `EDI`, and passes that same pointer as the target object to `FUN_00864400`. The receiver is tied to the `FortCheatManager` native-function registry. The previous checkpoint stating that EDI's origin and the target's class were wholly unknown is superseded by this Listing plus the already documented registration/binder evidence; the older note is retained as historical chronology.
+
+**Still open:** exact dynamic runtime class; concrete implementation behind vtable slot `+0xD0`; direct mapping from that slot to a recovered `ProcessEvent` symbol; the path from the reflected invocation to HTTP request construction/send; and the incoming MCP request parser. `McpHeroAssignToBuilding` and `AssignWorkerToBuilding` remain distinct names with different roles in the observed path.
+
+**Next targeted inspection:** identify the target object's `+0xD0` slot implementation through the `FortCheatManager` class/vtable or inspect the call target at runtime/static vtable initialization. Then continue tracing from the reflected call toward the HTTP request object and WinINet transport.
