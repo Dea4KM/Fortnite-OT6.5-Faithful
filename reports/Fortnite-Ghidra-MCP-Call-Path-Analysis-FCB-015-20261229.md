@@ -707,3 +707,11 @@ The owner supplied the body at `0x00479c60`: it calls only `FUN_00d0ac30(L"Assig
 The observed outbound sequence in `FUN_0091f790` resolves a reflected function using `DAT_0318a424`/`DAT_0318a428`, then calls the returned function on `EBX` through vtable slot `+0xD0`, strongly matching `UObject::ProcessEvent`. The concrete UFunction object, owning class, and native implementation remain unidentified.
 
 Next inspect Listing around the call in `0x00479c60` to determine the ECX destination passed to `FUN_00d0ac30`, then trace references to the two name globals. Do not treat the initializer as the operation body.
+
+## FCB-015 continuation — 2026-12-31: reflected name storage connected to lookup
+
+The owner supplied Listing for `0x00479c60`. It pushes the literal `AssignWorkerToBuilding`, two `1` options, loads `DAT_0318a424` into ECX, and calls `FUN_00d0ac30`. The neighbouring generated initializer at `0x00479c40` performs the same pattern for `ApplyAlteration` into the separate global `DAT_0318a41c`. This confirms that `DAT_0318a424` is the destination used to initialize the reflected name, with the adjacent word `DAT_0318a428` subsequently used as part of the same two-word key.
+
+In `FUN_0091f790), the same two words (`DAT_0318a424` and `DAT_0318a428`) are passed to `FUN_00da3580`; its return value is then passed to the object's virtual slot `+0xD0`, strongly matching `UObject::ProcessEvent(UFunction*, void*)`. This directly connects the generated `AssignWorkerToBuilding` name initializer to the reflected-function lookup and invocation sequence. The initializer is not itself the implementation.
+
+Next inspect `FUN_00da3580` to determine the exact lookup target and returned pointer type. The implementation-to-HTTP edge and MCP hostname remain unresolved.
