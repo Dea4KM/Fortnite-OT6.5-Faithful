@@ -954,3 +954,13 @@ The Listing therefore closes the ABI question: the original object is preserved 
 This confirms the role of `FUN_00d47c50` as a native-function binding routine: it searches the selected class/object's name-to-handler table and stores the matched handler pointer into the reflected function object at `+0x74`. It is **not** by itself the inbound MCP request dispatcher or proof of the final invocation path.
 
 **Next targeted direction:** trace where the native function pointer installed at function-object offset `+0x74` is invoked, or identify the Fortnite-side caller that resolves/invokes the named `FortCheatManager` functions. Do not continue investigating `FUN_00d4fe50`; its role as the CoreUObject `Class` metadata initializer has already been established sufficiently for this branch.
+
+## Follow-up — 2026-12-31: Listing confirms registry-owner return from FUN_00d4fd50
+
+The owner supplied the Listing around the call in `FUN_00d47c50`. At `0x00d47c55`, the caller copies ECX to ESI, then calls `FUN_00d4fd50` at `0x00d47c57`. Immediately afterward, it copies EAX to EBP at `0x00d47c63`. The next instructions dereference EBP at offsets `+0x178` and `+0x17C` to obtain the registry array and entry count. This directly confirms that `FUN_00d4fd50` returns the pointer used as the registry-bearing object; Ghidra's displayed `void` return type is incorrect/incomplete. The call has no explicit stack argument, so the input object is supplied in ECX, consistent with the decompiler's first-argument representation.
+
+The Listing therefore closes the ABI question: the original object is preserved in ESI, passed to the outer/containment-chain helper in ECX, and the helper's returned pointer is consumed through EBP as the registry owner. The precise semantic type of the returned object remains best described as the candidate containing/class object whose native-function registry is searched; do not promote it to a specific C++ type without further evidence.
+
+This confirms the role of `FUN_00d47c50` as a native-function binding routine: it searches the selected class/object's name-to-handler table and stores the matched handler pointer into the reflected function object at `+0x74`. It is **not** by itself the inbound MCP request dispatcher or proof of the final invocation path.
+
+**Next targeted direction:** trace where the native function pointer installed at function-object offset `+0x74` is invoked, or identify the Fortnite-side caller that resolves/invokes the named `FortCheatManager` functions. Do not continue investigating `FUN_00d4fe50`; its role as the CoreUObject `Class` metadata initializer has already been established sufficiently for this branch.

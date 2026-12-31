@@ -675,3 +675,11 @@ The owner supplied the Listing at the call site in `FUN_00d47c50`. Instructions 
 The registry reader `FUN_00d47c50` is therefore a native-function binding routine: it finds the appropriate registry-bearing object through the object's outer/containment chain, matches the reflected function's two-word name, and installs the stored native handler at function-object offset `+0x74`. This is not yet the inbound MCP request dispatcher or proof of the invocation path.
 
 Next: trace where the native function pointer at `+0x74` is invoked, or locate the Fortnite-side code that resolves/invokes the named `FortCheatManager` functions. Do not continue expanding the `FUN_00d4fe50` metadata initializer branch.
+
+## FCB-015 continuation — 2026-12-31: Listing resolves FUN_00d4fd50 return ABI
+
+The owner supplied the Listing at the call site in `FUN_00d47c50`. Instructions show `MOV ESI,ECX`, followed by `CALL FUN_00d4fd50`, then `MOV EBP,EAX`. The caller immediately reads the registry array and count from EBP offsets `+0x178` and `+0x17C`. This directly proves that `FUN_00d4fd50` returns the pointer consumed as the registry-bearing object. Ghidra's displayed `void` return type is incorrect/incomplete. The input object is passed in ECX; there is no explicit stack argument at the call site. The exact C++ semantic type of the returned pointer remains provisional.
+
+The registry reader `FUN_00d47c50` is therefore a native-function binding routine: it finds the appropriate registry-bearing object through the object's outer/containment chain, matches the reflected function's two-word name, and installs the stored native handler at function-object offset `+0x74`. This is not yet the inbound MCP request dispatcher or proof of the invocation path.
+
+Next: trace where the native function pointer at `+0x74` is invoked, or locate the Fortnite-side code that resolves/invokes the named `FortCheatManager` functions. Do not continue expanding the `FUN_00d4fe50` metadata initializer branch.
