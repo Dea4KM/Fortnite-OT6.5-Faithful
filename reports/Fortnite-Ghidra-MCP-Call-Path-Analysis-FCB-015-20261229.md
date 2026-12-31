@@ -683,3 +683,11 @@ The owner supplied the Listing at the call site in `FUN_00d47c50`. Instructions 
 The registry reader `FUN_00d47c50` is therefore a native-function binding routine: it finds the appropriate registry-bearing object through the object's outer/containment chain, matches the reflected function's two-word name, and installs the stored native handler at function-object offset `+0x74`. This is not yet the inbound MCP request dispatcher or proof of the invocation path.
 
 Next: trace where the native function pointer at `+0x74` is invoked, or locate the Fortnite-side code that resolves/invokes the named `FortCheatManager` functions. Do not continue expanding the `FUN_00d4fe50` metadata initializer branch.
+
+## Interpretation refinement — 2026-12-31: FortCheatManager table classification
+
+The table written by `FUN_00d47270` and read by `FUN_00d47c50` should be described as a class-owned native-function lookup/binding table, not an inbound MCP request registry. The `CoreUObject/Private/UObject/Class.cpp` source diagnostic, the name-to-native-pointer records, and the write of the matched pointer into the reflected function object at `+0x74` identify the Unreal native-function binding role.
+
+The Fortnite registration entry `McpHeroAssignToBuilding` maps to native implementation `FUN_00a44130`. That implementation leads into `FUN_00864400`, which prepares a client MCP operation using `McpClientCommandUrl` and operation name `AssignWorkerToBuilding`. Thus this is part of the outbound client-to-MCP gameplay path; the native-function table itself is not proof of an inbound network dispatcher.
+
+Next research target: inspect Listing around the indirect vtable call at offset `+0xD0` in `FUN_0091f790`, with its preceding register setup and argument pushes, to identify the concrete outbound MCP dispatch method. Do not continue treating `FUN_00d47c50` as an inbound request path.
