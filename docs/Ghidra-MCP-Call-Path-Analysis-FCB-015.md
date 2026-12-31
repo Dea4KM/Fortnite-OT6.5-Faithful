@@ -825,3 +825,20 @@ These entries establish a group of named FortniteGame MCP gameplay action handle
 ### Next targeted inspection
 
 Inspect `FUN_00d59420`, called immediately after the `FUN_0093a270` result is pushed. Determine what it does with the resolved value and how the handler registration is stored. Do not infer the helper's exact name/role from its position alone.
+
+
+## Follow-up — 2026-12-31: registration helper is a thin forwarding wrapper
+
+The owner supplied the decompiler output for `FUN_00d59420`:
+
+```cpp
+void FUN_00d59420(undefined4 param_1,undefined4 param_2,undefined4 param_3)
+{
+  FUN_00d47270(param_2,param_3);
+  return;
+}
+```
+
+The function does not use `param_1`; it forwards `param_2` and `param_3` to `FUN_00d47270`. No additional registration behavior is visible in this wrapper. The registration sequence following `FUN_0093a270` therefore leads into `FUN_00d47270` for the substantive operation.
+
+**Next targeted inspection:** inspect `FUN_00d47270` and determine how the handler registration value and associated metadata are consumed or stored. Do not assign semantics to the wrapper parameters until the lower helper and call-site ABI are reconciled.
