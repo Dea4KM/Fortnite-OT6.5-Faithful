@@ -782,3 +782,16 @@ The surrounding instructions in the outer caller also update a field at `[ESI+0x
 ### Next targeted inspection
 
 Keep the Listing at `0x00A44219) and use the Decompiler panel to inspect the enclosing function (the function that calls `FUN_00864400`). Supply that enclosing function's decompiled code. We need to trace how its EDI object is obtained/initialized and identify the owning class before following its `+0xD0) virtual slot.
+
+
+## Follow-up — 2026-12-31: outer wrapper FUN_00a44130 prepares values for the hero/building operation
+
+The owner supplied the decompiler output for `FUN_00a44130`, the enclosing function at the only observed call site `0x00A44219` into `FUN_00864400`.
+
+The function reads state from the object/value passed as `param_1`, including offsets `+0x0C), `+0x10), and `+0x54). Depending on whether the field at `+0x10` is zero, it uses either `FUN_00db0950` with a value selected through `+0x54) or `FUN_00db0930` with the pointer at `+0x0C) to populate temporary three-word string-like structures. It prepares two such local structures plus a further temporary value, updates the state/count field at `+0x10), then calls `FUN_00864400` with the prepared values. The previous Listing at `0x00A44217–0x00A44219` confirms the hidden `this) for `FUN_00864400` is carried in ECX from EDI.
+
+This shows `FUN_00a44130` is an outer value-preparation/wrapper path for the hero/building operation. The exact meanings of the fields and helper-produced strings, and the precise type of the object in EDI, remain unresolved. Do not assign semantic names to these strings or infer that they are URLs.
+
+### Next targeted inspection
+
+Find references/callers to `FUN_00a44130` (click the function label in Listing and press X). Inspect the caller(s) to establish what is passed as `param_1` and where the wrapper's input state originates. This is the next useful step toward identifying the object that ultimately receives the reflected MCP dispatch at vtable offset `+0xD0).
