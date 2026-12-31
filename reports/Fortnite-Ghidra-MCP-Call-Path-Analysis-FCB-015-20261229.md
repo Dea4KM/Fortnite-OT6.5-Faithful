@@ -618,3 +618,20 @@ Next inspect `FUN_00d59420` to see how the value produced by `FUN_0093a270` is c
 The owner supplied `FUN_00d59420`. Its body ignores `param_1` and forwards `param_2` and `param_3` to `FUN_00d47270`, then returns. This wrapper contains no further visible registration logic. The next substantive helper in the sequence is `FUN_00d47270`.
 
 Next inspect `FUN_00d47270` and establish how it consumes or stores the handler registration value and related metadata. Parameter roles should remain provisional until the call-site ABI is reconciled.
+
+
+## Follow-up — 2026-12-31: gameplay MCP handler registry structure
+
+The owner supplied `FUN_00d47270`, called by the `FUN_00d59420` forwarding wrapper. The function maintains a dynamic array on its `this` object with:
+- data pointer at `+0x178);
+- entry count at `+0x17C);
+- capacity at `+0x180);
+- 12-byte entries.
+
+For each registration it increments the count, grows the allocation if required, and writes three 32-bit words into the new entry: `local_8`, `local_4`, and `param_3`. Before appending, it calls `FUN_00d0ab40(param_2, 1, 1)`. That helper was previously identified as a two-word FName-like constructor. The unassigned `local_8`/`local_4` values are consistent with being the constructor's output key; confirm this using Listing before treating the mapping as definitive.
+
+Combined with the registration sequence that supplies `McpHeroAssignToBuilding` and handler `FUN_00a44130`, this strongly indicates an object-owned registry of FName-like action-name keys paired with handler pointers. The adjacent registrations for `McpGrantSchematicXP`, `McpHeroCreate`, `McpHeroDelete`, and `McpHeroRename` support that interpretation.
+
+This identifies the registration storage structure, but not the complete runtime lookup/dispatch path or the HTTP/base-URL path for MCP requests.
+
+Next click `FUN_00d0ab40(param_2, 1, 1)` in the Decompiler for `FUN_00d47270` and provide approximately 6–10 Listing instructions before and 3–5 after the call to confirm the output pointer and argument mapping.

@@ -842,3 +842,30 @@ void FUN_00d59420(undefined4 param_1,undefined4 param_2,undefined4 param_3)
 The function does not use `param_1`; it forwards `param_2` and `param_3` to `FUN_00d47270`. No additional registration behavior is visible in this wrapper. The registration sequence following `FUN_0093a270` therefore leads into `FUN_00d47270` for the substantive operation.
 
 **Next targeted inspection:** inspect `FUN_00d47270` and determine how the handler registration value and associated metadata are consumed or stored. Do not assign semantics to the wrapper parameters until the lower helper and call-site ABI are reconciled.
+
+
+## Follow-up — 2026-12-31: MCP gameplay handler registry storage identified
+
+The owner supplied the decompiler output for `FUN_00d47270`, reached from the `FUN_00d59420` forwarding wrapper. This function maintains a dynamic array on its `this` object:
+
+- array data pointer: object offset `+0x178`;
+- current entry count: `+0x17C`;
+- allocated capacity: `+0x180`;
+- entry size: `0x0C) bytes (three 32-bit words).
+
+The function increments the count and grows/reallocates the array when the new count exceeds capacity. It then writes a 3-word entry at `data + old_count * 0x0C`:
+1. `local_8`;
+2. `local_4`;
+3. `param_3`.
+
+Before the append, it calls `FUN_00d0ab40(param_2, 1, 1)`. The helper `FUN_00d0ab40` was previously identified as constructing a two-word FName-like key from a string, with its output supplied through the hidden object/register argument. The fact that `local_8` and `local_4` are otherwise not assigned in this decompiler output is consistent with them being the two-word key output by that constructor. This output mapping should still be confirmed in Listing before treating it as fully proven.
+
+In the registration sequence at `0x00963800), the action string `McpHeroAssignToBuilding` and handler pointer `FUN_00a44130` are passed through the registration wrappers. Combined with the 12-byte array entry layout, this strongly supports a registry of FName-like action keys paired with handler function pointers. The adjacent named entries (`McpGrantSchematicXP`, `McpHeroCreate`, `McpHeroDelete`, `McpHeroRename`) reinforce that interpretation.
+
+### Interpretation and boundary
+
+We have now traced the named action handler to a registration path that appends a key/handler pair to an object-owned dynamic array. This identifies the handler registry mechanism at a structural level. The exact runtime lookup/dispatch path from an incoming MCP operation to this array, and the MCP HTTP/base-URL path, remain unresolved.
+
+### Next targeted inspection
+
+In the Decompiler for `FUN_00d47270`, click the call to `FUN_00d0ab40(param_2, 1, 1)` so Listing jumps to the actual call instruction. Supply approximately 6–10 instructions before and 3–5 after the call. We need to confirm which register/address receives the two-word name key (`local_8`, `local_4`) and verify the helper's argument mapping. Do not change any function prototypes yet.
