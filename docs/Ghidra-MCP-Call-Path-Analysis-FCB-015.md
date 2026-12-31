@@ -1016,3 +1016,21 @@ The call chain is now more specifically separated:
 - `FUN_0091f790`: invokes the returned function on the target object using the virtual `+0xD0` call with prepared parameters (strongly matching ProcessEvent).
 
 **Next targeted inspection:** examine `FUN_00d4cd90`, the actual lookup implementation. Determine whether it searches the target object's class/superclass chain or performs a different reflected lookup. Do not assign an exact public API name until its body supports that identification. The function implementation-to-HTTP request edge and MCP base hostname remain unresolved.
+
+## Follow-up — 2026-12-31: underlying reflected function search routine
+
+The owner supplied the decompiler output for `FUN_00d4cd90`, called by `FUN_00da3580`. It accepts a target object/class pointer, a two-word reflected name, and a final flag. The routine first performs a name-key lookup through `FUN_017a3080` against the function table associated with the current object/class (base pointer at `+0xAC), using 0x14-byte records and taking the resulting function pointer from record offset `+0x08`. If found, that pointer is returned.
+
+When the initial lookup fails and the final flag is `1` (the value supplied by `FUN_00da3580`), the function performs additional lookups using structures at offsets `+0x124), `+0x160)/`+0x164), and `+0xE8), and contains recursive lookup calls. The layout and control flow are consistent with fallback through interface and/or inherited class function tables, but the exact semantic names of those fields and the precise order/role of each fallback should remain provisional until the relevant Listing/register data is reviewed. Do not state specific offset names such as SuperClass or Interfaces as proven from this decompiler output alone.
+
+The embedded caller diagnostic in `FUN_00da3580` comes from `CoreUObject/Private/UObject/ScriptCore.cpp` and reports `Failed to find function %s in %s`. Together, the two functions are strongly consistent with Unreal's `UClass::FindFunctionByName` path: `FUN_00d4cd90` searches the target class's reflected function metadata and returns the matching function object (UFunction-like pointer), or null.
+
+The complete local operation sequence is now:
+1. Generated name initializer `0x00479c60` constructs `AssignWorkerToBuilding` in global name storage `DAT_0318a424)/`DAT_0318a428`.
+2. `FUN_0091f790` passes that key and target object `EBX` to `FUN_00da3580`.
+3. `FUN_00da3580` delegates to `FUN_00d4cd90` for reflected-function lookup.
+4. The returned function object is passed to the target object's virtual `+0xD0` slot with the prepared parameter data; this strongly matches `UObject::ProcessEvent(UFunction*, void*)`.
+
+This confirms the reflected lookup/invocation stage of the outbound MCP operation, but not the implementation's subsequent MCP request construction, HTTP send, or base-host resolution.
+
+**Next targeted inspection:** identify the concrete target object supplied to `FUN_0091f790` (preserved as the hidden object argument from `FUN_00864400`). Inspect the Listing around the call to `FUN_00864400` in its caller `FUN_00a44130), especially the ECX setup and stack arguments. This is more useful now than broad numeric-offset searching; it should help identify the class whose reflected function is being looked up and invoked. The exact fallback-table roles inside `FUN_00d4cd90` can be revisited only if that class resolution requires them.
