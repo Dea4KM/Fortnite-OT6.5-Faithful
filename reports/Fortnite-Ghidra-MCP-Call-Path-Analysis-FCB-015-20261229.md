@@ -594,3 +594,20 @@ The owner supplied `FUN_00a44130`, the enclosing function for the observed call 
 This is an outer value-preparation wrapper for the hero/building action. The semantics of the fields and helper-produced values are not yet established; they should not be labelled as URLs or service names without evidence.
 
 Next find callers/references to `FUN_00a44130` and inspect what they pass as `param_1), to trace the source object and its initialization.
+
+
+## Follow-up — 2026-12-31: named MCP gameplay handler registration
+
+The owner supplied Listing around `0x00963800). The sequence pushes the handler pointer `FUN_00a44130`, the action name `McpHeroAssignToBuilding`, and the module name `/Script/FortniteGame`, then calls `FUN_0093a270). The result in EAX is subsequently passed to `FUN_00d59420).
+
+This directly associates `FUN_00a44130` with the named FortniteGame action `McpHeroAssignToBuilding`. The exact roles of `FUN_0093a270` and `FUN_00d59420` remain unverified; the evidence is a handler/module/action registration sequence, not a fully recovered registration API contract.
+
+Adjacent entries register other named handlers:
+- `McpGrantSchematicXP` → `LAB_00a44d60`
+- `McpHeroCreate` → `FUN_00a44250`
+- `McpHeroDelete` → `LAB_00a44330`
+- `McpHeroRename` → `FUN_00a443c0`
+
+The MCP hero assignment path is now tied to a concrete named gameplay handler and its prior local hero/building lookups and reflected operation dispatch. The HTTP transport edge and base URL resolution are still open.
+
+Next inspect `FUN_00d59420` to see how the value produced by `FUN_0093a270` is consumed/stored.
