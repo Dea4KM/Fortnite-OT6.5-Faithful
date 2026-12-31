@@ -715,3 +715,11 @@ The owner supplied Listing for `0x00479c60`. It pushes the literal `AssignWorker
 In `FUN_0091f790), the same two words (`DAT_0318a424` and `DAT_0318a428`) are passed to `FUN_00da3580`; its return value is then passed to the object's virtual slot `+0xD0`, strongly matching `UObject::ProcessEvent(UFunction*, void*)`. This directly connects the generated `AssignWorkerToBuilding` name initializer to the reflected-function lookup and invocation sequence. The initializer is not itself the implementation.
 
 Next inspect `FUN_00da3580` to determine the exact lookup target and returned pointer type. The implementation-to-HTTP edge and MCP hostname remain unresolved.
+
+## FCB-015 continuation — 2026-12-31: reflected function lookup wrapper
+
+The owner supplied `FUN_00da3580`. It delegates to `FUN_00d4cd90(param_1, param_2, 1)` and returns the result. If no function is found and a diagnostic guard is enabled, it logs `Failed to find function %s in %s`; the embedded source path is Unreal `CoreUObject/Private/UObject/ScriptCore.cpp`, line 0x3ce.
+
+The call site in `FUN_0091f790` sets ECX to target object `EBX` and pushes the two-word reflected name `DAT_0318a424)/`DAT_0318a428). The returned EAX pointer is then passed to the target object's virtual slot `+0xD0`, alongside the prepared parameter block. This strongly supports a UObject-level reflected-function lookup returning a UFunction-like pointer, followed by a ProcessEvent-style invocation. The exact public API/symbol and lookup algorithm are not yet proven.
+
+Next inspect `FUN_00d4cd90`, which performs the underlying lookup. Establish what object/class hierarchy it searches before assigning an exact API name. The implementation-to-HTTP edge and MCP host remain unresolved.

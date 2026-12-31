@@ -1003,3 +1003,16 @@ The owner supplied Listing for the generated initializer at `0x00479c60`. It pus
 This closes the name-dataflow connection to `FUN_0091f790`: its Listing pushes `DAT_0318a428` and `DAT_0318a424` into `FUN_00da3580`, then pushes the returned EAX pointer and invokes the object virtual slot `+0xD0`. Thus the exact generated name initialized from `L"AssignWorkerToBuilding"` is the same two-word name storage used by the reflected-function lookup before the ProcessEvent-style call. The name initializer itself is not the operation implementation. The ProcessEvent identification remains a strong structural inference by call pattern; the exact symbol for slot `+0xD0` is not recovered.
 
 **Next targeted inspection:** examine the decompiler output for `FUN_00da3580` itself. Determine exactly what object it searches and what the returned pointer represents. This is the next bridge between the known FName-like key and the reflected function object that gets invoked. The implementation-to-HTTP request edge and MCP base hostname remain unresolved.
+
+## Follow-up — 2026-12-31: reflected function lookup wrapper identified
+
+The owner supplied the decompiler output for `FUN_00da3580`. It delegates the actual lookup to `FUN_00d4cd90(param_1, param_2, 1)` and returns the resulting pointer. When the result is null and the diagnostic guard `DAT_031c3b98` is enabled, it formats and emits `Failed to find function %s in %s`. The embedded source marker is Unreal `CoreUObject/Private/UObject/ScriptCore.cpp`, line 0x3ce.
+
+In the caller Listing (`FUN_0091f790`), ECX is set to the target object `EBX` before this wrapper call, while the two words `DAT_0318a424`/`DAT_0318a428` for the reflected name are pushed as arguments. The returned EAX pointer is then pushed for the virtual call at target-object vtable slot `+0xD0`, with the prepared parameter-data pointer also supplied. This strongly identifies `FUN_00da3580` as a UObject-level reflected-function lookup wrapper and the returned value as a UFunction-like pointer consumed by the subsequent ProcessEvent-style invocation. The exact C++ symbol name and the detailed search algorithm remain unverified until `FUN_00d4cd90` is inspected.
+
+The call chain is now more specifically separated:
+- `0x00479c60`: initializes the reflected name `AssignWorkerToBuilding` in `DAT_0318a424` (with the adjacent word `DAT_0318a428`).
+- `FUN_00da3580`: resolves the reflected function by that name on the target object; logs a ScriptCore.cpp diagnostic if lookup fails.
+- `FUN_0091f790`: invokes the returned function on the target object using the virtual `+0xD0` call with prepared parameters (strongly matching ProcessEvent).
+
+**Next targeted inspection:** examine `FUN_00d4cd90`, the actual lookup implementation. Determine whether it searches the target object's class/superclass chain or performs a different reflected lookup. Do not assign an exact public API name until its body supports that identification. The function implementation-to-HTTP request edge and MCP base hostname remain unresolved.
