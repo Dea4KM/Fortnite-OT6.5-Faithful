@@ -889,3 +889,31 @@ The registry object's hidden `this` pointer is preserved in ESI. The action-name
 ### Next targeted inspection
 
 Inspect the decompiler output for `FUN_0093a270`, called by the registration sequence after pushing the handler pointer, action name, and module path `/Script/FortniteGame`. Its return value is then passed to the `FUN_00d59420` wrapper that reaches this registry append. Establish what `FUN_0093a270` resolves or returns; do not assume it is a UFunction or registry owner until its body confirms that.
+
+
+## Follow-up — 2026-12-31: handler registry owner identified as FortCheatManager class
+
+The owner supplied the decompiler output for `FUN_0093a270`:
+
+```cpp
+int FUN_0093a270(undefined4 param_1)
+{
+  if (DAT_0318c108 == 0) {
+    FUN_00d507b0(param_1,L"FortCheatManager",&DAT_0318c108,
+                 &LAB_00962820,0xa8,0x10000000,0,0,L"Game",
+                 &LAB_00913540,FUN_00eecaf0,FUN_01372e50,
+                 FUN_009548a0,FUN_0058f6d0,0);
+  }
+  return DAT_0318c108;
+}
+```
+
+This is a lazy class-registration/accessor path for `FortCheatManager` in the package supplied by the caller. In the observed registration call sequence, the package argument is the literal `/Script/FortniteGame`. The helper `FUN_00d507b0` receives the class name `FortCheatManager`, the storage address `&DAT_0318c108`, a class-registration function pointer, class size/flags, config name `Game`, and additional class metadata/constructor callbacks. The returned `DAT_0318c108` is therefore the registered class object pointer (UClass-style metadata), with the exact semantics inherited from Unreal's generated static-class initialization pattern.
+
+Call-site stack cleanup explains the registration chain: the package path is consumed by `FUN_0093a270`; the action name and handler pointer remain for the following `FUN_00d59420` call, with the returned FortCheatManager class pointer supplied as its first argument/hidden `this` value to the downstream `FUN_00d47270` registry append. That append stores a two-word key constructed from the action name and the handler pointer in the class-owned array.
+
+This ties the MCP gameplay handler registrations (including `McpHeroAssignToBuilding`) to the `FortCheatManager` class registry in `/Script/FortniteGame`. The complete runtime lookup path that selects an entry and invokes its handler, and the HTTP/base-URL path that brings the incoming MCP operation to this dispatcher, remain unresolved.
+
+### Next targeted inspection
+
+Trace the class-owned registry's read/use side rather than continuing through generic class-construction internals. Search references to `DAT_0318c108` and inspect the functions that read the array fields at offsets `+0x178), `+0x17C), and `+0x180`. The goal is to find the runtime action-name lookup and handler invocation path that complements `FUN_00d47270)'s registration/write path.

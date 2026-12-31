@@ -642,3 +642,12 @@ Next click `FUN_00d0ab40(param_2, 1, 1)` in the Decompiler for `FUN_00d47270` an
 The owner supplied the first instructions of `FUN_00d47270`. The function pushes two `1` options and the action-name argument, preserves the registry object in ESI, sets ECX to the address of `local_8`, and calls `FUN_00d0ab40`. The constructor's two-word output is subsequently copied into the first two words of each 12-byte registry entry, with the supplied handler pointer in the third word. This confirms the registry key is constructed from the action name before being stored with the handler.
 
 Next inspect `FUN_0093a270`, called by the registration sequence with the handler pointer, action name, and `/Script/FortniteGame` module string. Determine what it resolves/returns before that value reaches the registry append wrapper.
+
+
+## Follow-up — 2026-12-31: FortCheatManager owns the gameplay MCP handler registry
+
+The owner supplied `FUN_0093a270`. It lazily invokes `FUN_00d507b0` to initialize `DAT_0318c108`, passing the package path supplied by its caller, class name `FortCheatManager`, a static storage address, registration function pointer, class size/flags, config name `Game`, and additional class metadata/constructor callbacks. In the observed registration sequence, the package path is `/Script/FortniteGame`. This is consistent with generated Unreal static-class initialization; `DAT_0318c108` is the resulting class object pointer/UClass-style metadata.
+
+The call-site stack arrangement leaves the action name and handler pointer for `FUN_00d59420), while the return value from `FUN_0093a270` is supplied as the first argument/hidden this value used by `FUN_00d47270). That function appends the two-word action-name key and handler pointer to the class-owned array. This identifies the owner of the registered `McpHeroAssignToBuilding` and adjacent gameplay MCP handler records as `FortCheatManager` in `/Script/FortniteGame`.
+
+The class registry's runtime read/lookup side remains unresolved, as does the upstream MCP HTTP request/base-URL path. Next search references to `DAT_0318c108` and inspect readers of the array fields at `+0x178), `+0x17C), and `+0x180` to find the name lookup and handler invocation path.
