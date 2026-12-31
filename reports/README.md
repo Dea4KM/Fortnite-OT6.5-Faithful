@@ -44,7 +44,10 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
+## Current investigation pointer — 2027-01-01
 
-## Next investigation
+The latest active work is FCB-015. The current Ghidra step is to inspect Listing inside `FUN_00da3580` around the call to `FUN_00d4cd90`, to reconcile the helper's register/stack argument mapping with the caller in `FUN_0091f790`. The reflected lookup and following virtual call are consistent with a ProcessEvent-style invocation, but the concrete virtual implementation, target object's class, and direct MCP-to-HTTP request edge remain unresolved.
 
-FCB-015's targeted Ghidra analysis now confirms LAB_0120cb20 as SetURL from its argument and destination dataflow, and traces HTTP subsystem initialization through FUN_0120e600 and its request factory. The runtime HTTP implementation selection and direct MCP-to-factory call edge remain unresolved. FCB-016's public-source research also documents a [OnlineSubsystemMcp.BaseServiceMcp] _p.pak redirect from a related OT6.5 build. The next Ghidra check is the References To list for FUN_0120e600; in parallel, validate the redirect on a disposable CL2870186 copy with a local HTTP logger. Do not contact retired production endpoints.
+FCB-016's local `BaseServiceMcp` redirect evidence comes from a related OT6.5 build; exact CL2870186 validation remains pending. Use a disposable client copy and a local HTTP logger only. Do not contact retired production endpoints.
+
+For the overall project status and phase checklist, see the [root README](../README.md). For the full technical record, see [FCB-015](../docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
