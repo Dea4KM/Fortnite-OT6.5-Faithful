@@ -779,3 +779,16 @@ The owner supplied `FUN_00d4cd90`, called by `FUN_00da3580`. It performs a name-
 This is consistent with a class-level reflected function-map lookup, with extended hierarchy/interface-like resolution and caching. Exact semantic names for the secondary maps, the array, and the gate remain unverified. It returns a function pointer or null. In combination with the `ScriptCore.cpp` missing-function diagnostic from `FUN_00da3580` and the call-site stack layout in `FUN_0091f790`, this supports the ProcessEvent-compatible interpretation for the subsequent virtual call at `+0xD0). The target object's actual class and concrete virtual method implementation are not yet established.
 
 Next inspect the Listing inside `FUN_00da3580` around its call to `FUN_00d4cd90` to reconcile the helper's register/stack arguments with the target object set in ECX by the original caller.
+
+
+## FCB-015 continuation — 2027-01-01: class-based reflected lookup confirmed
+
+The owner supplied Listing at FUN_00da3585–0x00da359d. The helper saves its incoming ECX object pointer in EBX, pushes the two stack-supplied name words and lookup flag 1, then replaces ECX with [EBX+0x0C] immediately before calling FUN_00d4cd90. The target object's +0x0C member is its class pointer in the UE4 UObject layout. Thus the underlying name lookup is performed against the target object's class metadata, not against the instance itself. The helper stores the returned pointer from EAX in ESI and tests it for null before continuing to its diagnostic path.
+
+Together with the caller Listing at FUN_0091f790, this resolves the prior ambiguity: the operation object is used as the target instance, its class pointer is used for reflected function lookup, and the returned reflected function pointer is then passed to that same instance's virtual method at vtable byte offset +0xD0. The first caller-pushed &local_34 remains on the stack for the virtual call as its parameter-frame argument. This is strongly consistent with UClass::FindFunctionByName followed by a ProcessEvent(UFunction*, Parameters)-compatible invocation. The exact recovered engine symbols are still inferred from the class layout, source diagnostic, and ABI pattern rather than present as recovered symbols in this binary.
+
+**Resolved:** the lookup target is the operation instance's class pointer ([EBX+0x0C]), not the instance pointer itself.
+
+**Still open:** the operation instance's concrete class, the concrete implementation at vtable slot +0xD0, any link to the separately analyzed FortCheatManager native-handler registry, the inbound MCP request parser, and the operation-to-WinINet request edge. This does not yet prove an HTTP send.
+
+**Next:** identify the operation instance/class at FUN_0091f790 and map its +0xD0 vtable implementation. Do not repeat the completed Listing inspection of FUN_00da3580.

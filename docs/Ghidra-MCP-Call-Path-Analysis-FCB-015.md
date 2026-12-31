@@ -1123,3 +1123,33 @@ The primary map is consistent with a class-owned reflected function map, with en
 Together with `FUN_00da3580` (which wraps this lookup and can emit the CoreUObject `ScriptCore.cpp` diagnostic `Failed to find function %s in %s`) and the caller Listing in `FUN_0091f790`, this further supports the interpretation that the MCP-associated operation path resolves a reflected function object, then passes that result and a parameter-frame pointer to the same target object's virtual slot `+0xD0`. That call remains a high-confidence `ProcessEvent(UFunction*, Parameters))-compatible invocation; the concrete vtable implementation and target object's class are not yet independently verified.
 
 **Next targeted inspection:** inspect the Listing for `FUN_00da3580` around its call to `FUN_00d4cd90`. The decompiler signatures show two explicit parameters for `FUN_00da3580`, while its caller also sets ECX to the target object and supplies an additional stack value (`&local_34`) that remains for the subsequent virtual call. Confirm the register/stack mapping at the helper call so we know whether the reflected lookup is performed against the target object's class or another object. Avoid naming the secondary lookup structures until that mapping is clear.
+
+
+## Follow-up — 2027-01-01: class-based function lookup confirmed from Listing
+
+The owner supplied Listing from FUN_00da3580 around its call to FUN_00d4cd90:
+
+    00da3585  PUSH 0x1
+    00da3587  PUSH dword ptr [ESP + Stack[0x8]]
+    00da358b  MOV  EBX,ECX
+    00da358d  PUSH dword ptr [ESP + Stack[0x4]]
+    00da3591  MOV  ECX,dword ptr [EBX + 0x0C]
+    00da3594  CALL FUN_00d4cd90
+    00da3599  MOV  ESI,EAX
+    00da359b  TEST ESI,ESI
+    00da359d  JNZ  LAB_00da36ba
+
+This resolves the register/stack ambiguity in the preceding decompiler-based note:
+
+- FUN_00da3580 receives the operation target object in ECX and saves it in EBX.
+- It then loads [EBX+0x0C] into ECX before calling FUN_00d4cd90. In the UE4 UObject layout, +0x0C is the object's class pointer; the lookup is therefore performed against the target object's class (UClass-like metadata), not against the instance as the lookup object's this.
+- The two stack values pushed by the helper are the two name words supplied by the caller (DAT_0318a424 / DAT_0318a428); it also passes 1 as the extended-lookup option. The returned EAX value is retained in ESI and tested for null before the diagnostic path.
+- At the original caller FUN_0091f790, the lookup result is then pushed, the original target object is restored to ECX, and the same object's virtual method at byte offset +0xD0 is invoked. The earlier-pushed &local_34 parameter-frame pointer remains on the stack for this call.
+
+The combined sequence is now strongly consistent with the normal Unreal pattern: resolve a reflected function by name through the object's class, then invoke it on the object using a ProcessEvent(UFunction*, Parameters)-compatible virtual method. The likely underlying lookup is UClass::FindFunctionByName; the wrapper's missing-function diagnostic in ScriptCore.cpp is consistent with a checked lookup such as FindFunctionChecked. These recovered API names remain source-pattern interpretations, not symbols proven by the target binary.
+
+**What this resolves:** the prior uncertainty about which object is searched. FUN_00d4cd90 is called with the target object's class pointer, while the subsequent +0xD0 virtual call is made on the original instance.
+
+**What remains open:** the concrete class of the target instance, the implementation behind its +0xD0 vtable slot, whether this reflected operation reaches the earlier FortCheatManager native-handler registry, and the connection from this operation path to HTTP request construction/send. This still does not establish the incoming network request parser.
+
+**Next targeted inspection:** identify the target instance/class used by FUN_0091f790, then resolve the implementation behind that instance's vtable slot +0xD0. The earlier proposed Listing check inside FUN_00da3580 is complete and should not be repeated.

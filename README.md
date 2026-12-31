@@ -62,8 +62,8 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 
 ## Open work before Phase 1 can close
 
-1. **Finish the reflected call-site argument check.** Inspect the Listing inside `FUN_00da3580` around its call to `FUN_00d4cd90`. The decompiler parameter display and caller stack setup need to be reconciled before naming the lookup context more precisely.
-2. **Trace the operation object and HTTP edge.** Identify the concrete implementation behind the `+0xD0` virtual call and follow the operation into request construction/transport. Do not equate reflected event invocation with a proven HTTP send.
+1. **Identify the operation object/class.** Trace the object passed through `FUN_0091f790` back to its creation/caller and establish its concrete class.
+2. **Resolve the `+0xD0` virtual implementation and HTTP edge.** Map the concrete method for the operation object's vtable slot `+0xD0`, then follow the operation into request construction/transport. Do not equate reflected event invocation with a proven HTTP send.
 3. **Verify local redirection on CL2870186.** Use a disposable copy, confirm the client sends only to `127.0.0.1`, and do not contact retired production endpoints.
 4. **Establish auth/profile bootstrap.** Determine the startup order and minimum identity, profile, catalog/version, and session responses required by the client.
 5. **Close the gameplay/server feasibility assessment.** Distinguish what the client contains from what would need to be implemented locally for actual missions.
@@ -116,4 +116,4 @@ No backend source tree exists yet. Add implementation directories only when Phas
 
 ## Current working checkpoint
 
-The immediate Ghidra task is the Listing around `FUN_00da3580` → `FUN_00d4cd90`. The existing work and all earlier results are retained in [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md) and [the scan/build chronology](docs/Scan-and-Build-Log.md). No previous analysis needs to be repeated just to continue.
+The reflected lookup context is now verified: `FUN_00da3580` passes the operation instance's class pointer (`[EBX+0x0C]`) to `FUN_00d4cd90`, and `FUN_0091f790` then dispatches the returned function on the same instance through its `+0xD0` virtual slot with a parameter frame. The immediate Ghidra task is to identify that target instance's concrete class and map its `+0xD0` implementation. The completed Listing check should not be repeated. The existing work and earlier results are retained in [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md) and [the scan/build chronology](docs/Scan-and-Build-Log.md).
