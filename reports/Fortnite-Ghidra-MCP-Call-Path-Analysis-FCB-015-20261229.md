@@ -635,3 +635,10 @@ Combined with the registration sequence that supplies `McpHeroAssignToBuilding` 
 This identifies the registration storage structure, but not the complete runtime lookup/dispatch path or the HTTP/base-URL path for MCP requests.
 
 Next click `FUN_00d0ab40(param_2, 1, 1)` in the Decompiler for `FUN_00d47270` and provide approximately 6–10 Listing instructions before and 3–5 after the call to confirm the output pointer and argument mapping.
+
+
+### Listing confirmation of the registration key
+
+The owner supplied the first instructions of `FUN_00d47270`. The function pushes two `1` options and the action-name argument, preserves the registry object in ESI, sets ECX to the address of `local_8`, and calls `FUN_00d0ab40`. The constructor's two-word output is subsequently copied into the first two words of each 12-byte registry entry, with the supplied handler pointer in the third word. This confirms the registry key is constructed from the action name before being stored with the handler.
+
+Next inspect `FUN_0093a270`, called by the registration sequence with the handler pointer, action name, and `/Script/FortniteGame` module string. Determine what it resolves/returns before that value reaches the registry append wrapper.

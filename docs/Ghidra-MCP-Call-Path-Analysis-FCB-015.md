@@ -869,3 +869,23 @@ We have now traced the named action handler to a registration path that appends 
 ### Next targeted inspection
 
 In the Decompiler for `FUN_00d47270`, click the call to `FUN_00d0ab40(param_2, 1, 1)` so Listing jumps to the actual call instruction. Supply approximately 6–10 instructions before and 3–5 after the call. We need to confirm which register/address receives the two-word name key (`local_8`, `local_4`) and verify the helper's argument mapping. Do not change any function prototypes yet.
+
+
+### Listing confirmation: FName-like key output location
+
+The owner supplied the first instructions of `FUN_00d47270`. They confirm the constructor call's output mapping:
+
+```asm
+00d47275  PUSH 0x1
+00d47277  PUSH 0x1
+00d47279  PUSH [ESP + 0x1C]
+00d4727D  MOV ESI,ECX
+00d4727F  LEA ECX,[ESP + 0x14] ; local_8
+00d47283  CALL FUN_00d0ab40
+```
+
+The registry object's hidden `this` pointer is preserved in ESI. The action-name argument is pushed for `FUN_00d0ab40`, while ECX is explicitly set to the address of `local_8`. Combined with the decompiler's subsequent writes of `local_8` and `local_4` into the first two words of the 12-byte entry, this confirms that the two-word constructor output is stored alongside the handler pointer. The pair is a name key constructed from the registered action string.
+
+### Next targeted inspection
+
+Inspect the decompiler output for `FUN_0093a270`, called by the registration sequence after pushing the handler pointer, action name, and module path `/Script/FortniteGame`. Its return value is then passed to the `FUN_00d59420` wrapper that reaches this registry append. Establish what `FUN_0093a270` resolves or returns; do not assume it is a UFunction or registry owner until its body confirms that.
