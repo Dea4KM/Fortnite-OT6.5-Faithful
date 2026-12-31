@@ -859,3 +859,18 @@ The full list explicitly includes `McpHeroAssignToBuilding` → `FUN_00A44130`, 
 **Unresolved:** FortCheatManager parent class and exact dynamic receiver class; implementation behind slot `+0xD0`; reflected operation to HTTP send edge; inbound MCP request parser.
 
 Next inspect the FortCheatManager class metadata/vtable setup or identify the implementation installed at vtable `+0xD0`. Do not continue treating `LAB_00962820` as a likely inheritance-discovery function.
+## FCB-015 continuation — 2027-01-01: FUN_00D507B0 class metadata construction
+
+The owner supplied the decompiler output for `FUN_00D507B0`, called by `FUN_0093A270` while lazily registering/accessing `FortCheatManager`. The body allocates one of two object sizes (`0x184` or `0x1D0`) according to a stack-resident flag, initializes a name-like value with `FUN_00D0AC30`, and obtains a class-like object through either `FUN_00D432B0(0)` or `FUN_00D436F0(0)`. Subsequent code treats the returned pointer as a class metadata object.
+
+The function invokes a callback from stack location `in_stack_00000034`; its result is treated as a class-like pointer. It compares that pointer to the newly obtained class object and calls the new class object's vtable slot at byte offset `+0x114`, passing null when they are equal or the callback result otherwise. This is structurally consistent with superclass/UStruct relationship initialization, but the exact virtual method name and exact callback argument mapping are not proven by this decompiler output alone. The class-like object also receives a value at word offset `0x1F` (byte offset `+0x7C`), then a virtual method at vtable byte offset `+0x04` is called. Later code branches on bit `0x04000000` in the second 32-bit word of the class-like object and may make a further virtual call at offset `+0x08`.
+
+The inferred prototype is demonstrably unreliable: `param_3` is typed as `code *`, is used as output storage for a class pointer, and is subsequently invoked as a function pointer. Other apparent function-pointer stack parameters are also rendered as `char`/undefined locals. Therefore argument names/types in the decompilation must not be used as authoritative ABI information.
+
+`FUN_0093A270`'s previously supplied FortCheatManager registration call includes `LAB_00962820` (already confirmed as the bulk native-handler registration callback), `LAB_00913540`, and several other callbacks. The result of the callback at `in_stack_00000034` is what is passed to the newly created class object's `+0x114` virtual method, making it a likely superclass accessor. However, the available output does not yet prove that this stack callback is `LAB_00913540`; the actual call-site argument layout is required.
+
+**Resolved:** the class metadata construction helper contains a class-like callback result followed by a virtual call at new-class vtable offset `+0x114`, consistent with superclass relationship setup.
+
+**Unresolved:** exact callback argument mapping and parent class; precise virtual method at `+0x114`; concrete class of the runtime receiver; target receiver's `+0xD0` implementation; HTTP request/send edge; inbound MCP request parser.
+
+Next inspect `LAB_00913540` in the decompiler as the likely class/superclass accessor. If needed, use Listing around the `FUN_00D507B0` call in `FUN_0093A270` to map the stack callback arguments. Do not assign the parent class from the current `FUN_00D507B0` prototype.
