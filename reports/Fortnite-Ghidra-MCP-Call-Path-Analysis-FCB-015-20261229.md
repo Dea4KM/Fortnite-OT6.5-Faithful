@@ -928,3 +928,14 @@ The earlier `/Script/Engine` lookup performed by `FUN_015AA7E0` and stored at ob
 **Unresolved:** intermediate class names and FortCheatManager parent; callback argument mapping in `FUN_00D507B0`; runtime target class and virtual slot `+0xD0`; HTTP request/send edge; incoming MCP request parser.
 
 Next verify class-construction callback argument roles and superclass metadata in Listing at the `FUN_0093A270` / `FUN_00D507B0` call site. The UObject base layer is reached; further constructor descent is not the priority.
+## FCB-015 correction/resolution — 2027-01-01: superclass callback is FUN_009548A0
+
+The owner supplied Listing for the `FUN_0093A270` FortCheatManager setup call to `FUN_00D507B0` at `0x0093A270–0x0093A2B7`. The 15 stack arguments are pushed in reverse order. Mapping from the call-entry stack offsets identifies `FUN_009548A0` at entry `ESP+0x34` (13th argument) and `LAB_00913540` at entry `ESP+0x28` (10th argument). In `FUN_00D507B0`, the callback at `in_stack_00000034` is invoked and its returned pointer is passed to the newly created class object's virtual slot `+0x114`. That callback therefore supplies the superclass/class-parent pointer. **The correct FortCheatManager superclass accessor is `FUN_009548A0`.**
+
+`LAB_00913540` is a different callback at `+0x28`. Its previously supplied body conditionally delegates to constructor-like `FUN_0083FF50`; that routine calls `FUN_015AA7E0`, which calls the UObject FObjectInitializer constructor path `FUN_00D9EC20`. This is consistent with the class-constructor callback role, not the superclass callback.
+
+This supersedes the earlier hypothesis that `LAB_00913540` might be the superclass accessor. The actual class-parent name is not yet known until `FUN_009548A0` is inspected.
+
+**Resolved:** argument mapping establishes `FUN_009548A0` as the parent-class accessor (stack offset `+0x34`) and `LAB_00913540` as a separate guarded constructor callback (`+0x28`).
+
+Next inspect `FUN_009548A0` decompiler output to identify the parent class metadata returned for FortCheatManager.

@@ -1331,3 +1331,34 @@ This is strong evidence that `FUN_00D9EC20` implements the `UObject(const FObjec
 **Still open:** identify the intermediate classes represented by `FUN_015AA7E0` and `FUN_0083FF50`; verify the callback argument slot in `FUN_00D507B0`; recover FortCheatManager's parent class by name; identify the runtime receiver's `+0xD0` implementation; trace reflected operation to HTTP construction/send; trace incoming MCP request parser.
 
 **Next targeted inspection:** stop descending through the constructor chain at this point: the UObject base layer is reached. The more useful next step is to verify the callback roles and parent-class metadata using Listing around the `FUN_00D507B0` call in `FUN_0093A270`, then inspect the relevant class metadata/vtable to resolve the receiver's `+0xD0` slot. Do not treat the `/Script/Engine` lookup value at `+0x20` as a superclass pointer without independent evidence.
+
+## Correction and resolution — 2027-01-01: superclass callback mapped to FUN_009548A0
+
+The owner supplied Listing for `FUN_0093A270`, including the full `FUN_00D507B0` setup call for `FortCheatManager` at `0x0093A270–0x0093A2B7`. The 15 stack arguments are pushed in reverse order. At callee entry, the mapping is:
+
+| Entry stack offset | Supplied value | Role indicated by the helper |
+|---|---|---|
+| `+0x04` | original package argument | package / outer namespace argument |
+| `+0x08` | `FortCheatManager` | class name |
+| `+0x0C` | `DAT_0318C108` | storage for the registered class pointer |
+| `+0x10` | `LAB_00962820` | native-handler registration callback |
+| `+0x14` | `0xA8` | class size argument |
+| `+0x18` | `0x10000000` | class flags argument |
+| `+0x1C`, `+0x20` | zero, zero | additional class metadata arguments |
+| `+0x24` | `Game` | config name |
+| `+0x28` | `LAB_00913540` | guarded constructor callback |
+| `+0x2C` | `FUN_00EEC AF0` | callback / metadata argument (exact role not assigned) |
+| `+0x30` | `FUN_01372E50` | callback / metadata argument (exact role not assigned) |
+| `+0x34` | `FUN_009548A0` | class-parent accessor callback |
+| `+0x38` | `FUN_0058F6D0` | callback / metadata argument (exact role not assigned) |
+| `+0x3C` | zero | final flag/argument |
+
+The raw listing's symbol at `+0x2C` is `FUN_00eecaf0` (spelled exactly without spaces); the table above abbreviates no symbol semantics. The mapping follows the 32-bit push order and the callee stack-relative name `in_stack_00000034`.
+
+In `FUN_00D507B0`, the callback at `in_stack_00000034` is invoked and its returned class-like pointer (`piVar4`) is passed to the newly created class object's vtable slot at byte offset `+0x114` (null is passed if the callback returns the same pointer as the class object). Therefore **`FUN_009548A0` is the superclass/class-parent accessor callback for `FortCheatManager`**, based on the observed argument mapping and use of its returned pointer.
+
+`LAB_00913540`, at entry stack offset `+0x28`, is a separate callback. Its supplied decompiler output shows that it conditionally calls `FUN_0083FF50(param_1)` when `*param_1 != 0`. `FUN_0083FF50` is constructor-like: it calls `FUN_015AA7E0` before writing its own vtable pointer, and the latter calls `FUN_00D9EC20`, which is identified by its embedded Unreal `UObject(const FObjectInitializer&)` diagnostic. This makes the `LAB_00913540` slot consistent with a constructor callback, not the superclass accessor.
+
+**Resolved:** the `FortCheatManager` superclass callback argument is `FUN_009548A0` (entry stack `+0x34`). The guarded constructor callback `LAB_00913540` is a separate argument at `+0x28`. The prior suggestion to inspect `LAB_00913540` as the superclass accessor is conclusively superseded.
+
+**Next targeted inspection:** inspect the decompiler output for `FUN_009548A0`. It should reveal the exact parent class metadata returned for `FortCheatManager`. This is now the direct next task; do not revisit `LAB_00913540` for superclass discovery.
