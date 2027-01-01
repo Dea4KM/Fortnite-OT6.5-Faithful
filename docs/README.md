@@ -41,7 +41,7 @@ For the project overview and current phase status, start at the [root README](..
 | FCB-014 | [Static-Analysis Tool Inventory](Static-Analysis-Tool-Inventory-FCB-014.md) | Tool inventory and later owner-confirmed Ghidra/JDK setup |
 | FCB-015 | [Ghidra MCP Call-Path Analysis](Ghidra-MCP-Call-Path-Analysis-FCB-015.md) | Reflected operation path, native binding, generic WinINet transport, bulk dataset review, and unresolved MCP-to-HTTP edge |
 | FCB-016 | [External OT6.5 Research and Local MCP Redirect](External-OT65-Research-FCB-016.md) | Public SDK cross-check, related-build redirect research, and exact-build test boundary |
-| FCB-017 | [Phase 1 Identity and Profile Bootstrap Deep-Dive](Phase1-Identity-Profile-Deep-Dive-FCB-017.md) | Targeted Ghidra export covering identity, backend-version, FortMcp, and profile bootstrap candidates; semantic review and private artifact upload pending |
+| FCB-017 | [Phase 1 Identity and Profile Bootstrap Deep-Dive](Phase1-Identity-Profile-Deep-Dive-FCB-017.md) | Uploaded and verified Ghidra deep-dive with selected semantic findings on identity grant payloads, backend-version negotiation, full/delta profile updates, and conditional MCP URL selection; startup order and transport remain unresolved |
 
 ## Chronology and evidence artifacts
 
