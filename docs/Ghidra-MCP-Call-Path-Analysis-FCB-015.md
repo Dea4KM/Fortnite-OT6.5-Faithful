@@ -1412,3 +1412,17 @@ The verified chain is therefore: `FortCheatManager` (`/Script/FortniteGame`) →
 **Still open:** exact class identities for the intermediate constructor layers; exact dynamic class of a runtime receiver beyond its FortCheatManager compatibility; implementation behind receiver vtable slot `+0xD0`; reflected operation to HTTP request construction/send; incoming MCP request parser.
 
 **Next targeted inspection:** with the class hierarchy now established, return to the operational dispatch question: identify the concrete implementation at the FortCheatManager-compatible receiver's vtable slot `+0xD0`, then trace the reflected operation toward the HTTP request object and WinINet transport. Do not spend further time on the superclass accessor unless a discrepancy appears.
+
+## Follow-up — 2027-01-01: FortCheatManager direct superclass identified as Engine.CheatManager
+
+The owner supplied the decompiler output for `FUN_019F6CB0`. It lazily calls `FUN_00D507B0` with class name `CheatManager`, class-pointer storage `DAT_0326A49C`, package/config metadata for `Engine`, and class callbacks, then returns `DAT_0326A49C`.
+
+The previously verified `FortCheatManager` class registration at `FUN_0093A270` passes `FUN_009548A0` in the callee-entry stack slot `+0x34`. `FUN_00D507B0` invokes that callback and passes its return value to the new class object's virtual slot `+0x114`, which is the observed parent-class relationship setup. `FUN_009548A0` calls `FUN_019F6CB0(L"/Script/Engine")`; the helper resolves `CheatManager` in the Engine package and returns the cached class pointer. Therefore the direct superclass is **`/Script/Engine.CheatManager`**, and the class relationship is `/Script/FortniteGame.FortCheatManager` → `/Script/Engine.CheatManager`.
+
+The constructor-like chain `LAB_00913540` → `FUN_0083FF50` → `FUN_015AA7E0` → `FUN_00D9EC20` remains useful evidence for construction, with the final routine identified as the UObject FObjectInitializer constructor path. The exact class identities of the two intermediate constructor-like layers remain unresolved.
+
+**Resolved:** `FortCheatManager` directly derives from Engine's `CheatManager`; the superclass accessor is `FUN_009548A0` → `FUN_019F6CB0` → `DAT_0326A49C`.
+
+**Still open:** exact intermediate constructor class names; exact dynamic class of a runtime receiver beyond its FortCheatManager compatibility; implementation behind receiver vtable slot `+0xD0`; reflected operation to HTTP request construction/send; incoming MCP request parser.
+
+**Next targeted inspection:** resume operational analysis. Identify the implementation behind the FortCheatManager-compatible receiver's virtual slot `+0xD0`, then trace the reflected operation toward HTTP request creation and WinINet transport. Do not spend further effort identifying the already-resolved superclass unless contradictory evidence appears.
