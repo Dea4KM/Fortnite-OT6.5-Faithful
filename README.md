@@ -11,7 +11,7 @@ An owner-supplied-client preservation project focused on restoring Fortnite OT6.
 | Review what happened, in order | [Scan and Build Log](docs/Scan-and-Build-Log.md) |
 | Find generated scan outputs | [Reports catalogue](reports/README.md) |
 | Find a PowerShell utility | [Tools catalogue](tools/README.md) |
-| Read the current MCP/Ghidra investigation | [FCB-015 dossier](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md) |
+| Read the current MCP/Ghidra investigation | [FCB-017 dossier](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md) |
 
 ## Project target
 
@@ -32,7 +32,7 @@ The project is tracked across five phases. Status below distinguishes research f
 
 | Phase | Scope | Current status |
 |---|---|---|
-| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — bulk Ghidra dataset reviewed; remaining closure gates still open** |
+| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — bulk Ghidra dataset reviewed; targeted identity/profile deep-dive export run; raw-output review and remaining closure gates still open** |
 | **2. Local Backend** | Local API/profile services, persistence, bootstrap routes | Not started |
 | **3. Client Integration** | Verified client configuration/redirect and local-service integration | Not started |
 | **4. Gameplay** | Mission hosting, game mode, AI, replication, objectives, and progression | Not started |
@@ -64,6 +64,8 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 
 **Phase 1 checkpoint — 2027-01-01:** the private bulk Ghidra dataset is now available for dataset-driven function and call-edge analysis. The review refined the reflected-operation receiver chain: the `+0xD0` target is a nested pointer loaded through `[param_1+0x18]+0xb6c`, not proven to be the outer FortCheatManager receiver. This is a clarification, not a Phase 1 closure. The historical ~80% figure remains a planning estimate and has not been recalculated. See [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md) and the [Scan and Build Log](docs/Scan-and-Build-Log.md).
 
+**FCB-017 checkpoint — 2027-01-01:** a second read-only Ghidra run completed its focused export: 15/15 function decompilations, 19/19 reference targets with cross-references, and 42 reference-context rows; Ghidra reported no program modifications. The selected targets cover identity operations, backend-version negotiation, FortMcp/McpProfile initialization, and catalog operations. The raw folder is not yet present in the private GitHub repository, so its function bodies have not been independently reviewed and no auth/profile startup order is claimed. See [FCB-017](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md).
+
 ## Open work before Phase 1 can close
 
 1. **Identify the operation object/class.** Trace the object passed through `FUN_0091f790` back to its creation/caller and establish its concrete class.
@@ -91,6 +93,7 @@ Fortnite-OT6.5-Faithful/
 │   ├── External-OT65-Research-*.md   # External redirect research (FCB-016)
 │   ├── FortniteServer-*.md           # Server feasibility investigation
 │   ├── Ghidra-MCP-*.md               # MCP call-path / HTTP analysis (FCB-015)
+│   ├── Phase1-*.md                  # Focused Phase 1 research records (including FCB-017)
 │   ├── MCP-Client-*.md               # Client service-contract research (FCB-013)
 │   ├── PAK-*.md                      # PAK listing, reader, extraction
 │   ├── Static-Analysis-*.md          # Tool inventory (FCB-014)
