@@ -1387,3 +1387,28 @@ This creates a prototype/ABI question rather than proving the callback's result.
 **Still open:** inspect `FUN_019F6CB0` and the Listing for `FUN_009548A0` to determine whether a class-like pointer is returned in `EAX`; identify the exact parent class; resolve the `FortCheatManager` dynamic receiver and its vtable `+0xD0` implementation; trace reflected operation to HTTP request construction/send; trace incoming MCP request parser.
 
 **Next targeted inspection:** inspect the decompiler output for `FUN_019F6CB0`. Also capture its call/return Listing in `FUN_009548A0` if the helper's return type does not make the pointer flow explicit. Do not equate `/Script/Engine` with a class named `Engine` without further evidence.
+
+## Follow-up — 2027-01-01: FortCheatManager superclass identified as Engine.CheatManager
+
+The owner supplied the decompiler output for `FUN_019F6CB0`:
+
+```cpp
+int FUN_019f6cb0(undefined4 param_1)
+{
+  if (DAT_0326a49c == 0) {
+    FUN_00d507b0(param_1,L"CheatManager",&DAT_0326a49c,&LAB_01a20020,0x5c,0x10000000,0,0,L"Engine",
+                 &LAB_019d6bf0,FUN_00eecaf0,FUN_01372e50,FUN_0058f990,FUN_0058f720,0);
+  }
+  return DAT_0326a49c;
+}
+```
+
+This resolves the superclass accessor result. `FUN_019F6CB0` lazily registers/obtains a class named `CheatManager` in the `/Script/Engine` package (the caller `FUN_009548A0` supplies that package path). It returns the cached class pointer `DAT_0326A49C`. Since the `FortCheatManager` class-registration helper invokes `FUN_009548A0` from its callback slot at callee-entry stack offset `+0x34` and passes the callback result to the newly created class object's virtual slot `+0x114`, the superclass of `FortCheatManager` is **`/Script/Engine.CheatManager`**.
+
+The verified chain is therefore: `FortCheatManager` (`/Script/FortniteGame`) → `CheatManager` (`/Script/Engine`). The intermediate constructor-like routines `FUN_0083FF50` and `FUN_015AA7E0` remain not yet mapped to exact class names; their call sequence down to `FUN_00D9EC20` demonstrates UObject construction but is not sufficient to rename those intermediate types.
+
+**Resolved:** `FortCheatManager`'s superclass is `CheatManager` from `/Script/Engine`, via callback `FUN_009548A0` → `FUN_019F6CB0` → cached class pointer `DAT_0326A49C`.
+
+**Still open:** exact class identities for the intermediate constructor layers; exact dynamic class of a runtime receiver beyond its FortCheatManager compatibility; implementation behind receiver vtable slot `+0xD0`; reflected operation to HTTP request construction/send; incoming MCP request parser.
+
+**Next targeted inspection:** with the class hierarchy now established, return to the operational dispatch question: identify the concrete implementation at the FortCheatManager-compatible receiver's vtable slot `+0xD0`, then trace the reflected operation toward the HTTP request object and WinINet transport. Do not spend further time on the superclass accessor unless a discrepancy appears.

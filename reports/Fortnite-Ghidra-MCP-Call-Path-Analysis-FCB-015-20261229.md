@@ -950,3 +950,16 @@ The owner supplied the decompiler output for `FUN_009548A0`, established by the 
 **Unresolved:** actual return value/ABI and exact parent class; receiver vtable `+0xD0` target; reflected operation-to-HTTP send edge; inbound MCP request parser.
 
 Next inspect `FUN_019F6CB0` decompiler output and, if needed, Listing for the wrapper's return path.
+## FCB-015 continuation — 2027-01-01: FortCheatManager parent class resolved
+
+The owner supplied `FUN_019F6CB0` decompiler output. It lazily invokes `FUN_00D507B0` with class name `CheatManager`, storage `DAT_0326A49C`, package/config metadata for `Engine`, and class callbacks, then returns `DAT_0326A49C`.
+
+The previously verified `FortCheatManager` setup call maps `FUN_009548A0` to callee-entry stack offset `+0x34`. `FUN_00D507B0` invokes that callback and passes its return value to the new class object's virtual method at `+0x114`, the class-parent assignment path. `FUN_009548A0` calls `FUN_019F6CB0(L"/Script/Engine")`. Therefore the parent-class accessor resolves `/Script/Engine.CheatManager`, and **`FortCheatManager` (`/Script/FortniteGame`) derives from `CheatManager` (`/Script/Engine`)**.
+
+The intermediate constructor-like routines `FUN_0083FF50` and `FUN_015AA7E0` are still not assigned exact class names. Their chain down to `FUN_00D9EC20` confirms the UObject FObjectInitializer constructor path but does not independently name those intermediate types.
+
+**Resolved:** direct superclass relationship: `FortCheatManager` → `CheatManager` (Engine package).
+
+**Unresolved:** exact intermediate constructor class names; dynamic runtime receiver class beyond FortCheatManager compatibility; concrete virtual slot `+0xD0` implementation; operation-to-HTTP send edge; incoming MCP request parser.
+
+Next return to the operational path: map the `+0xD0` vtable target and trace the reflected operation to HTTP request creation/send.
