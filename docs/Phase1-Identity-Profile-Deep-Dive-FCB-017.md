@@ -1,6 +1,6 @@
 # FCB-017 — Phase 1 Identity and Profile Bootstrap Deep-Dive Export
 
-**Status:** Ghidra export run successful; private-repository upload and semantic review pending.  
+**Status:** Raw export uploaded and independently verified in the private repository; selected identity, backend-version, profile-update, and MCP-routing functions/context semantically reviewed. Startup order and transport closure remain open.  
 **Run date:** 2027-01-01 (Tallinn local date).  
 **Export folder label:** `phase1-deepdive-20270101-223348`.  
 **Active client:** Main-root Fortnite OT6.5 client, UE 4.12.0 / CL 2870186 / x86.  
@@ -75,11 +75,81 @@ The output directory reported by Ghidra was the folder label above. The console 
 
 ## Evidence custody and upload status
 
-The raw export is intended for the private repository [Fortnite-OT65-Ghidra-Analysis](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis), not this public project repository.
+The raw export is stored in the private repository [Fortnite-OT65-Ghidra-Analysis](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis), under `phase1-deepdive-20270101-223348/`.
 
-At the time this dossier was written, the private repository's `main` branch was at commit `a88afd85a37add2bfebb5803754d6faa0b3aa04f`. Its root contained the earlier `phase1-targeted-export-20270101-214034` dataset but **did not contain** `phase1-deepdive-20270101-223348`. The current session did not have access to the local Windows staging folder, so the new export has not been uploaded or independently checked in GitHub. Do not treat the export as archived until that folder appears in the private repository and its tree is verified.
+**Upload verified on 2027-01-02:**
+- Private `main` commit: [`753f9e83717a0fe8f21eb5d6f444824a607255ab`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab).
+- The owner's local push output showed the local `HEAD` and remote `refs/heads/main` resolving to the same full commit SHA, and a clean `main...origin/main` working tree.
+- The GitHub commit was independently fetched and its changed-file list contained exactly 60 files: 15 function decompilations, 42 reference-context files, two CSV indexes, and `SUMMARY.txt`.
+- The commit reports 7,473 insertions and no deletions.
+- The export summary, both indexes, and selected function/reference-context contents were fetched from the private repository for review.
+- No proprietary executable, PAK, DLL, Ghidra project/database, save, credential, token, or personal absolute path was added to this public repository. Raw function exports remain private.
 
-No proprietary executable, PAK, DLL, Ghidra project/database, save, credential, token, or personal absolute path belongs in this public repository.
+**Historical status snapshot — 2027-01-01:** When this dossier was first created, the private repository was still at `a88afd85a37add2bfebb5803754d6faa0b3aa04f`, and the deep-dive folder was absent. The upload-pending statement and upload instructions below were accurate at that earlier checkpoint; they were superseded by the verified 2027-01-02 push above. This history is retained rather than erased.
+
+## Selected semantic review — 2027-01-02
+
+The following findings come from the uploaded decompilations and disassembly reference contexts. They are static observations; they do not establish that every branch executes during startup or that a corresponding server is still available.
+
+### Identity grant payload construction
+
+`FUN_01e1df90` assembles form-encoded identity grant bodies. Its observed branches include:
+- Epic password grant: `grant_type=password` with username and password fields.
+- Internal external-auth grant: `grant_type=external_auth`, `external_auth_type=internal`, and an external-auth token.
+- Authorization-code grant: `grant_type=authorization_code` with a code.
+- Exchange-code grant: `grant_type=exchange_code` with an exchange code.
+- Refresh-token grant: `grant_type=refresh_token` with a refresh token.
+- A further external-auth branch accepts an external-auth type and token.
+
+The function appends `&includePerms=true` to the constructed body. This establishes the helper's supported payload shapes, not which branch is used in a fresh launch, nor the order of CreateAccount, Login, RefreshAuth, and VerifyAuth.
+
+The selected reference contexts also confirm code references to the reflected names `OnlineIdentity.CreateAccount`, `OnlineIdentity.Login`, `OnlineIdentity.RefreshAuth`, and `OnlineIdentity.VerifyAuth`. Those xrefs identify call-site references; they do not establish a complete identity state machine or startup sequence.
+
+### Backend-version negotiation paths
+
+`FUN_01e2bdb0` is the `BaseServiceMcp.QueryBackendVersion` request path. It checks a readiness predicate, prepares a callback, builds an `application/json` request with a `Content-Type` header, and logs that it started the request "as application client."
+
+`FUN_020397d0` is the selected completion handler. Its diagnostic reports the MCP game backend branch, build number, and changelist consumed by the callback.
+
+`FUN_021bc870` is a separate `QueryGameBackendVersion` reflected-operation path. It lazily creates/caches a reflected function object and invokes a virtual method at slot `+0xF0`. The two operation names and paths should not be conflated. These observations do not reveal the active backend hostname or prove the exact HTTP transport edge.
+
+### Full and incremental profile processing
+
+`FUN_01ed8970` handles a full profile update. The decompilation reads profile JSON fields including `version`, `wipeNumber`, `stats`, `attributes`, and `items`; it traverses and resolves item data, updates profile-side structures, and logs completion/timing information. The code is consistent with rebuilding or replacing in-memory profile state from a full update.
+
+`FUN_01edaf20` handles incremental profile changes. Observed change types include:
+- `itemAdded` and `itemRemoved`;
+- `itemAttrChanged`;
+- `statModified`;
+- `itemQuantityChanged`.
+
+The handlers read fields such as `itemId`, `attributeName`, `attributeValue`, `name`, `value`, and `quantity`, update item/stat structures, and invoke profile or notification callbacks. This is evidence of client-side application of profile deltas. Neither function proves disk persistence or the design of a local save system.
+
+### McpProfile availability and object lookup
+
+`FUN_007a69a0` is identified by its embedded `UMyTownManager::InitializeManagerForProfile` diagnostic. It checks for the relevant game/profile objects, clears and registers delegate/callback handles when the profile is not yet available, and otherwise can log that it is "still no McpProfile." This demonstrates a profile-availability dependency in MyTownManager initialization; it does not identify which network request obtains the profile.
+
+`FUN_006fba90` is a constructor-like routine associated with `/Script/McpProfileSys` and creates several subobjects. `FUN_0070e290` references the same script module. This supports the presence of a dedicated profile-system module and constructor path, but not its full startup order.
+
+A prior exporter label described `FUN_00da4200` as a global UObject/context accessor. Inspection refines that: it validates a weak UObject reference's index/serial and object flags against the global object array, then returns the object or null. It is a weak-reference resolver, not itself proof of a global game-context accessor. `FUN_007a0db0` separately obtains an object through a caller object's virtual slot `+0x80` and verifies that the resolved object belongs to `/Script/FortniteGame`.
+
+### Profile-side MCP URL selection and reflected dispatch
+
+The reference context for `FUN_01ed6770` shows a conditional choice between `McpDedicatedServerCommandUrl` and `McpClientCommandUrl`. The branch tests a byte at an object reached through `[this+0xA4]` (offset `+0x3C)); the two branches pass different flag values to `FUN_00565c00` and then call `FUN_01ed6530`. The meaning of the flag and the runtime routing conditions remain unresolved.
+
+The reference context for `FUN_01edf970` shows the client URL key being prepared, a reflected function being resolved through `FUN_00da3580`, and a call through the receiver's virtual slot `+0xD0`. This is a second profile-side reflected-dispatch example. It does not identify the concrete receiver class or prove that this dispatch reaches the HTTP request/transport layer.
+
+The previously reviewed `FUN_0091f790` path likewise invokes virtual slot `+0xD0` after reflected-function lookup on a nested object. The receiver's concrete type and the MCP-operation-to-HTTP edge remain open.
+
+## Updated open questions
+
+1. What is the actual order and triggering condition for CreateAccount, Login, RefreshAuth, VerifyAuth, backend-version queries, and profile retrieval on a clean client start?
+2. Which request is the first unauthenticated bootstrap request, and what minimum response fields are required for each startup stage?
+3. What object/class receives the reflected calls at vtable slot `+0xD0`, and which concrete implementation does that slot resolve to?
+4. How do the reflected MCP dispatchers connect to HTTP request construction and the WinINet transport?
+5. What supplies the runtime values for the client and dedicated-server MCP base URLs?
+6. Which profile-update results are persisted, where, and by what client-side save mechanism? The inspected handlers alone show in-memory processing, not durable storage.
+7. Can a redirect be verified on the exact CL2870186 client using a disposable copy and a local-only HTTP logger?
 
 ## What this run does and does not establish
 
@@ -91,10 +161,11 @@ Earlier FCB-013/FCB-015 work already shows that some identity requests require a
 
 ## Next steps
 
-1. Upload the exact local export folder to the private analysis repository and verify the resulting commit/tree.
-2. Review the 15 decompilations and 42 reference contexts against the function/reference indexes.
-3. Record only source-supported request ordering, state preconditions, request fields, response handling, and profile bootstrap dependencies in a dated FCB-017 continuation.
-4. Keep the outstanding CL2870186 redirect test isolated to a disposable client copy and a local HTTP logger. No retired production endpoint should be contacted.
+1. Trace the concrete `+0xD0` receiver class/implementation and connect the reflected dispatcher to the HTTP request and WinINet send path.
+2. Establish the clean-start identity and profile request order, including the first unauthenticated bootstrap call and required response fields.
+3. Find the runtime source of the MCP client and dedicated-server base URL values.
+4. Determine whether and how the profile data handled by the full/delta update routines reaches durable local storage.
+5. Keep the exact-build CL2870186 redirect test isolated to a disposable client copy and a local HTTP logger. No retired production endpoint should be contacted.
 
 ## Related records
 
