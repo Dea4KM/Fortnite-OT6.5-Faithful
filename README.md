@@ -32,7 +32,7 @@ The project is tracked across five phases. Status below distinguishes research f
 
 | Phase | Scope | Current status |
 |---|---|---|
-| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — bulk Ghidra dataset reviewed; targeted identity/profile deep-dive export run; raw-output review and remaining closure gates still open** |
+| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — targeted identity/profile export uploaded and semantically reviewed in selected areas; identity ordering, MCP-to-HTTP transport, host selection, exact-build redirect, and gameplay feasibility remain open** |
 | **2. Local Backend** | Local API/profile services, persistence, bootstrap routes | Not started |
 | **3. Client Integration** | Verified client configuration/redirect and local-service integration | Not started |
 | **4. Gameplay** | Mission hosting, game mode, AI, replication, objectives, and progression | Not started |
@@ -55,6 +55,15 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 - `FUN_0091f790` performs a reflected-function lookup and then invokes the target object's virtual slot `+0xD0`. The call layout strongly matches `ProcessEvent(UFunction*, Parameters)`; the concrete vtable implementation and target object's class remain to be verified.
 - The direct connection from this Fortnite operation path to HTTP request construction/send remains unresolved.
 
+### Identity and profile behavior (FCB-017 static review)
+
+- `FUN_01e1df90` assembles form-encoded identity payloads for password, internal/external-auth, authorization-code, exchange-code, and refresh-token grant types, then appends `includePerms=true`. These branches do not establish which path executes at startup.
+- `FUN_01e2bdb0` builds an `application/json` `BaseServiceMcp.QueryBackendVersion` request and identifies it in its log as an application-client request. `FUN_020397d0` consumes backend branch/build/changelist information in the completion path. `QueryGameBackendVersion` is a separate reflected-operation path.
+- `FUN_01ed8970` processes full profile data including version, wipe number, stats, attributes, and items. `FUN_01edaf20` processes incremental changes for item add/remove, item attributes, stats, and item quantities. These routines show client-side in-memory profile processing, not durable disk persistence.
+- `UMyTownManager::InitializeManagerForProfile` waits for McpProfile availability through callback/delegate handles. This is a dependency observation, not proof of the profile-fetch request or its ordering.
+- Profile-side code conditionally selects `McpClientCommandUrl` or `McpDedicatedServerCommandUrl` and also contains a reflected call through virtual slot `+0xD0`. The branch meaning, receiver class, and connection to HTTP transport remain unresolved.
+- `FUN_00da4200` is a weak UObject-reference resolver; this refines the earlier broad exporter description. See [FCB-017](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md) for scope and limitations.
+
 ### HTTP and local redirect
 - The generic Unreal WinINet HTTP implementation, request URL storage/getter, SetURL path, verb setter, and ProcessRequest transport were identified.
 - The Fortnite MCP base hostname has **not** been identified.
@@ -64,14 +73,14 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 
 **Phase 1 checkpoint — 2027-01-01:** the private bulk Ghidra dataset is now available for dataset-driven function and call-edge analysis. The review refined the reflected-operation receiver chain: the `+0xD0` target is a nested pointer loaded through `[param_1+0x18]+0xb6c`, not proven to be the outer FortCheatManager receiver. This is a clarification, not a Phase 1 closure. The historical ~80% figure remains a planning estimate and has not been recalculated. See [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md) and the [Scan and Build Log](docs/Scan-and-Build-Log.md).
 
-**FCB-017 checkpoint — 2027-01-01:** a second read-only Ghidra run completed its focused export: 15/15 function decompilations, 19/19 reference targets with cross-references, and 42 reference-context rows; Ghidra reported no program modifications. The selected targets cover identity operations, backend-version negotiation, FortMcp/McpProfile initialization, and catalog operations. The raw folder is not yet present in the private GitHub repository, so its function bodies have not been independently reviewed and no auth/profile startup order is claimed. See [FCB-017](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md).
+**FCB-017 checkpoint — 2027-01-02:** the second read-only Ghidra export is now uploaded and verified in the private [Ghidra analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis) at commit [\`753f9e8\`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab). The commit contains 60 files: 15 function decompilations, 42 reference contexts, two indexes, and a summary (7,473 insertions). Selected review confirms identity grant-body variants, a BaseServiceMcp backend-version request/completion path, separate full and incremental profile-update handlers, profile-availability callbacks, and profile-side selection between client and dedicated-server MCP URL keys. These findings do not establish auth/profile startup order, the first unauthenticated request, the runtime base host, the concrete reflected-call receiver, durable local persistence, or the MCP-to-HTTP send edge. Raw decompilations remain private and are not copied into this repository. See [FCB-017](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md).
 
 ## Open work before Phase 1 can close
 
 1. **Identify the operation object/class.** Trace the object passed through `FUN_0091f790` back to its creation/caller and establish its concrete class.
 2. **Resolve the `+0xD0` virtual implementation and HTTP edge.** Map the concrete method for the operation object's vtable slot `+0xD0`, then follow the operation into request construction/transport. Do not equate reflected event invocation with a proven HTTP send.
 3. **Verify local redirection on CL2870186.** Use a disposable copy, confirm the client sends only to `127.0.0.1`, and do not contact retired production endpoints.
-4. **Establish auth/profile bootstrap.** Determine the startup order and minimum identity, profile, catalog/version, and session responses required by the client.
+4. **Establish auth/profile bootstrap.** Trace the clean-start order and triggers for identity, backend-version, profile, catalog, and session requests; identify the first unauthenticated call and the minimum response fields each stage requires.
 5. **Close the gameplay/server feasibility assessment.** Distinguish what the client contains from what would need to be implemented locally for actual missions.
 
 A working menu, login, profile response, or lobby is not proof of playable missions. API/profile emulation and authoritative gameplay simulation remain separate requirements.
