@@ -135,7 +135,7 @@ A prior exporter label described `FUN_00da4200` as a global UObject/context acce
 
 ### Profile-side MCP URL selection and reflected dispatch
 
-The reference context for `FUN_01ed6770` shows a conditional choice between `McpDedicatedServerCommandUrl` and `McpClientCommandUrl`. The branch tests a byte at an object reached through `[this+0xA4]` (offset `+0x3C)); the two branches pass different flag values to `FUN_00565c00` and then call `FUN_01ed6530`. The meaning of the flag and the runtime routing conditions remain unresolved.
+The reference context for `FUN_01ed6770` shows a conditional choice between `McpDedicatedServerCommandUrl` and `McpClientCommandUrl`. The branch tests a byte at offset `+0x3C` in the object referenced by `[this+0xA4]`. the two branches pass different flag values to `FUN_00565c00` and then call `FUN_01ed6530`. The meaning of the flag and the runtime routing conditions remain unresolved.
 
 The reference context for `FUN_01edf970` shows the client URL key being prepared, a reflected function being resolved through `FUN_00da3580`, and a call through the receiver's virtual slot `+0xD0`. This is a second profile-side reflected-dispatch example. It does not identify the concrete receiver class or prove that this dispatch reaches the HTTP request/transport layer.
 
@@ -151,13 +151,15 @@ The previously reviewed `FUN_0091f790` path likewise invokes virtual slot `+0xD0
 6. Which profile-update results are persisted, where, and by what client-side save mechanism? The inspected handlers alone show in-memory processing, not durable storage.
 7. Can a redirect be verified on the exact CL2870186 client using a disposable copy and a local-only HTTP logger?
 
-## What this run does and does not establish
+## What the export and selected review establish
 
-**Established by the run:** the selected 15 function addresses are defined and were successfully decompiled by the script; every one of the 19 selected reference targets had cross-references; 42 context rows were emitted; the Ghidra program was not modified.
+**Established by the Ghidra run and repository verification:** all 15 selected function targets were successfully decompiled; all 19 selected string/reference targets had cross-references; 42 reference-context rows were emitted; Ghidra reported no program modifications; and the 60-file raw export was pushed and verified at the private commit recorded above.
 
-**Not established by the run:** the order of CreateAccount/Login/RefreshAuth/VerifyAuth; the initial unauthenticated bootstrap request; the minimum profile/catalog/backend-version response set; the FortMcp/McpProfile initialization order; which operation owns or supplies the base MCP host; the exact MCP-operation-to-HTTP send edge; or runtime behavior on the local client.
+**Established by the selected static review:** the examined code contains several identity grant-body formats, a BaseServiceMcp backend-version request/completion path, separate full and incremental profile update handlers, a MyTownManager dependency on McpProfile availability, and profile-side conditional selection between client and dedicated-server MCP URL keys. A profile-side reflected dispatcher also invokes a receiver's virtual slot +0xD0. The earlier object-flow analysis still shows the corresponding FUN_0091f790 receiver is a nested pointer, not proven to be the outer FortCheatManager handler object.
 
-Earlier FCB-013/FCB-015 work already shows that some identity requests require an authenticated user and that separate request builders exist. Those observations must not be collapsed into a complete startup sequence without reviewing the new function bodies and reference contexts.
+**Not established:** the order or startup triggers of CreateAccount/Login/RefreshAuth/VerifyAuth; the first unauthenticated bootstrap request; the minimum profile/catalog/backend-version/session response set; the complete FortMcp/McpProfile initialization sequence; the runtime source/value of the MCP base URLs; the concrete receiver class and implementation at virtual slot +0xD0; a complete MCP-operation-to-HTTP/WinINet send edge; durable local profile persistence; or runtime behavior on the local client.
+
+The xref presence of a reflected operation name is not proof of when that operation is called. The profile update handlers demonstrate client-side state processing, not by themselves a persistent save format. No game execution, live network request, redirect test, or external-service test was performed during this export/review.
 
 ## Next steps
 
