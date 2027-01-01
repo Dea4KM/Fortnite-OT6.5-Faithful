@@ -1426,3 +1426,59 @@ The constructor-like chain `LAB_00913540` → `FUN_0083FF50` → `FUN_015AA7E0` 
 **Still open:** exact intermediate constructor class names; exact dynamic class of a runtime receiver beyond its FortCheatManager compatibility; implementation behind receiver vtable slot `+0xD0`; reflected operation to HTTP request construction/send; incoming MCP request parser.
 
 **Next targeted inspection:** resume operational analysis. Identify the implementation behind the FortCheatManager-compatible receiver's virtual slot `+0xD0`, then trace the reflected operation toward HTTP request creation and WinINet transport. Do not spend further effort identifying the already-resolved superclass unless contradictory evidence appears.
+
+
+## Follow-up — 2027-01-01: bulk Ghidra dataset audit and reflected receiver chain refinement
+
+The owner created a separate private repository containing a bulk Ghidra export for the pinned main-root client. The private dataset's initial commit is `0cfda289f1da757bb121629be679e61402119df4`. Its manifest and repository tree were independently checked during this review.
+
+### Dataset coverage and limits
+
+The private export contains:
+- 98,059 function-index rows, with entry address, Ghidra name, body size, signature, external flag, and thunk flag.
+- 743,767 direct call-edge rows across 17 CSV parts.
+- 472 individual decompiler/listing text exports.
+- 28 seed-resolution rows: 24 `FOUND` and 4 `NOT_FOUND`.
+
+All 743,767 call-edge rows in the exported parts were marked `resolved_function=true`. This describes the exporter's resolution flag for direct call-edge destinations; it does not mean that virtual calls, function-pointer calls, Unreal reflection, or runtime dispatch have been resolved. The 472 individual TXT files are a selected subset, not a complete decompilation of all 98,059 indexed functions.
+
+The four `NOT_FOUND` seeds are not all missing code:
+- `00962820` is the native-handler registration callback label `LAB_00962820`.
+- `0120a5a0` is the ProcessRequest implementation label `LAB_0120a5a0`.
+- `0120cb20` is the SetURL implementation label `LAB_0120cb20`.
+- `0120c8a0` is the SetContentAsString implementation label `LAB_0120c8a0`.
+
+These entries need label/listing context rather than treatment as ordinary function-index rows. The export includes label-context handling for this reason.
+
+### Reflected operation receiver refinement
+
+The exported decompilation for `FUN_00864400` makes the object flow more precise. The function loads:
+
+```cpp
+iVar1 = *(int *)(*(int *)(param_1 + 0x18) + 0xb6c);
+```
+
+It later calls `FUN_0091f790`. The corresponding Listing at the call site sets `ECX=ESI`, where ESI contains that loaded `iVar1`, immediately before the call. Therefore the hidden this/receiver passed to `FUN_0091f790` is the nested pointer obtained through `[param_1+0x18]+0xb6c`, not simply the outer object passed to `FUN_00864400`.
+
+This refines the earlier description of the `+0xD0` dispatch target: the target object is **not established as the FortCheatManager instance itself**. The outer handler is on the registered `McpHeroAssignToBuilding` / `FortCheatManager` native-function path, but the concrete class and semantic identity of the nested receiver remain unresolved.
+
+Inside `FUN_0091f790`, the code performs the two-word reflected-function lookup through `FUN_00da3580), pushes the returned function pointer and prepared parameter data, then calls the nested receiver's vtable slot `+0xD0`. The call pattern remains strongly consistent with `UObject::ProcessEvent(UFunction*, Parameters)`; the concrete vtable implementation and runtime class have not been independently recovered.
+
+The exported function index also confirms a second direct caller of `FUN_0091f790`, `FUN_007b1b40` at call site `0x007b1de0`. Its selected decompilation is included in the next targeted export scope rather than inferred from the call graph alone.
+
+### HTTP consumer classification boundary
+
+The direct-call index shows many references to the generic HTTP subsystem accessor `FUN_01205580`. One previously inspected caller, `FUN_01480040`, is AnalyticsET and is not Fortnite MCP/profile traffic. Other callers must be classified individually; sharing the HTTP accessor does not make them MCP requests.
+
+Existing FCB-015 evidence still establishes the generic WinINet request, SetURL, ProcessRequest, request factory, and URL parsing path. No new direct edge from the reflected `AssignWorkerToBuilding` or `ConsumeItems` operation to a specific HTTP request instance has yet been established. The MCP `BaseServiceMcp` base URL source also remains unresolved. The incoming MCP request parser remains a separate open question.
+
+### Next targeted action
+
+Use the targeted Ghidra exporter to collect:
+1. the full `FUN_007b1b40` caller and all selected MCP operation functions;
+2. every function that references the two MCP URL-key globals and reflected operation-name globals;
+3. all direct callers of the HTTP subsystem accessors, request factory, and WinINet transport;
+4. defined-string references for BaseServiceMcp, identity/auth, profile, catalog, session, and notification services;
+5. the four LAB_ label instruction contexts.
+
+Do not infer that every HTTP accessor caller is MCP. Classify consumers from their source markers, strings, call-site arguments, and request data flow. No client was launched and no production service was contacted during this dataset review.
