@@ -46,8 +46,8 @@ Use the corresponding FCB dossier in `docs/` for interpretation and limitations;
 
 ## Current investigation pointer — 2027-01-01
 
-The latest active work is FCB-015. The current Ghidra step is to inspect Listing inside `FUN_00da3580` around the call to `FUN_00d4cd90`, to reconcile the helper's register/stack argument mapping with the caller in `FUN_0091f790`. The reflected lookup and following virtual call are consistent with a ProcessEvent-style invocation, but the concrete virtual implementation, target object's class, and direct MCP-to-HTTP request edge remain unresolved.
+The latest active work is FCB-017. A read-only Ghidra deep-dive export completed for 15 function targets and 19 reflected/string reference targets, producing 42 reference-context rows. The raw output is intended for the private [Ghidra analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis); it was not present there at the time of this update, so the function bodies have not yet been reviewed. No generated raw export is archived in this public reports folder.
 
-FCB-016's local `BaseServiceMcp` redirect evidence comes from a related OT6.5 build; exact CL2870186 validation remains pending. Use a disposable client copy and a local HTTP logger only. Do not contact retired production endpoints.
+FCB-015's MCP operation-to-HTTP call edge and the concrete target vtable implementation remain open. FCB-016's local `BaseServiceMcp` redirect evidence comes from a related OT6.5 build; exact CL2870186 validation remains pending. Use a disposable client copy and a local HTTP logger only. Do not contact retired production endpoints.
 
-For the overall project status and phase checklist, see the [root README](../README.md). For the full technical record, see [FCB-015](../docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
+For the overall project status and phase checklist, see the [root README](../README.md). For the current deep-dive run record, see [FCB-017](../docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md), and for the earlier call-path evidence see [FCB-015](../docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
