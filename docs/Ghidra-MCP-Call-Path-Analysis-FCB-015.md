@@ -1285,3 +1285,27 @@ The constructor also performs one-time initialization guarded by `DAT_031889FC`,
 **Still open:** confirm that `LAB_00913540` occupies the class-constructor callback slot in `FUN_00D507B0`; inspect `FUN_015AA7E0` to identify its base class; map the parent-class accessor callback separately; identify the runtime receiver class and implementation of its `+0xD0` slot; trace the reflected operation to HTTP request construction/send; trace the incoming MCP request parser.
 
 **Next targeted inspection:** inspect the decompiler output for `FUN_015AA7E0`. It is the function called before `FUN_0083FF50` installs `PTR_FUN_027B8FAC` and is the best next lead for identifying the parent class. If the returned class name is not obvious from that function, then inspect its vtable/global references and verify the constructor callback argument position in Listing at the `FUN_00D507B0` call.
+
+## Follow-up — 2027-01-01: constructor chain extends through FUN_015AA7E0
+
+The owner supplied the decompiler output for `FUN_015AA7E0`, called by `FUN_0083FF50` before that function installs its own vtable pointer. The relevant sequence is:
+
+```cpp
+FUN_00d9ec20(param_2);
+*param_1 = &PTR_FUN_02c1a34c;
+// initialize fields
+uVar1 = FUN_019f3750(L"/Script/Engine");
+param_1[8] = uVar1;
+```
+
+This extends the constructor-like chain by one level: `LAB_00913540` conditionally calls `FUN_0083FF50`; `FUN_0083FF50` calls `FUN_015AA7E0`; and `FUN_015AA7E0` calls `FUN_00D9EC20` before writing `PTR_FUN_02C1A34C` as its own vtable pointer and initializing its fields. This is consistent with successive constructor/base-constructor calls, but exact C++ class names and inheritance edges are not recovered from these decompiler outputs alone.
+
+`FUN_015AA7E0` obtains a value from `FUN_019F3750(L"/Script/Engine")` and stores it in `param_1[8]` (byte offset `+0x20`). This establishes an association with the `/Script/Engine` package lookup, not that the value is the parent class. The helper's return semantics and the field's semantic name remain unknown.
+
+Observed field initialization includes: `param_1[8] = 0` before the package lookup; bit-clears in `param_1[9]` using masks `0xFFFFFFFB` and `0xFFFFFFFD`; zeroing `param_1[0xF]` through `param_1[0x14]`; constants `0x41B80000`, `0x41A80000`, `0x461C4000`, and `0x41F00000` written to indices `0x0B`, `0x0C`, `0x0A`, and `0x0D`; and byte value `2` written at `param_1[0x0E]`. These are preserved as raw observations rather than assigning unverified property names.
+
+**Resolved:** `FUN_015AA7E0` is constructor-like and calls `FUN_00D9EC20` before installing `PTR_FUN_02C1A34C`; it then performs an Engine-package lookup through `FUN_019F3750` and stores the result at offset `+0x20`.
+
+**Still open:** identify `FUN_00D9EC20` and its vtable; determine whether the constructor sequence corresponds to a particular class inheritance chain; identify the callback slot in `FUN_00D507B0`; verify the FortCheatManager parent class; map the receiver's `+0xD0` implementation; trace reflected operation to HTTP construction/send; trace incoming MCP request parser.
+
+**Next targeted inspection:** inspect `FUN_00D9EC20` decompiler output. It is the next constructor called before `FUN_015AA7E0` installs its own vtable pointer. Avoid interpreting the `/Script/Engine` lookup result as a superclass until `FUN_019F3750` and the member field are understood.

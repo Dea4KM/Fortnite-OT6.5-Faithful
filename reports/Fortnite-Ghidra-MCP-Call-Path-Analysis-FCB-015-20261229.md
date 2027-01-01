@@ -900,3 +900,16 @@ Because `LAB_00913540` delegates to this routine, it is likely a guarded constru
 **Unresolved:** verify `LAB_00913540`'s exact constructor callback slot; identify the class/base represented by `FUN_015AA7E0`; identify the separate superclass accessor; map the receiver's runtime class and virtual slot `+0xD0`; trace the MCP operation to HTTP send; locate the incoming request parser.
 
 Next inspect `FUN_015AA7E0` decompiler output. If its body does not reveal the parent class, inspect its vtable/global references and confirm the callback slot from the `FUN_00D507B0` caller Listing.
+## FCB-015 continuation — 2027-01-01: FUN_015AA7E0 constructor layer
+
+The owner supplied `FUN_015AA7E0` decompiler output. This function calls `FUN_00D9EC20(param_2)` first, writes `PTR_FUN_02C1A34C` into the instance's first word (vtable pointer), then zeroes/sets member fields. It calls `FUN_019F3750(L"/Script/Engine")` and stores the returned value at `param_1[8]`, byte offset `+0x20`.
+
+The constructor chain is now: `LAB_00913540` (guarded thunk) → `FUN_0083FF50` → `FUN_015AA7E0` → `FUN_00D9EC20`. Both known constructor-like helpers call the next function before installing their own vtable pointer. This is consistent with a series of base-to-derived constructor stages. The exact class names and formal inheritance edges remain unproven.
+
+The `/Script/Engine` string is passed to `FUN_019F3750`, but the return value is not yet identified; its storage at `+0x20` is not sufficient to call it a superclass pointer. The function also updates bits in `param_1[9]`, zeroes indices `0x0F`–`0x14`, writes constants `0x41B80000`, `0x41A80000`, `0x461C4000`, and `0x41F00000` to indices `0x0B`, `0x0C`, `0x0A`, and `0x0D`, and writes byte `2` at index `0x0E`. These values are recorded without guessing property semantics.
+
+**Resolved:** one more constructor-like layer identified, with `FUN_00D9EC20` now the next parent-constructor candidate; `/Script/Engine` lookup observed at field offset `+0x20`, semantic role unknown.
+
+**Unresolved:** identify `FUN_00D9EC20`/its vtable; exact class inheritance and callback slot mapping; FortCheatManager superclass; receiver vtable `+0xD0`; HTTP send edge; inbound MCP request parser.
+
+Next inspect `FUN_00D9EC20` decompiler output.
