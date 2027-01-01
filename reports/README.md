@@ -44,10 +44,12 @@ The corresponding entry in `docs/Scan-and-Build-Log.md` should link to the repor
 
 Use the corresponding FCB dossier in `docs/` for interpretation and limitations; the generated report is the raw scan record.
 
-## Current investigation pointer — 2027-01-01
+## Current investigation pointer — 2027-01-02
 
-The latest active work is FCB-017. A read-only Ghidra deep-dive export completed for 15 function targets and 19 reflected/string reference targets, producing 42 reference-context rows. The raw output is intended for the private [Ghidra analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis); it was not present there at the time of this update, so the function bodies have not yet been reviewed. No generated raw export is archived in this public reports folder.
+FCB-017's focused Ghidra export has been uploaded and verified in the private [Ghidra analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis) at commit [`753f9e8`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab). The commit contains 60 files: 15 function decompilations, 42 reference-context files, two indexes, and a summary. Selected function bodies and contexts have now been reviewed and the behavior-level findings are recorded in the [FCB-017 dossier](../docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md).
 
-FCB-015's MCP operation-to-HTTP call edge and the concrete target vtable implementation remain open. FCB-016's local `BaseServiceMcp` redirect evidence comes from a related OT6.5 build; exact CL2870186 validation remains pending. Use a disposable client copy and a local HTTP logger only. Do not contact retired production endpoints.
+The selected review identifies identity grant-body variants, a BaseServiceMcp backend-version request/completion path, separate full and incremental profile-update handlers, McpProfile availability callbacks, and profile-side conditional selection of client versus dedicated-server MCP URL keys. It does **not** establish startup order, the first unauthenticated bootstrap request, runtime MCP host values, concrete `+0xD0` receiver/implementation, a proven MCP-to-HTTP send edge, or durable local persistence.
 
-For the overall project status and phase checklist, see the [root README](../README.md). For the current deep-dive run record, see [FCB-017](../docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md), and for the earlier call-path evidence see [FCB-015](../docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
+The raw decompilations remain private and are not archived in this public reports directory. FCB-015's transport edge and FCB-016's exact-build CL2870186 redirect validation remain open. Any redirect test must use a disposable client copy and a local-only HTTP logger; do not contact retired production endpoints.
+
+For the overall project status and phase checklist, see the [root README](../README.md). For the selected identity/profile analysis and limitations, see [FCB-017](../docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md), and for earlier call-path evidence see [FCB-015](../docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md).
