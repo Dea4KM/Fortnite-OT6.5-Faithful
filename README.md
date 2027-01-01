@@ -32,7 +32,7 @@ The project is tracked across five phases. Status below distinguishes research f
 
 | Phase | Scope | Current status |
 |---|---|---|
-| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — approximately 80% working estimate** |
+| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — bulk Ghidra dataset reviewed; remaining closure gates still open** |
 | **2. Local Backend** | Local API/profile services, persistence, bootstrap routes | Not started |
 | **3. Client Integration** | Verified client configuration/redirect and local-service integration | Not started |
 | **4. Gameplay** | Mission hosting, game mode, AI, replication, objectives, and progression | Not started |
@@ -59,6 +59,10 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 - The generic Unreal WinINet HTTP implementation, request URL storage/getter, SetURL path, verb setter, and ProcessRequest transport were identified.
 - The Fortnite MCP base hostname has **not** been identified.
 - FCB-016 documents a local `OnlineSubsystemMcp.BaseServiceMcp` redirect used by a related OT6.5 build. It has **not** been validated on the exact CL2870186 target. Any test must use a disposable client copy and a local HTTP logger only.
+
+
+
+**Phase 1 checkpoint — 2027-01-01:** the private bulk Ghidra dataset is now available for dataset-driven function and call-edge analysis. The review refined the reflected-operation receiver chain: the `+0xD0` target is a nested pointer loaded through `[param_1+0x18]+0xb6c`, not proven to be the outer FortCheatManager receiver. This is a clarification, not a Phase 1 closure. The historical ~80% figure remains a planning estimate and has not been recalculated. See [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md) and the [Scan and Build Log](docs/Scan-and-Build-Log.md).
 
 ## Open work before Phase 1 can close
 
