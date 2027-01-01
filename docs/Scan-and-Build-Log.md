@@ -1439,3 +1439,58 @@ The owner ran the read-only Ghidra script against the existing imported target p
 **Unresolved questions / next step:** Upload the exact export folder to the private analysis repository, verify the GitHub tree and commit, then review the 15 decompilations and 42 contexts. Add a dated FCB-017 continuation with behavior-level findings only after inspecting the raw output. No runtime, redirect, or external-service test was performed.
 
 **Related files:** [FCB-017 dossier](Phase1-Identity-Profile-Deep-Dive-FCB-017.md); [private raw analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis).
+
+### 2027-01-02 — FCB-017: Private export upload verification and semantic review
+
+**Type:** Artifact verification / Static-analysis review  
+**Status:** Upload verified; selected semantic review completed; Phase 1 remains active  
+**Goal:** Verify archival of the 2027-01-01 focused Ghidra export and record source-supported identity, backend-version, profile-update, and profile-side MCP routing findings.  
+**Client/build identity:** Main-root Fortnite OT6.5 client, UE 4.12.0 / CL 2870186 / x86; language `x86:LE:32:default`.  
+**Tools and versions:** Ghidra 12.2; Amazon Corretto OpenJDK 25.0.5.1; `OT65_Phase1_DeepDiveExport.java`; Git client used by the owner; GitHub repository commit/tree verification.  
+**Local verification time:** 2027-01-02, approximately 01:16 EET (Tallinn).
+
+**Procedure**
+
+The owner committed the staged `phase1-deepdive-20270101-223348` export in the private analysis clone and pushed `main` to `origin`. The owner compared the local `HEAD` SHA with the remote `refs/heads/main` SHA and supplied the command output. The public project review then fetched the private GitHub commit and inspected the changed-file listing, summary, both indexes, selected decompilations, and corresponding reference contexts.
+
+Reproducible verification commands (run from PowerShell; replace the placeholder with the local staging clone path):
+```powershell
+git -C <staging-clone> diff --cached --check
+git -C <staging-clone> commit -m "Add Phase 1 deep-dive Ghidra export"
+git -C <staging-clone> push origin main
+$local = (git -C <staging-clone> rev-parse HEAD).Trim()
+$remote = ((git -C <staging-clone> ls-remote origin refs/heads/main) -split '\s+')[0]
+$local -eq $remote
+git -C <staging-clone> status -sb
+```
+
+**Results — upload and integrity**
+- Private repository: [`Dea4KM/Fortnite-OT65-Ghidra-Analysis`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis).
+- Verified commit: [`753f9e83717a0fe8f21eb5d6f444824a607255ab`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab), message `Add Phase 1 deep-dive Ghidra export`.
+- The owner's local and remote branch SHA values matched exactly; the supplied status was `## main...origin/main`.
+- The GitHub commit lists 60 added files and 7,473 insertions: 15 function decompilations, 42 reference-context files, two CSV indexes, and `SUMMARY.txt`.
+- The export summary reports 15/15 function decompilations successful, 19/19 reference targets with xrefs, 42 context rows, and no Ghidra program modifications.
+- Raw function exports remain in the private repository. No game executable, PAK, DLL, Ghidra database, save, credential, token, or personal absolute path was added to the public repository.
+
+**Results — selected semantic findings**
+- `FUN_01e1df90` constructs form-encoded identity payloads for password, internal/external-auth, authorization-code, exchange-code, and refresh-token grant types; it appends `includePerms=true`. These branches do not reveal which grant is selected on startup.
+- Reference contexts confirm code references to `OnlineIdentity.CreateAccount`, `OnlineIdentity.Login`, `OnlineIdentity.RefreshAuth`, and `OnlineIdentity.VerifyAuth`. The xrefs do not establish request ordering or the complete authentication state machine.
+- `FUN_01e2bdb0` is the `BaseServiceMcp.QueryBackendVersion` request path. It prepares a callback and an `application/json` request with a `Content-Type` header; its diagnostic describes the request as an application-client request. `FUN_020397d0` is the completion handler and logs backend branch, build, and changelist data. `FUN_021bc870` is a distinct reflected `QueryGameBackendVersion` path.
+- `FUN_01ed8970` processes full profile data containing `version`, `wipeNumber`, `stats`, `attributes`, and `items`. `FUN_01edaf20` processes incremental profile changes: `itemAdded`, `itemRemoved`, `itemAttrChanged`, `statModified`, and `itemQuantityChanged`. These are client-side profile-state handlers; this evidence does not establish durable disk persistence.
+- `FUN_007a69a0` corresponds to `UMyTownManager::InitializeManagerForProfile` and waits for McpProfile availability using callback/delegate handles. This is a profile-availability dependency, not proof of the profile-fetch request.
+- Profile-side `FUN_01ed6770` conditionally prepares either `McpDedicatedServerCommandUrl` or `McpClientCommandUrl`, based on a flag read from an object at offset `+0x3C`, then calls `FUN_01ed6530`. The flag's meaning and runtime route semantics are unknown.
+- Profile-side `FUN_01edf970` prepares `McpClientCommandUrl`, resolves a reflected function, and invokes a receiver's virtual slot `+0xD0`. This is another reflected-dispatch path, but it does not identify the concrete receiver or prove a connection to HTTP transport.
+- `FUN_00da4200` was initially labeled as a global UObject/context accessor by the export plan. The decompilation instead validates and resolves a weak UObject reference against the global object array. The semantic description is refined to **weak UObject-reference resolver**.
+
+**Interpretation**
+
+The export now provides concrete evidence for identity grant-body formats, backend-version request/completion handling, full and incremental profile update processing, a profile-availability dependency, and a profile-side client-versus-dedicated MCP URL selection branch. This narrows the research questions but does not produce a verified startup sequence or working local backend contract.
+
+**Unresolved questions / next step**
+- Determine clean-start ordering and triggers for identity, backend-version, profile, catalog, and session operations; identify the first unauthenticated bootstrap call and required response fields.
+- Resolve the concrete receiver class and implementation for virtual slot `+0xD0`, then trace the reflected operation through HTTP construction to WinINet transport.
+- Identify the source of runtime client/dedicated MCP base URL values.
+- Determine whether and how the profile update handlers feed durable local storage.
+- Validate a redirect on the exact CL2870186 build using a disposable client copy and a local-only HTTP logger. No retired production endpoint should be contacted.
+
+**Related commits and files:** [Private raw export commit](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab); [FCB-017 dossier](Phase1-Identity-Profile-Deep-Dive-FCB-017.md); [project overview](../README.md).
