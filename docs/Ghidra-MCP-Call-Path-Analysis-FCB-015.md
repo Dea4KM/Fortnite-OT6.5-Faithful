@@ -1347,7 +1347,7 @@ The owner supplied Listing for `FUN_0093A270`, including the full `FUN_00D507B0`
 | `+0x1C`, `+0x20` | zero, zero | additional class metadata arguments |
 | `+0x24` | `Game` | config name |
 | `+0x28` | `LAB_00913540` | guarded constructor callback |
-| `+0x2C` | `FUN_00EEC AF0` | callback / metadata argument (exact role not assigned) |
+| `+0x2C` | `FUN_00EECAF0` | callback / metadata argument (exact role not assigned) |
 | `+0x30` | `FUN_01372E50` | callback / metadata argument (exact role not assigned) |
 | `+0x34` | `FUN_009548A0` | class-parent accessor callback |
 | `+0x38` | `FUN_0058F6D0` | callback / metadata argument (exact role not assigned) |
@@ -1362,3 +1362,6 @@ In `FUN_00D507B0`, the callback at `in_stack_00000034` is invoked and its return
 **Resolved:** the `FortCheatManager` superclass callback argument is `FUN_009548A0` (entry stack `+0x34`). The guarded constructor callback `LAB_00913540` is a separate argument at `+0x28`. The prior suggestion to inspect `LAB_00913540` as the superclass accessor is conclusively superseded.
 
 **Next targeted inspection:** inspect the decompiler output for `FUN_009548A0`. It should reveal the exact parent class metadata returned for `FortCheatManager`. This is now the direct next task; do not revisit `LAB_00913540` for superclass discovery.
+
+
+**Documentation correction (2027-01-01):** the callback table above now spells the `+0x2C` symbol exactly as shown in the Listing: `FUN_00EECAF0`. The previous temporary rendering with an inserted space was a transcription typo; no reverse-engineering conclusion changed.
