@@ -939,3 +939,14 @@ This supersedes the earlier hypothesis that `LAB_00913540` might be the supercla
 **Resolved:** argument mapping establishes `FUN_009548A0` as the parent-class accessor (stack offset `+0x34`) and `LAB_00913540` as a separate guarded constructor callback (`+0x28`).
 
 Next inspect `FUN_009548A0` decompiler output to identify the parent class metadata returned for FortCheatManager.
+## FCB-015 continuation — 2027-01-01: superclass callback package lookup
+
+The owner supplied the decompiler output for `FUN_009548A0`, established by the `FUN_00D507B0` stack mapping as the `FortCheatManager` superclass callback. It consists of a call to `FUN_019F6CB0(L"/Script/Engine")` followed by return. Ghidra currently declares it `void` and does not display an explicit return value.
+
+`FUN_00D507B0` invokes the callback and treats the callback's result as a class-like pointer passed to the new class object's vtable offset `+0x114`. Therefore the decompiler's void prototype may be incomplete or incorrect; the machine Listing must establish whether the helper's `EAX` result is preserved through the callback's return. The `/Script/Engine` string is the helper's package argument, not proof that the parent class is literally named Engine.
+
+**Resolved:** `FUN_009548A0` delegates to `FUN_019F6CB0` with `/Script/Engine`; its role as the callback at stack `+0x34` is already established.
+
+**Unresolved:** actual return value/ABI and exact parent class; receiver vtable `+0xD0` target; reflected operation-to-HTTP send edge; inbound MCP request parser.
+
+Next inspect `FUN_019F6CB0` decompiler output and, if needed, Listing for the wrapper's return path.

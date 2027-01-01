@@ -1365,3 +1365,25 @@ In `FUN_00D507B0`, the callback at `in_stack_00000034` is invoked and its return
 
 
 **Documentation correction (2027-01-01):** the callback table above now spells the `+0x2C` symbol exactly as shown in the Listing: `FUN_00EECAF0`. The previous temporary rendering with an inserted space was a transcription typo; no reverse-engineering conclusion changed.
+
+## Follow-up — 2027-01-01: superclass callback delegates to FUN_019F6CB0
+
+The owner supplied the decompiler output for the now-mapped superclass callback `FUN_009548A0`:
+
+```cpp
+void FUN_009548a0(void)
+{
+  FUN_019f6cb0(L"/Script/Engine");
+  return;
+}
+```
+
+This confirms that the callback delegates to `FUN_019F6CB0` with the package path `/Script/Engine`. In `FUN_00D507B0`, the callback at callee-entry stack offset `+0x34` is invoked and its result is treated as a class-like pointer passed to the newly created class object's virtual slot `+0x114`. However, Ghidra currently infers `FUN_009548A0` as returning `void` and does not show an explicit returned value in the decompilation.
+
+This creates a prototype/ABI question rather than proving the callback's result. The machine-level routine may preserve `EAX` from `FUN_019F6CB0` through to `RET`, while Ghidra has an incomplete or incorrect return type; alternatively the helper/callback ABI needs further investigation. The `/Script/Engine` argument identifies a package path supplied to the helper, but does not by itself identify the parent class by name.
+
+**Resolved:** `FUN_009548A0` is the callback supplied at `FUN_00D507B0` entry stack offset `+0x34`; its decompiled body calls `FUN_019F6CB0(L"/Script/Engine")`. The callback's actual return semantics remain unverified.
+
+**Still open:** inspect `FUN_019F6CB0` and the Listing for `FUN_009548A0` to determine whether a class-like pointer is returned in `EAX`; identify the exact parent class; resolve the `FortCheatManager` dynamic receiver and its vtable `+0xD0` implementation; trace reflected operation to HTTP request construction/send; trace incoming MCP request parser.
+
+**Next targeted inspection:** inspect the decompiler output for `FUN_019F6CB0`. Also capture its call/return Listing in `FUN_009548A0` if the helper's return type does not make the pointer flow explicit. Do not equate `/Script/Engine` with a class named `Engine` without further evidence.
