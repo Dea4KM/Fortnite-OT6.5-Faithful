@@ -1404,3 +1404,38 @@ Next inspect the `FortCheatManager` vtable or trace the `+0xD0` slot implementat
 **Limitations preserved:** the complete function index is not a complete decompilation; only 472 functions have selected detailed exports. Direct call edges do not resolve virtual/reflection dispatch. The MCP-operation-to-specific-HTTP-request edge, BaseServiceMcp host source, concrete `+0xD0) receiver class, inbound MCP parser, auth/profile startup sequence, exact-build redirect test, and final gameplay/server feasibility decision remain open.
 
 **Next procedure:** a read-only targeted Ghidra script is prepared to bulk-export the second-hop function callers, service-string references, HTTP accessor/factory callers, and known LAB_ listing contexts. It has been syntax-checked against Java stubs, but has not yet been executed against the user's live Ghidra 12.2 installation. No runtime or redirect test was performed during this review.
+
+
+---
+
+### 2027-01-01 — FCB-017: Identity/profile bootstrap deep-dive export
+
+**Type:** Static-analysis export / verification  
+**Status:** Export successful; private-repository upload and semantic review pending  
+**Goal:** Export selected identity, backend-version, FortMcp, McpProfile, and catalog function bodies plus cross-reference contexts from the pinned main-root client.  
+**Client/build identity:** Main-root Fortnite OT6.5 client, UE 4.12.0 / CL 2870186 / x86; Ghidra language `x86:LE:32:default`.  
+**Tools and versions:** Ghidra 12.2; Amazon Corretto OpenJDK 25.0.5.1; `OT65_Phase1_DeepDiveExport.java`.  
+**Export folder label:** `phase1-deepdive-20270101-223348`.
+
+**Scope**
+- 15 function targets covering MCP request/object helpers, FortMcp/profile bootstrap candidates, global UObject/context access, identity request payload, BaseServiceMcp/QueryBackendVersion, QueryGameBackendVersion, McpProfileSys initialization, and profile-availability checks.
+- 19 reflected/string reference targets covering MCP client/dedicated URLs, reflected MCP name components, OnlineIdentity CreateAccount/Login/RefreshAuth/VerifyAuth and related identity operations, BaseServiceMcp and game backend-version operations, and OnlineCatalogService categories/offers/currencies/items.
+
+**Procedure**
+
+The owner ran the read-only Ghidra script against the existing imported target program. The precise console command was not included in the supplied run output, so no exact command line is reconstructed here. Ghidra reported completion and the output folder label above.
+
+**Results**
+- 15 function targets requested; 15 decompilation successes; zero failures/timeouts; zero targets without a defined function.
+- 19 reference targets requested; all 19 had cross-references.
+- 42 reference-context rows exported.
+- Ghidra reported that no program modifications were made.
+- The console confirms the export operation completed; it does not prove semantic conclusions about the selected functions.
+- The local output folder was not available to this session's filesystem and did not appear in the private GitHub repository tree during verification. The private repo was still at `a88afd85a37add2bfebb5803754d6faa0b3aa04f`, whose root contained the earlier targeted export but not `phase1-deepdive-20270101-223348`. No upload is claimed.
+- No SHA-256 hashes or file sizes are recorded because the generated files were not accessible for hashing.
+
+**Interpretation:** This is a successful, scoped static-analysis export run. It makes the listed candidate functions and reference contexts available for subsequent review once the output folder is committed to the private repository. It does not establish authentication request order, the first unauthenticated bootstrap call, minimum profile/catalog response requirements, FortMcp/McpProfile initialization sequence, MCP base-host selection, or the direct MCP-to-HTTP send edge.
+
+**Unresolved questions / next step:** Upload the exact export folder to the private analysis repository, verify the GitHub tree and commit, then review the 15 decompilations and 42 contexts. Add a dated FCB-017 continuation with behavior-level findings only after inspecting the raw output. No runtime, redirect, or external-service test was performed.
+
+**Related files:** [FCB-017 dossier](Phase1-Identity-Profile-Deep-Dive-FCB-017.md); [private raw analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis).
