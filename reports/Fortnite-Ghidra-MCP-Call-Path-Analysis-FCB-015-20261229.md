@@ -913,3 +913,18 @@ The `/Script/Engine` string is passed to `FUN_019F3750`, but the return value is
 **Unresolved:** identify `FUN_00D9EC20`/its vtable; exact class inheritance and callback slot mapping; FortCheatManager superclass; receiver vtable `+0xD0`; HTTP send edge; inbound MCP request parser.
 
 Next inspect `FUN_00D9EC20` decompiler output.
+## FCB-015 continuation — 2027-01-01: UObject base-constructor layer identified
+
+The owner supplied the decompiler output for `FUN_00D9EC20`. The routine installs `PTR_FUN_027411C0` as the instance vtable, calls `FUN_00D704D0`, validates the active object-construction initializer, writes the current object pointer into the initializer, clears a byte at initializer offset `+0x0A`, and returns the instance pointer.
+
+Its embedded CoreUObject diagnostic identifies source file `Engine/Source/Runtime/CoreUObject/Private/UObject/UObjectGlobals.cpp`, line `0x8BD`, and message `UObject(const FObjectInitializer&) constructor called but it's not the object that's currently being constructed with NewObject...`. The code conditionally emits this diagnostic when the construction-state global is set and the initializer's existing object pointer is non-null and differs from the object currently entering the constructor.
+
+This is strong evidence that `FUN_00D9EC20` is the UObject FObjectInitializer constructor path. The observed constructor call chain is now `LAB_00913540` → `FUN_0083FF50` → `FUN_015AA7E0` → `FUN_00D9EC20`. The calls occur before each outer helper installs its own vtable pointer, consistent with layered constructor execution. Exact class names and formal inheritance edges for the intermediate routines remain unresolved.
+
+The earlier `/Script/Engine` lookup performed by `FUN_015AA7E0` and stored at object offset `+0x20` does not, by itself, identify a superclass pointer. The current finding establishes the UObject base layer only; it does not name the intermediate class or FortCheatManager's parent class.
+
+**Resolved:** `FUN_00D9EC20` is strongly identified as the UObject FObjectInitializer constructor path through its source diagnostic and initializer handling.
+
+**Unresolved:** intermediate class names and FortCheatManager parent; callback argument mapping in `FUN_00D507B0`; runtime target class and virtual slot `+0xD0`; HTTP request/send edge; incoming MCP request parser.
+
+Next verify class-construction callback argument roles and superclass metadata in Listing at the `FUN_0093A270` / `FUN_00D507B0` call site. The UObject base layer is reached; further constructor descent is not the priority.

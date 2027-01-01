@@ -1309,3 +1309,25 @@ Observed field initialization includes: `param_1[8] = 0` before the package look
 **Still open:** identify `FUN_00D9EC20` and its vtable; determine whether the constructor sequence corresponds to a particular class inheritance chain; identify the callback slot in `FUN_00D507B0`; verify the FortCheatManager parent class; map the receiver's `+0xD0` implementation; trace reflected operation to HTTP construction/send; trace incoming MCP request parser.
 
 **Next targeted inspection:** inspect `FUN_00D9EC20` decompiler output. It is the next constructor called before `FUN_015AA7E0` installs its own vtable pointer. Avoid interpreting the `/Script/Engine` lookup result as a superclass until `FUN_019F3750` and the member field are understood.
+
+## Follow-up — 2027-01-01: FUN_00D9EC20 identified as the UObject base-constructor path
+
+The owner supplied the decompiler output for `FUN_00D9EC20`, reached from `FUN_015AA7E0` and previously identified in the constructor-like chain. The routine writes `PTR_FUN_027411C0` into the instance's first word, calls `FUN_00D704D0`, checks initializer/object consistency, updates the initializer state, and returns the instance pointer.
+
+The decisive evidence is its embedded CoreUObject diagnostic from `UObjectGlobals.cpp` (`0x8BD`):
+
+```text
+UObject(const FObjectInitializer&) constructor called but it's not the object that's currently being constructed with NewObject. Maybe you trying to construct it on the stack which is not supported.
+```
+
+The function checks the global construction-state flag `DAT_031C37C0`, then compares the object pointer held through `param_2` with the current `param_1`. If the initializer indicates an object is already being constructed and the pointers do not match (and the initializer pointer is not null), it emits the diagnostic through `FUN_00CEC730` / `FUN_00CDE7B0`. It then stores `param_1` into the initializer's first word and clears the byte at initializer offset `+0x0A`.
+
+This is strong evidence that `FUN_00D9EC20` implements the `UObject(const FObjectInitializer&)` base-object constructor path. The current observed call chain is `LAB_00913540` → `FUN_0083FF50` → `FUN_015AA7E0` → `FUN_00D9EC20`. The successive routines install their own vtable pointers after calling the next constructor-like routine, which is consistent with layered base-to-derived object construction. The exact class names and formal inheritance edges for `FUN_0083FF50` and `FUN_015AA7E0` remain unknown.
+
+`FUN_015AA7E0`'s earlier call to `FUN_019F3750(L"/Script/Engine")` and storage of that return at instance offset `+0x20` must not be conflated with the superclass relationship: this new `FUN_00D9EC20` evidence establishes the UObject base-constructor layer, but does not identify the intermediate class name or the FortCheatManager parent class.
+
+**Resolved:** `FUN_00D9EC20` is strongly identified as the `UObject(const FObjectInitializer&)` constructor path from its CoreUObject source diagnostic and initializer-state handling.
+
+**Still open:** identify the intermediate classes represented by `FUN_015AA7E0` and `FUN_0083FF50`; verify the callback argument slot in `FUN_00D507B0`; recover FortCheatManager's parent class by name; identify the runtime receiver's `+0xD0` implementation; trace reflected operation to HTTP construction/send; trace incoming MCP request parser.
+
+**Next targeted inspection:** stop descending through the constructor chain at this point: the UObject base layer is reached. The more useful next step is to verify the callback roles and parent-class metadata using Listing around the `FUN_00D507B0` call in `FUN_0093A270`, then inspect the relevant class metadata/vtable to resolve the receiver's `+0xD0` slot. Do not treat the `/Script/Engine` lookup value at `+0x20` as a superclass pointer without independent evidence.
