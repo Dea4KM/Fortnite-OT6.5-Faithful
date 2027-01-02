@@ -1555,3 +1555,31 @@ These are concrete Fortnite-side URL-key preparation and reflected-operation dis
 Full function bodies and Listing context for `FUN_01ED5F70`, `FUN_008651C0`, `FUN_01F2BE40`, `FUN_01F2C450), and `FUN_00565C00); name-initializer/xref context for `DAT_0318B30C` / `DAT_0318B310` and `DAT_0327794C` / `DAT_03277950`; plus the handler-name mapping for callers `FUN_00A44720), `FUN_00A44740), and `FUN_00A44760` in the FortCheatManager registration callback.
 
 No game process was launched, no client configuration was modified, and no external service was contacted.
+
+
+### 2027-01-02 — FCB-018 continuation: focused dispatch-resolution export prepared
+
+**Type:** Existing-export analysis / read-only Ghidra helper preparation  
+**Status:** Existing-export analysis complete; new script committed but not yet run  
+
+**Scope:** Reviewed the private bulk call-edge index, existing target-function exports, FCB-015 registration findings, and the 120-instruction `LAB_00962820` context fragment.
+
+**Additional verified call edges**
+- `FUN_00A44720` → `FUN_00865140` at `0x00A44734`; the latter calls the known profile URL-key selector `FUN_01ED6770`.
+- `FUN_00A44740` → `FUN_008651C0` at `0x00A44754`; the latter calls `FUN_01ED5F70`, whose body is not present in the detailed export.
+- `FUN_00A44760` calls `FUN_00DB0930`, `FUN_00DB0950`, `FUN_008651E0`, and `FUN_00C9CAD0`. The first two helpers also appear in the already reviewed `FUN_00A44130` wrapper; their value semantics remain unassigned.
+
+**Repository work**
+- Added read-only Ghidra script `ghidra_scripts/OT65_FCB018_DispatchResolve.java` to the private Ghidra-analysis repository.
+- Script scope: missing MCP dispatch/helper functions, direct references to candidate handler addresses `00A44720/40/60`, reflected-name globals `0318B30C/10`, `0327794C/50`, `0318A6F4/8`, nearby instruction context, and source-function exports.
+- Verified private repository main HEAD: `71f4811c56ad443b3f211a52cc0078741d803317`.
+- Verified script blob SHA: `08e24b72354890b079b54fe6e4959bbc3830e725`.
+- Updated [FCB-018 dossier](Phase1-Profile-Query-Triggers-FCB-018.md) with the call-edge refinement and exact next export scope.
+
+**Verification limits**
+- The script was fetched back from GitHub and its committed path/content hash were verified. It has not been run in Ghidra 12.2, so script execution/compilation is not claimed.
+- No game process was launched; no executable, PAK, configuration, or program database was modified; no external service was contacted.
+- No raw decompilation dataset was copied to the public project repository.
+
+**Next step**
+Run the focused script once in the existing Ghidra program, select an output folder, and upload the generated folder to the private Ghidra-analysis repository. The output will be reviewed and cross-referenced; no manual reverse-engineering interpretation is required from the user.
