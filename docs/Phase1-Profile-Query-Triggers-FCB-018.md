@@ -99,32 +99,34 @@ Phase 1 remains active. Phase 2 Local Backend has not started; no backend routes
 - [Scan and Build Log](Scan-and-Build-Log.md)
 
 
-## Follow-up — 2027-01-02: Existing MCP wrapper export adds a reflected-dispatch branch
+## Follow-up — 2027-01-02: Existing-export call-edge refinement and focused xref export
 
-A second review of the already committed targeted export found the previously underused function `FUN_008651e0` and its helper `FUN_009702c0`.
+This continuation uses only the already committed private Ghidra exports. No new Ghidra session, game process, or runtime request was executed.
 
-### Observed path
+### Confirmed wrapper paths
 
-- `FUN_008651e0` first checks the nested object pointer at `[this+0x18]+0xb6c`; it returns immediately if that pointer is null.
-- When present, it creates the existing MCP callback wrapper through `FUN_00562d60`, passing `FUN_008636c0` as callback.
-- It prepares `McpClientCommandUrl` through `FUN_00565c00` with selector value 0.
-- It then calls `FUN_009702c0` with the supplied operation data and a local string-like structure.
-- `FUN_009702c0` independently prepares `McpClientCommandUrl`, copies the supplied string-like structure, uses `FUN_0091b370` for managed data assignment, resolves a reflected function using name storage `DAT_0318B30C` / `DAT_0318B310` through `FUN_00DA3580`, and invokes a receiver's virtual slot `+0xD0` with the function result and prepared parameter structure. The call pattern is consistent with the previously documented ProcessEvent-shaped dispatch.
-- The direct-call index places `FUN_008651e0` under caller `FUN_00A44760`; the exact action name registered to that wrapper has not been recovered in the available text exports.
+- `FUN_008651E0` checks the nested pointer at `[this+0x18]+0xb6c`, creates the existing callback wrapper through `FUN_00562D60(..., FUN_008636C0)`, prepares `McpClientCommandUrl`, and calls `FUN_009702C0`.
+- `FUN_009702C0` independently prepares `McpClientCommandUrl`, copies supplied string-like operation data, resolves a reflected function through `DAT_0318B30C` / `DAT_0318B310`, and calls the receiver's virtual slot `+0xD0`. The shape is consistent with the previously documented ProcessEvent-style dispatch; receiver class and exact reflected name remain unresolved.
+- `FUN_00A44720` calls `FUN_00865140` at `0x00A44734); `FUN_00865140` calls `FUN_01ED6770`, the known profile URL-key selector.
+- `FUN_00A44740` calls `FUN_008651C0` at `0x00A44754); `FUN_008651C0` is a 21-byte function-index entry that calls `FUN_01ED5F70`. Its complete body/listing is absent from the current detailed export.
+- `FUN_00A44760` calls `FUN_00DB0930` at `0x00A44793), `FUN_00DB0950` at `0x00A447AB`, `FUN_008651E0` at `0x00A447C6`, and `FUN_00C9CAD0` at `0x00A447D6`. The two string-like value helpers also appear in the previously reviewed `FUN_00A44130` wrapper. This establishes helper reuse, not the semantic meaning of the prepared values.
 
-### Related operation wrappers
+### Registration-name recovery
 
-The existing export also contains a family of neighbouring Fortnite-side wrappers:
+FCB-015 already records the full `LAB_00962820` FortCheatManager registration callback (291 named registrations) and identifies `FUN_0093A270` as the `/Script/FortniteGame.FortCheatManager` class accessor. The current private raw-export repository, however, retains only a 120-instruction context fragment for that label. The three candidate handler addresses `FUN_00A44720`, `FUN_00A44740`, and `FUN_00A44760` still lack a saved direct registration-name mapping.
 
-- `FUN_00865140` is called by `FUN_00A44720` and calls `FUN_01ED6770`, the previously reviewed profile-query URL selector.
-- `FUN_008651C0` is a 21-byte function-index entry called by `FUN_00A44740`; it calls `FUN_01ED5F70`. Its body/listing was not included in the detailed per-function export, so the precise argument flow remains unknown.
-- `FUN_008651E0` is called by `FUN_00A44760` and follows the reflected `FUN_009702C0` branch above.
-- `FUN_00865D10` is a separate dedicated-server URL path. It prepares `McpDedicatedServerCommandUrl`, builds a command label `Cheat Consume Items`, and calls `FUN_00924710`. `FUN_00924710` performs a reflected lookup using `DAT_0318A6F4` / `DAT_0318A6F8` and then makes a receiver virtual `+0xD0` call. The exact reflected function name for this second wrapper has not been independently recovered from its name initializer.
+A new read-only Ghidra script was added to the private analysis repository:
 
-### What this adds — and what it does not
+- [`OT65_FCB018_DispatchResolve.java`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/blob/main/ghidra_scripts/OT65_FCB018_DispatchResolve.java)
+- Private repository commit: `71f4811c56ad443b3f211a52cc0078741d803317`
+- Script blob SHA: `08e24b72354890b079b54fe6e4959bbc3830e725`
 
-This confirms that more Fortnite MCP gameplay/profile wrappers use a staged flow of URL-key preparation, callback/parameter setup, reflected function lookup, and virtual event dispatch. It helps narrow the receiver and operation-name questions and shows that both client and dedicated-server URL keys are used in distinct wrapper families.
+The script is scoped to the missing dispatch functions (`FUN_01ED5F70`, `FUN_008651C0`, `FUN_01F2BE40`, `FUN_01F2C450`, `FUN_01F2C330`, `FUN_00565C00`, and their relevant wrappers/callers), references to the three candidate handler addresses, and xrefs for the reflected-name storage globals used by `FUN_009702C0`, `FUN_01EDF970`, and `FUN_00924710`. It also exports nearby instructions and source functions for each xref, which should expose registration name/handler pairs without re-exporting the complete 291-entry callback.
 
-It still does **not** show a direct call from these wrappers to `FUN_01205580`, the HTTP subsystem accessor, or to the WinINet transport. URL-key preparation and reflected operation dispatch must not be mistaken for proof that an HTTP request was constructed or sent. The direct profile-to-HTTP edge and runtime base URL remain unresolved.
+The script has been committed and fetched back for repository verification, but it has **not** been executed inside Ghidra. Its generated output and runtime compatibility therefore remain unverified.
 
-The next required export is now narrower: full decompilation and Listing for `FUN_01ED5F70), `FUN_008651C0`, `FUN_01F2BE40`, `FUN_01F2C450`, and `FUN_00565C00), together with the static name initializer/xrefs for `DAT_0318B30C` / `DAT_0318B310` and `DAT_0327794C` / `DAT_03277950`. Also inspect the FortCheatManager registration callback around the `FUN_00A44720), `FUN_00A44740`, and `FUN_00A44760` handler registrations to map those wrappers to exact action names.
+### Interpretation boundary and status
+
+The current evidence confirms more Fortnite-side MCP URL-key preparation and reflected dispatch structure. It does not show a direct call from these wrappers to `FUN_01205580`, the HTTP subsystem accessor, or to the WinINet transport. It also does not yet identify the three registered action names, the exact reflected name behind `DAT_0318B30C` / `DAT_0318B310), the profile request's concrete HTTP edge, or the effective MCP base URL.
+
+Phase 1 remains active. Phase 2 Local Backend has not started; no backend routes or response contract have been invented.
