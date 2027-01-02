@@ -1494,3 +1494,42 @@ The export now provides concrete evidence for identity grant-body formats, backe
 - Validate a redirect on the exact CL2870186 build using a disposable client copy and a local-only HTTP logger. No retired production endpoint should be contacted.
 
 **Related commits and files:** [Private raw export commit](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab); [FCB-017 dossier](Phase1-Identity-Profile-Deep-Dive-FCB-017.md); [project overview](../README.md).
+
+
+---
+
+### 2027-01-02 — FCB-018: Profile query triggers and HTTP consumer call-graph triage
+
+**Type:** Read-only static-analysis review / call-graph triage  
+**Status:** Completed from existing export; Phase 1 remains active  
+**Goal:** Identify concrete profile-query triggers and determine whether the exported direct-call graph connects profile helpers directly to the generic HTTP subsystem.  
+**Client/build identity:** Main-root UE 4.12.0 / CL 2870186 / x86.  
+**Source material:** Private Ghidra repository; bulk dataset introduced at commit `0cfda289f1da757bb121629be679e61402119df4`; current verified repository state at commit `753f9e83717a0fe8f21eb5d6f444824a607255ab`.  
+**Scope:** All 17 call-edge CSV parts (743,767 direct-call rows), all three function-index parts (98,059 function rows), and already-exported decompilations for the profile-world, profile-query, profile-completion, and reflected-dispatch functions described in the FCB-018 dossier.
+
+**Procedure**
+- Fetched all 17 call-edge parts and filtered caller/callee relationships for the profile query helpers, HTTP subsystem accessor, and related identity functions.
+- Cross-checked function addresses and sizes against the exported function index.
+- Reviewed the existing decompilations for FUN_007c20b0, FUN_007c2600, FUN_01ed6770, FUN_01ed6530, FUN_01edcc70, FUN_01edf970, and the available related profile functions.
+- This was a repository-based review of already-exported material. No new local Ghidra script execution or program modification is claimed.
+
+**Results**
+- FUN_007c2600 identifies the ProfileWorld::BindToPlayerController path and calls FUN_01ed6770 at 0x007c26a1 while handling inventory/profile-world binding or reinitialization.
+- FUN_007c20b0 identifies UFortMcpProfileWorld::BatchUpdateInventory_Completed. Its revision_outdated branch calls FUN_01ed6770 at 0x007c2358, establishing a second profile-query trigger associated with outdated inventory state.
+- FUN_01ed6770 selects McpClientCommandUrl or McpDedicatedServerCommandUrl based on a byte read at the object reached through this+0xA4, offset +0x3C, then calls FUN_01ed6530. The selector byte's semantic meaning and runtime route choice remain unknown.
+- FUN_01ed6530 tracks in-flight profile activity at +0xBC, has an overlapping-query path, and checks an MCP-related pointer at +0xA0. Its missing-MCP diagnostic is “Unable to query profile due to no Mcp”. When the MCP pointer is present, it enters callback/task helper paths, including FUN_01f2be40; the concrete request operation is not resolved.
+- FUN_01edcc70 contains OnQueryProfileComplete success/failure diagnostics with HTTP status and error-code information, decrements profile-query activity state, and notifies callbacks/delegates.
+- FUN_01ed5f70 has direct calls to FUN_01edf970 and FUN_01ed6770 (twice). FUN_01edf970 prepares McpClientCommandUrl and performs reflected lookup plus virtual +0xD0 dispatch; its name globals and concrete receiver class remain unresolved.
+- FUN_01eda0d0 reads profileRevision, profileChangesBaseRevision, and profileChanges, processes fullProfileUpdate/incremental change paths, and also calls FUN_01ed6770.
+- The reviewed profile helper group has no direct static call edge to FUN_01205580, the generic HTTP subsystem accessor, in the exported call graph. This does not exclude virtual calls, function pointers, delegate/task execution, or reflection.
+- Identity/auth functions form a separate direct HTTP-subsystem consumer cluster. Their presence does not establish the profile query's transport edge or startup order.
+
+**Interpretation and limitations**
+Two concrete profile-query triggers are now documented: player-controller/profile-world binding and an outdated-inventory revision recovery path. The query helper's in-flight guard, MCP-object availability check, URL-key selector, and completion callback are also characterized. These findings do not establish which request runs first on a clean start, the effective MCP base URL, a concrete profile-request-to-WinINet path, or durable persistence.
+
+No game process was launched; no configuration, PAK, executable, or client file was modified; and no external service was contacted.
+
+**Next targeted inspection**
+Export FUN_01ed5f70 and FUN_008651c0 with Listing/register context; FUN_01f2be40 and FUN_01f2c450; FUN_00565c00; and the initializer/references for DAT_0327794c/DAT_03277950. Resolve the profile reflected receiver's class/vtable +0xD0 and trace the selected URL key to its exact CL2870186 config/default source. Avoid another broad function/call-edge export.
+
+**Related file:** [FCB-018 dossier](Phase1-Profile-Query-Triggers-FCB-018.md).
