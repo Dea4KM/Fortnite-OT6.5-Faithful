@@ -97,3 +97,34 @@ Phase 1 remains active. Phase 2 Local Backend has not started; no backend routes
 - [FCB-017 — Identity/profile bootstrap deep-dive](Phase1-Identity-Profile-Deep-Dive-FCB-017.md)
 - [FCB-016 — External OT6.5 research and local MCP redirect](External-OT65-Research-FCB-016.md)
 - [Scan and Build Log](Scan-and-Build-Log.md)
+
+
+## Follow-up — 2027-01-02: Existing MCP wrapper export adds a reflected-dispatch branch
+
+A second review of the already committed targeted export found the previously underused function `FUN_008651e0` and its helper `FUN_009702c0`.
+
+### Observed path
+
+- `FUN_008651e0` first checks the nested object pointer at `[this+0x18]+0xb6c`; it returns immediately if that pointer is null.
+- When present, it creates the existing MCP callback wrapper through `FUN_00562d60`, passing `FUN_008636c0` as callback.
+- It prepares `McpClientCommandUrl` through `FUN_00565c00` with selector value 0.
+- It then calls `FUN_009702c0` with the supplied operation data and a local string-like structure.
+- `FUN_009702c0` independently prepares `McpClientCommandUrl`, copies the supplied string-like structure, uses `FUN_0091b370` for managed data assignment, resolves a reflected function using name storage `DAT_0318B30C` / `DAT_0318B310` through `FUN_00DA3580`, and invokes a receiver's virtual slot `+0xD0` with the function result and prepared parameter structure. The call pattern is consistent with the previously documented ProcessEvent-shaped dispatch.
+- The direct-call index places `FUN_008651e0` under caller `FUN_00A44760`; the exact action name registered to that wrapper has not been recovered in the available text exports.
+
+### Related operation wrappers
+
+The existing export also contains a family of neighbouring Fortnite-side wrappers:
+
+- `FUN_00865140` is called by `FUN_00A44720` and calls `FUN_01ED6770`, the previously reviewed profile-query URL selector.
+- `FUN_008651C0` is a 21-byte function-index entry called by `FUN_00A44740`; it calls `FUN_01ED5F70`. Its body/listing was not included in the detailed per-function export, so the precise argument flow remains unknown.
+- `FUN_008651E0` is called by `FUN_00A44760` and follows the reflected `FUN_009702C0` branch above.
+- `FUN_00865D10` is a separate dedicated-server URL path. It prepares `McpDedicatedServerCommandUrl`, builds a command label `Cheat Consume Items`, and calls `FUN_00924710`. `FUN_00924710` performs a reflected lookup using `DAT_0318A6F4` / `DAT_0318A6F8` and then makes a receiver virtual `+0xD0` call. The exact reflected function name for this second wrapper has not been independently recovered from its name initializer.
+
+### What this adds — and what it does not
+
+This confirms that more Fortnite MCP gameplay/profile wrappers use a staged flow of URL-key preparation, callback/parameter setup, reflected function lookup, and virtual event dispatch. It helps narrow the receiver and operation-name questions and shows that both client and dedicated-server URL keys are used in distinct wrapper families.
+
+It still does **not** show a direct call from these wrappers to `FUN_01205580`, the HTTP subsystem accessor, or to the WinINet transport. URL-key preparation and reflected operation dispatch must not be mistaken for proof that an HTTP request was constructed or sent. The direct profile-to-HTTP edge and runtime base URL remain unresolved.
+
+The next required export is now narrower: full decompilation and Listing for `FUN_01ED5F70), `FUN_008651C0`, `FUN_01F2BE40`, `FUN_01F2C450`, and `FUN_00565C00), together with the static name initializer/xrefs for `DAT_0318B30C` / `DAT_0318B310` and `DAT_0327794C` / `DAT_03277950`. Also inspect the FortCheatManager registration callback around the `FUN_00A44720), `FUN_00A44740`, and `FUN_00A44760` handler registrations to map those wrappers to exact action names.
