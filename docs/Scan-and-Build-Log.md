@@ -1533,3 +1533,25 @@ No game process was launched; no configuration, PAK, executable, or client file 
 Export FUN_01ed5f70 and FUN_008651c0 with Listing/register context; FUN_01f2be40 and FUN_01f2c450; FUN_00565c00; and the initializer/references for DAT_0327794c/DAT_03277950. Resolve the profile reflected receiver's class/vtable +0xD0 and trace the selected URL key to its exact CL2870186 config/default source. Avoid another broad function/call-edge export.
 
 **Related file:** [FCB-018 dossier](Phase1-Profile-Query-Triggers-FCB-018.md).
+
+
+### 2027-01-02 — FCB-018 continuation: existing MCP wrapper and reflected dispatch branch
+
+**Type:** Existing-export review / call-graph refinement  
+**Status:** Completed from committed private exports; Phase 1 remains active  
+**Scope:** Reused the private Ghidra repository's already-exported functions and direct-call index; no new local Ghidra execution.  
+
+**New observations**
+- `FUN_008651E0` checks the nested pointer at `[this+0x18]+0xb6c`, creates an MCP callback wrapper with `FUN_00562D60(..., FUN_008636C0)`, prepares `McpClientCommandUrl`, then calls `FUN_009702C0`.
+- `FUN_009702C0` prepares `McpClientCommandUrl`, copies operation data, resolves a reflected function keyed by `DAT_0318B30C` / `DAT_0318B310`, and invokes the receiver's virtual slot `+0xD0`. This is consistent with the prior ProcessEvent-shaped dispatch path.
+- Call-edge rows associate `FUN_008651E0` with caller `FUN_00A44760`; the corresponding registered action name is not present in the available detailed exports.
+- Nearby wrappers include `FUN_00865140` (caller `FUN_00A44720`, delegates to the profile URL selector), `FUN_008651C0` (caller `FUN_00A44740`, calls `FUN_01ED5F70`, body export unavailable), and `FUN_00865D10` (dedicated-server URL, `Cheat Consume Items` label, reflected helper `FUN_00924710`).
+- `FUN_00924710` resolves reflected name storage `DAT_0318A6F4` / `DAT_0318A6F8` and invokes virtual slot `+0xD0`; exact reflected function name for the `FUN_00865D10` wrapper is not yet decoded.
+
+**Interpretation boundary**
+These are concrete Fortnite-side URL-key preparation and reflected-operation dispatch paths. They do not prove a direct HTTP-subsystem accessor call or an actual WinINet send. The profile-to-HTTP edge and effective base URL remain unknown.
+
+**Next narrowed export**
+Full function bodies and Listing context for `FUN_01ED5F70`, `FUN_008651C0`, `FUN_01F2BE40`, `FUN_01F2C450), and `FUN_00565C00); name-initializer/xref context for `DAT_0318B30C` / `DAT_0318B310` and `DAT_0327794C` / `DAT_03277950`; plus the handler-name mapping for callers `FUN_00A44720), `FUN_00A44740), and `FUN_00A44760` in the FortCheatManager registration callback.
+
+No game process was launched, no client configuration was modified, and no external service was contacted.
