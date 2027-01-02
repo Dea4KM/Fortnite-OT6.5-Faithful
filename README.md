@@ -11,7 +11,7 @@ An owner-supplied-client preservation project focused on restoring Fortnite OT6.
 | Review what happened, in order | [Scan and Build Log](docs/Scan-and-Build-Log.md) |
 | Find generated scan outputs | [Reports catalogue](reports/README.md) |
 | Find a PowerShell utility | [Tools catalogue](tools/README.md) |
-| Read the current MCP/Ghidra investigation | [FCB-017 dossier](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md) |
+| Read the current MCP/Ghidra investigation | [FCB-018 dossier](docs/Phase1-Profile-Query-Triggers-FCB-018.md) |
 
 ## Project target
 
@@ -32,7 +32,7 @@ The project is tracked across five phases. Status below distinguishes research f
 
 | Phase | Scope | Current status |
 |---|---|---|
-| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — targeted identity/profile export uploaded and semantically reviewed in selected areas; identity ordering, MCP-to-HTTP transport, host selection, exact-build redirect, and gameplay feasibility remain open** |
+| **1. Research** | Build/configuration, MCP service contract, client call paths, redirect feasibility, auth/profile startup, and gameplay-server feasibility | **Active — identity/profile triggers are partly mapped; clean-start ordering, MCP-to-HTTP transport, host selection, exact-build redirect, and gameplay feasibility remain open** |
 | **2. Local Backend** | Local API/profile services, persistence, bootstrap routes | Not started |
 | **3. Client Integration** | Verified client configuration/redirect and local-service integration | Not started |
 | **4. Gameplay** | Mission hosting, game mode, AI, replication, objectives, and progression | Not started |
@@ -62,6 +62,7 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 - `FUN_01ed8970` processes full profile data including version, wipe number, stats, attributes, and items. `FUN_01edaf20` processes incremental changes for item add/remove, item attributes, stats, and item quantities. These routines show client-side in-memory profile processing, not durable disk persistence.
 - `UMyTownManager::InitializeManagerForProfile` waits for McpProfile availability through callback/delegate handles. This is a dependency observation, not proof of the profile-fetch request or its ordering.
 - Profile-side code conditionally selects `McpClientCommandUrl` or `McpDedicatedServerCommandUrl` and also contains a reflected call through virtual slot `+0xD0`. The branch meaning, receiver class, and connection to HTTP transport remain unresolved.
+- FCB-018 traced two concrete profile-query triggers: `UFortMcpProfileWorld::BindToPlayerController` and an inventory `revision_outdated` recovery path both call `FUN_01ed6770`. The helper selects the client/dedicated MCP URL key and delegates to a query gate that tracks overlapping requests and checks MCP-object availability. This does not establish clean-start ordering or the HTTP send edge; see [FCB-018](docs/Phase1-Profile-Query-Triggers-FCB-018.md).
 - `FUN_00da4200` is a weak UObject-reference resolver; this refines the earlier broad exporter description. See [FCB-017](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md) for scope and limitations.
 
 ### HTTP and local redirect
@@ -75,12 +76,14 @@ The 80% figure is a planning estimate from the 2027-01-01 checkpoint, not a meas
 
 **FCB-017 checkpoint — 2027-01-02:** the second read-only Ghidra export is now uploaded and verified in the private [Ghidra analysis repository](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis) at commit [`753f9e8`](https://github.com/Dea4KM/Fortnite-OT65-Ghidra-Analysis/commit/753f9e83717a0fe8f21eb5d6f444824a607255ab). The commit contains 60 files: 15 function decompilations, 42 reference contexts, two indexes, and a summary (7,473 insertions). Selected review confirms identity grant-body variants, a BaseServiceMcp backend-version request/completion path, separate full and incremental profile-update handlers, profile-availability callbacks, and profile-side selection between client and dedicated-server MCP URL keys. These findings do not establish auth/profile startup order, the first unauthenticated request, the runtime base host, the concrete reflected-call receiver, durable local persistence, or the MCP-to-HTTP send edge. Raw decompilations remain private and are not copied into this repository. See [FCB-017](docs/Phase1-Identity-Profile-Deep-Dive-FCB-017.md).
 
+**FCB-018 checkpoint — 2027-01-02:** read-only analysis of the existing private bulk call-edge export identified two profile-query triggers: player-controller/profile-world binding and the `revision_outdated` inventory recovery path. The profile query gate tracks overlapping requests and checks whether an MCP object is available. The profile helpers have no direct static call edge to the generic HTTP subsystem accessor in the reviewed call graph; virtual/delegate dispatch remains unresolved. This narrows the lifecycle but does not establish the first startup request, host value, or transport. See [FCB-018](docs/Phase1-Profile-Query-Triggers-FCB-018.md).
+
 ## Open work before Phase 1 can close
 
 1. **Identify the operation object/class.** Trace the object passed through `FUN_0091f790` back to its creation/caller and establish its concrete class.
 2. **Resolve the `+0xD0` virtual implementation and HTTP edge.** Map the concrete method for the operation object's vtable slot `+0xD0`, then follow the operation into request construction/transport. Do not equate reflected event invocation with a proven HTTP send.
 3. **Verify local redirection on CL2870186.** Use a disposable copy, confirm the client sends only to `127.0.0.1`, and do not contact retired production endpoints.
-4. **Establish auth/profile bootstrap.** Trace the clean-start order and triggers for identity, backend-version, profile, catalog, and session requests; identify the first unauthenticated call and the minimum response fields each stage requires.
+4. **Establish auth/profile bootstrap.** Profile-query triggers are now partly mapped, but clean-start order remains unknown. Trace the first unauthenticated call and the minimum response fields for identity, backend-version, profile, catalog, and session stages.
 5. **Close the gameplay/server feasibility assessment.** Distinguish what the client contains from what would need to be implemented locally for actual missions.
 
 A working menu, login, profile response, or lobby is not proof of playable missions. API/profile emulation and authoritative gameplay simulation remain separate requirements.
@@ -132,4 +135,4 @@ No backend source tree exists yet. Add implementation directories only when Phas
 
 ## Current working checkpoint
 
-The direct superclass of `/Script/FortniteGame.FortCheatManager` is now established as `/Script/Engine.CheatManager`. The FortCheatManager superclass callback is `FUN_009548A0` (callee-entry stack `+0x34`); it calls `FUN_019F6CB0(L"/Script/Engine")`, which obtains the Engine `CheatManager` class pointer and returns it to `FUN_00D507B0` for parent assignment at virtual slot `+0x114`. The constructor chain also reaches the UObject base-constructor path, though two intermediate class names remain unknown. Next resume operational tracing at receiver vtable `+0xD0`, then connect the reflected operation to HTTP request construction/send. Incoming MCP request parser remains open. See [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md), its [evidence report](reports/Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md), and [the scan/build chronology](docs/Scan-and-Build-Log.md).
+The direct superclass of `/Script/FortniteGame.FortCheatManager` is now established as `/Script/Engine.CheatManager`. The FortCheatManager superclass callback is `FUN_009548A0` (callee-entry stack `+0x34`); it calls `FUN_019F6CB0(L"/Script/Engine")`, which obtains the Engine `CheatManager` class pointer and returns it to `FUN_00D507B0` for parent assignment at virtual slot `+0x114`. The constructor chain also reaches the UObject base-constructor path, though two intermediate class names remain unknown. Next resume operational tracing at receiver vtable `+0xD0`, then connect the reflected operation to HTTP request construction/send. Incoming MCP request parser remains open. See [FCB-015](docs/Ghidra-MCP-Call-Path-Analysis-FCB-015.md), [FCB-018](docs/Phase1-Profile-Query-Triggers-FCB-018.md), its [evidence report](reports/Fortnite-Ghidra-MCP-Call-Path-Analysis-FCB-015-20261229.md), and [the scan/build chronology](docs/Scan-and-Build-Log.md).
