@@ -127,6 +127,6 @@ The script has been committed and fetched back for repository verification, but 
 
 ### Interpretation boundary and status
 
-The current evidence confirms more Fortnite-side MCP URL-key preparation and reflected dispatch structure. It does not show a direct call from these wrappers to `FUN_01205580`, the HTTP subsystem accessor, or to the WinINet transport. It also does not yet identify the three registered action names, the exact reflected name behind `DAT_0318B30C` / `DAT_0318B310), the profile request's concrete HTTP edge, or the effective MCP base URL.
+The current evidence confirms more Fortnite-side MCP URL-key preparation and reflected dispatch structure. It does not show a direct call from these wrappers to `FUN_01205580`, the HTTP subsystem accessor, or to the WinINet transport. It also does not yet identify the three registered action names, the exact reflected name behind `DAT_0318B30C` / `DAT_0318B310`, the profile request's concrete HTTP edge, or the effective MCP base URL.
 
 Phase 1 remains active. Phase 2 Local Backend has not started; no backend routes or response contract have been invented.
